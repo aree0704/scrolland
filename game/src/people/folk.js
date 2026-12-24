@@ -57,7 +57,7 @@ export function bringThePeople(stage) {
   const crowd = Object.fromEntries(DISTRICTS.map((district) => [district.people, []]));
 
   // those who wait for a letter stand at their own door, a little larger, and wave when theirs is in hand
-  for (const { id, people, around, along, turn } of DOORS) crowd[people].push({ letter: id, around, along, turn, size: 1.25, phase: random() * 6 });
+  for (const { id, people, stand, turn } of DOORS) crowd[people].push({ letter: id, ...stand, turn, size: 1.25, phase: random() * 6 });
   // some stand on the banks of the canal and cheer when the water comes
   for (const [kind, around, bank] of BANKS) crowd[kind].push({ banks: true, around, along: canalAlong(around) + bank * 10.5, turn: bank > 0 ? Math.PI : 0, size: 1.1 + random() * 0.15, phase: random() * 6 });
   // behind every stall stands its keeper, and before it somebody who cannot decide

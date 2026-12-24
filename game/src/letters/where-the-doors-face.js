@@ -65,13 +65,27 @@ function boxFor(letter, turn, lodge) {
   return { around: tidy(letter.around + x), along: letter.along + y };
 }
 
+/** Whoever waits for the letter stands at the door, or beside the letterbox where the door is right on the road. */
+function standFor(letter, box) {
+  if (besideTheRoads(letter.around, letter.along) > 0.2) return { around: letter.around, along: letter.along };
+  let best = null;
+  for (let n = 0; n < 16; n++) {
+    const around = tidy(box.around + Math.sin((n * Math.PI) / 8) * 1.5);
+    const along = box.along + Math.cos((n * Math.PI) / 8) * 1.5;
+    const away = Math.hypot(wayRound(letter.around, around), along - letter.along);
+    if (besideTheRoads(around, along) > 0.5 && (!best || away < best.away)) best = { around, along, away };
+  }
+  return best ?? { around: letter.around, along: letter.along };
+}
+
 /** Is there a lodge within so many metres of a place? Houses and trees make room for them. */
 export const lodgeNear = (around, along, room) => DOORS.some(({ lodge }) => lodge && Math.abs(lodge.along - along) < room && Math.hypot(wayRound(lodge.around, around), lodge.along - along) < room);
 
-/** Every door: { id, people, around, along, turn, lodge, box }. turn 0 looks along the land. */
+/** Every door: { id, people, around, along, turn, lodge, box, stand }. turn 0 looks along the land. */
 export const DOORS = Object.values(LETTERS).map((letter) => {
   const road = nearestRoad(letter);
   const turn = Math.atan2(wayRound(letter.around, tidy(road[0])), road[1] - letter.along);
   const lodge = lodgeFor(letter, turn);
-  return { id: letter.id, people: letter.people, around: letter.around, along: letter.along, turn, lodge, box: boxFor(letter, turn, lodge) };
+  const box = boxFor(letter, turn, lodge);
+  return { id: letter.id, people: letter.people, around: letter.around, along: letter.along, turn, lodge, box, stand: standFor(letter, box) };
 });
