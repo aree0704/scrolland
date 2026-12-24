@@ -4,7 +4,8 @@ import { roomForTheEye } from '../game/src/camera/keep-out-of-houses.js';
 import { placeHouses } from '../game/src/districts/place-houses.js';
 import { idle } from '../game/src/play/autopilot.js';
 import { newGame } from '../game/src/play/new-game.js';
-import { nearestRoadPlace, stepTheGame } from '../game/src/play/step-the-game.js';
+import { stepTheGame } from '../game/src/play/step-the-game.js';
+import { nearestRoadPlace } from '../game/src/play/use-what-is-here.js';
 import { frameTheLandOverhead } from '../game/src/rules/camera-frames-the-land-overhead.js';
 
 const STEP = 1 / 60;

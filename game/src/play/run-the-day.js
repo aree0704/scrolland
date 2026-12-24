@@ -24,7 +24,8 @@ import { BeadsOfTheLeap } from '../routes/bead-the-leap.js';
 import { RedLine } from '../routes/draw-the-red-line.js';
 import { groundHeight } from '../world/ground.js';
 import { newGame } from './new-game.js';
-import { planOnTheMap, stepTheGame } from './step-the-game.js';
+import { planOnTheMap } from './plan-the-way.js';
+import { stepTheGame } from './step-the-game.js';
 
 const LONGEST_STEP = 1 / 120;
 const flat = (a, b) => Math.hypot(wayRound(a.around, b.around), a.along - b.along);

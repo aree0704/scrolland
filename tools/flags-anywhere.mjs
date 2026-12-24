@@ -2,7 +2,8 @@
 // node tools/flags-anywhere.mjs [how many are ridden to]
 import { goStraightTo, idle, rideTheRoute } from '../game/src/play/autopilot.js';
 import { newGame, whatToSave } from '../game/src/play/new-game.js';
-import { planOnTheMap, stepTheGame } from '../game/src/play/step-the-game.js';
+import { planOnTheMap } from '../game/src/play/plan-the-way.js';
+import { stepTheGame } from '../game/src/play/step-the-game.js';
 import { LETTERS } from '../game/src/letters/letter-list.js';
 import { ALONG, AROUND, wayRound } from '../game/src/rules/the-map-is-the-world-unrolled.js';
 import { mendAKeptDay } from '../game/src/saving/mend-a-kept-day.js';
