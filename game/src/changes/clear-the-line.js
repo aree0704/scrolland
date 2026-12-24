@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { landPaint } from '../drawing/land-shader.js';
 import { ShapeKit, shape } from '../models/shape-kit.js';
 import { RAIL_WAY } from '../routes/canal-rail-and-ropes.js';
-import { groundHeight } from '../world/ground.js';
+import { groundHeight, roadDistance } from '../world/ground.js';
 import { hashPair } from '../world/seeded-random.js';
 
 const CHUNK = 14;
@@ -18,6 +18,8 @@ function weeds(from, to) {
       const share = (k + 0.5) / 3;
       const along = line[n][1] + (line[n + 1][1] - line[n][1]) * share;
       const around = line[n][0] + (line[n + 1][0] - line[n][0]) * share + (hashPair(n, k, 3) - 0.5) * 2;
+      // where a road crosses the line the wheels keep it clear
+      if (roadDistance(around, along) < 1.8) continue;
       const size = 1.05 + hashPair(n, k, 7) * 0.65;
       kit.ball(size, { at: [around, heights[n] + 0.15, -along], scale: [1.25, 0.62, 1.05], paint: GREENS[(n + k) % 4], top: GREENS[(n * 3 + k) % 4], sides: 7, rows: 4 });
     }
@@ -48,7 +50,10 @@ export function clearTheLine(pieces) {
     const [around, along] = line[Math.round((from + to) / 2)];
     growth.push(pieces.add(new THREE.Mesh(weeds(from, to), green), around, along, 34, { height: heights[from], shadow: false }));
     const post = new THREE.Mesh(mast(), paint);
-    const [a, l] = [line[from][0] + 3.4, line[from][1] + 2];
+    // a post stands beside the rails and beside any road that crosses them
+    let l = line[from][1] + 2;
+    const a = line[from][0] + 3.4;
+    while (roadDistance(a, l) < 1.2) l += 2;
     post.position.set(a, groundHeight(a, l), -l);
     const flag = new THREE.Mesh(arm(), paint);
     flag.position.y = 6.4;

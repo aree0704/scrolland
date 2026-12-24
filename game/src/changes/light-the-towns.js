@@ -1,6 +1,6 @@
 // Street lamps for the dark town of Inkwell and for the margins at the far end; they stand unlit until a letter comes.
 import * as THREE from 'three';
-import { AROUND } from '../rules/the-map-is-the-world-unrolled.js';
+import { AROUND, wayRound } from '../rules/the-map-is-the-world-unrolled.js';
 import { landPaint } from '../drawing/land-shader.js';
 import { shape } from '../models/shape-kit.js';
 import { ROAD_LINES } from '../roads/road-curves.js';
@@ -12,6 +12,8 @@ const TOWNS = {
   inkwell: ({ around, along }) => around > 20 && around < 290 && along > 850 && along < 1080,
   margins: ({ along }) => along > 1232,
 };
+/** Would a post beside one road stand in the middle of another, where they meet? */
+const standsOnAnother = (own, around, along) => ROAD_LINES.some((road) => road !== own && road.line.some(([a, l]) => Math.abs(l - along) < 6 && Math.hypot(wayRound(((a % AROUND) + AROUND) % AROUND, around), l - along) < road.width / 2 + 0.4));
 const post = () => shape((kit) => {
   kit.pillar(0.22, 0.12, 5, { paint: '#2b3a4c', sides: 8 });
   kit.bar([0, 4.8, 0], [0, 5.3, -1], 0.07, { paint: '#2b3a4c' });
@@ -33,7 +35,7 @@ export function lightTheTowns(pieces) {
       const around = (a + sx * side * (road.width / 2 + 1.5) + AROUND) % AROUND;
       const along = l + sy * side * (road.width / 2 + 1.5);
       const town = Object.keys(TOWNS).find((name) => TOWNS[name]({ around, along }));
-      if (town && bankDistance(around, along).best < -2) spots[town].push({ around, along, turn: Math.atan2(sx * side, -sy * side) });
+      if (town && bankDistance(around, along).best < -2 && !standsOnAnother(road, around, along)) spots[town].push({ around, along, turn: Math.atan2(sx * side, -sy * side) });
     }
   }
   const iron = landPaint({ vertexColors: true, bend: 'rigid' });

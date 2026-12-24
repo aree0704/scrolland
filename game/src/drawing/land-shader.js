@@ -30,6 +30,8 @@ export const shared = {
   uSheetHalf: { value: 1e6 },
   uTownLit: { value: new THREE.Vector2(0, 0) },
   uRider: { value: new THREE.Vector4(0, 0, 0, 0) },
+  // the height of the drawn picture, in its own points: less than the window's when the machine needs relief
+  uPixelsHigh: { value: 800 },
 };
 
 const VERTEX = /* glsl */ `

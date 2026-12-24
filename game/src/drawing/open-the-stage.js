@@ -30,6 +30,7 @@ export function openTheStage(canvas, { still = false } = {}) {
     renderer.setPixelRatio(ratio);
     renderer.setSize(window.innerWidth, window.innerHeight, false);
     picture.resize(Math.round(window.innerWidth * ratio), Math.round(window.innerHeight * ratio));
+    shared.uPixelsHigh.value = window.innerHeight * ratio;
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
   };

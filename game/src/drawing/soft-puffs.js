@@ -8,7 +8,7 @@ const spot = { x: 0, y: 0, z: 0 };
 
 const puffPaint = (light, shade, close) => new THREE.ShaderMaterial({
   transparent: true, depthWrite: false,
-  uniforms: { uHigh: { value: 800 }, uAir: shared.uAir, uLight: { value: new THREE.Vector3(...light) }, uShade: { value: new THREE.Vector3(...shade) }, uClose: { value: new THREE.Vector2(...close) } },
+  uniforms: { uHigh: shared.uPixelsHigh, uAir: shared.uAir, uLight: { value: new THREE.Vector3(...light) }, uShade: { value: new THREE.Vector3(...shade) }, uClose: { value: new THREE.Vector2(...close) } },
   vertexShader: /* glsl */ `
     attribute vec2 aPuff; attribute float aSeed; uniform float uHigh; varying float vThick; varying float vAway; varying float vSeed;
     void main() {
@@ -61,7 +61,6 @@ export class SoftPuffs {
 
   /** Call once a frame after the puffs are set. */
   done() {
-    this.paint.uniforms.uHigh.value = window.innerHeight * Math.min(1.5, window.devicePixelRatio);
     this.position.needsUpdate = this.puff.needsUpdate = true;
   }
 }
