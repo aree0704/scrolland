@@ -34,6 +34,7 @@ for (let t = 0; t < minutes * 60; t += STEP) {
   inAir = mode === 'air' ? inAir + STEP : 0;
   seen.longestInAir = Math.max(seen.longestInAir, inAir);
   if (mode !== 'air' && game.walls.isInside(other.around, other.along, other.height, 0.2)) seen.inWalls++;
+  if (goose.falling && straightAcross({ ...rider }, goose.falling) < 200) seen.falling = (seen.falling ?? 0) + STEP;
   const far = straightAcross({ ...rider }, { ...other });
   seen.steps++;
   if (far < 260) seen.near++;
@@ -44,6 +45,7 @@ for (let t = 0; t < minutes * 60; t += STEP) {
 const share = (n) => `${((n / seen.steps) * 100).toFixed(0)}%`;
 console.log(`${minutes} min: ${seen.leaps} leaps, ${seen.landed} landings, ${seen.atTheDoor} of them near the door; nearer than 260 m ${share(seen.near)} of the time, nearer than 90 m ${share(seen.close)}`);
 console.log(`longest out of reach ${seen.longestAway.toFixed(0)} s, longest in the air ${seen.longestInAir.toFixed(0)} s, in a wall ${share(seen.inWalls)}`);
-const isGood = seen.leaps >= minutes * 0.8 && seen.longestInAir < 90 && seen.inWalls / seen.steps < 0.002;
+console.log(`${goose.lettersSent ?? 0} of her letters fall to their doors by themselves, for ${(seen.falling ?? 0).toFixed(0)} s nearer than 200 m to you`);
+const isGood = seen.leaps >= minutes * 0.8 && goose.lettersSent >= minutes / 4&& seen.longestInAir < 90 && seen.inWalls / seen.steps < 0.002;
 console.log(isGood ? 'PASS' : 'FAIL');
 process.exitCode = isGood ? 0 : 1;

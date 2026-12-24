@@ -1,6 +1,7 @@
 // The other carrier: a goose who works the same land by the same rules, climbs, leaps, glides and rides without you.
 import { wayRound } from '../rules/the-map-is-the-world-unrolled.js';
 import { weightAtHeight } from '../rules/weight-fades-with-height.js';
+import { fallToItsSide, letTheLetterGo, wouldReachTheDoor } from '../rules/a-letter-let-go-falls-to-its-side.js';
 import { heightNeededWithLetters } from '../rules/a-full-satchel-is-heavier.js';
 import { liesAcross } from '../rules/compare-road-canal-rope-and-leap.js';
 import { LANDMARKS, topHeight } from '../landmarks/landmark-list.js';
@@ -8,6 +9,7 @@ import { LETTERS } from '../letters/letter-list.js';
 import { flyTo, idle, rideTheRoute } from '../play/autopilot.js';
 import { moveTheRider, newRider } from '../travel/move-the-rider.js';
 import { Walls } from '../travel/walls-that-stop-you.js';
+import { groundHeight } from '../world/ground.js';
 
 /** Every leap she can make with one letter: the same tops and doors that the proofs have flown. */
 const LEAPS = LANDMARKS.filter((mark) => topHeight(mark) >= heightNeededWithLetters(1)).flatMap((mark) => Object.values(LETTERS)
@@ -43,6 +45,22 @@ export class OtherCarrier {
     Object.assign(this.game.rider, newRider({ around: mark.standAt[0], along: mark.standAt[1], height: topHeight(mark), spring: 1, heading: this.door.along > mark.top[1] ? 0 : Math.PI }));
     this.wait = 3;
     this.held = 0;
+    // every other letter she lets fall to its door on the way: whoever watches learns how it is done
+    this.sendsByAir = !this.sendsByAir;
+  }
+
+  /** Lets go of her letter where it will come down at the door, and lets it fall. */
+  sendTheLetter(seconds) {
+    const { rider } = this.game;
+    if (this.falling && fallToItsSide(this.falling, groundHeight, seconds)) this.falling = null;
+    if (!this.sendsByAir || rider.mode !== 'air' || rider.height < 14) return;
+    this.ask = (this.ask ?? 0) - seconds;
+    if (this.ask > 0 || flat(rider, this.door) > 170) return;
+    this.ask = 0.25;
+    if (!wouldReachTheDoor(rider, this.door, groundHeight)) return;
+    this.falling = letTheLetterGo(this.door.id, rider);
+    this.sendsByAir = false;
+    this.lettersSent = (this.lettersSent ?? 0) + 1;
   }
 
   /** Puts the goose into the air beside someone, with a door to make for: the leap that you see from your saddle. */
@@ -50,6 +68,7 @@ export class OtherCarrier {
     this.door = door;
     Object.assign(this.game.rider, newRider({}), place, { mode: 'air' });
     this.wait = 0;
+    this.sendsByAir = false;
   }
 
   /** One step of the goose's own day. */
@@ -74,6 +93,7 @@ export class OtherCarrier {
       }
     }
     moveTheRider(this.game, controls, seconds);
+    this.sendTheLetter(seconds);
     this.weight = weightAtHeight(rider.height);
   }
 

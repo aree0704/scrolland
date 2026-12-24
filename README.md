@@ -50,7 +50,8 @@ at any hour. The costs on the page reckon with what you own, so what you buy fir
 
 **Air mail.** Down is wherever the letter is when you let it go. Fly over a door, or slide past it on a rope, and when the word
 comes press E: the letter falls to that side on a little parachute, keeps some of your speed on the way, and is worth four
-stamps more. You need not land at all: the next address may already be under your wings.
+stamps more. You need not land at all: the next address may already be under your wings. The goose does it with every other letter, so watch
+her.
 
 **Point at the map and go there.** Because the map is the world, a click anywhere on the open sheet plants your own flag on
 that very spot of the land. Roll it up again and there it stands, over your head or up the wall, with the red line leading to

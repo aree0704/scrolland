@@ -11,6 +11,7 @@ import { FIGURES } from '../discovery/overhead-figures.js';
 import { shared } from '../drawing/land-shader.js';
 import { drawThemLargerThanLife, moveTheLandmarks } from '../landmarks/raise-the-landmarks.js';
 import { topHeight } from '../landmarks/landmark-list.js';
+import { foldTheParachute } from '../letters/a-letter-on-its-parachute.js';
 import { LETTERS } from '../letters/letter-list.js';
 import { DustBehindTheWheel } from '../life/dust-behind-the-wheel.js';
 import { paintRoad } from '../map/paint-the-map.js';
@@ -37,6 +38,7 @@ export class TheDay {
     this.hare = new LetterCarrier('hare');
     this.goose = new LetterCarrier('goose');
     stage.scene.add(this.hare.root, this.goose.root);
+    this.gooseLetter = foldTheParachute(stage, '#1f7f8c');
     this.line = new RedLine(stage.scene);
     this.lineAgain = new RedLine(stage.scene);
     this.beads = new BeadsOfTheLeap(stage.scene);
@@ -187,6 +189,7 @@ export class TheDay {
     poseTheRider(this.goose, other, { around: nearCopy(other.around), time: time + 5, seconds, over: this.gooseOver ?? 0, headTurn: this.gooseHead ?? 0.3 });
     this.hare.root.visible = isOpen || !isInTheHat(camera.room);
     this.goose.root.visible = !isOpen;
+    this.gooseLetter.show(this.other.falling, rider, time, !isOpen);
     this.dustDrawn.draw(this.dust, rider, time, !isOpen);
     this.layTheLine();
     this.lineAgain.mesh.visible = isOpen && this.line.mesh.visible;
