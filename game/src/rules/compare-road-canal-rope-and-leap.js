@@ -23,14 +23,14 @@ export function compareTheWays(from, address, letters, tools, effect = () => 1, 
   const high = isFlying || (from.height >= need && liesAcross(from, address, tools.round));
   // nobody climbs a tower for a door that is just down the road, unless they have set their heart on it
   const isNear = road && road.length < NEAR && chosen !== 'leap';
-  const climb = high || isNear ? null : nearestClimb(from, address, need, tools);
+  const climb = high || isNear ? null : quickestClimb(from, address, need, tools);
   if (high || climb) {
     // height alone is not enough: a slack spring falls back, and the card says so before you find out
     const isSlack = high && !isFlying && from.height < heightNeededWithLetters(letters, stronger, from.spring ?? 1);
-    const along = Math.abs(address.along - (climb ? climb.top[1] : from.along));
+    const along = Math.abs(address.along - from.along);
     options.push({
       kind: 'leap', label: 'ACROSS', metres: across, need, high, climb, open: true,
-      seconds: isFlying ? null : secondsAcross(climb?.way.length ?? 0, climb ? climb.top[2] : 0, along),
+      seconds: isFlying ? null : climb?.seconds ?? secondsAcross(0, 0, along, address.id !== 'flag'),
       cost: isFlying ? 'ON YOUR WAY: STEER FOR IT' : isSlack ? 'WIND THE SPRING FIRST' : high ? 'HIGH ENOUGH: LEAP' : `NEED ${need} m OF HEIGHT`, points: high ? [] : climb.way.points,
     });
   }
@@ -70,13 +70,14 @@ export function liesAcross(top, address, round) {
   return Math.abs(round(top.around, address.around)) >= 300 && Math.abs(top.along - address.along) <= 520;
 }
 
-/** The nearest top that is high enough and has the door across from it, with the road to its foot. */
-export function nearestClimb(from, address, need, tools) {
+/** Of the tops that are high enough and have the door across from them the quickest one, with the road to its foot. */
+export function quickestClimb(from, address, need, tools) {
   let best = null;
   for (const climb of tools.climbs) {
     if (climb.height < need || !liesAcross({ around: climb.top[0], along: climb.top[1] }, address, tools.round)) continue;
     const way = tools.findLadder(from, climb);
-    if (way && (!best || way.length < best.way.length)) best = { ...climb, way };
+    const seconds = way && secondsAcross(way.length, climb.top[2], Math.abs(climb.top[1] - address.along), address.id !== 'flag');
+    if (way && (!best || seconds < best.seconds)) best = { ...climb, way, seconds };
   }
   return best;
 }

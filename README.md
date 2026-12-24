@@ -41,7 +41,7 @@ door on its far side, the red line runs right to the foot of its ladder, and cli
 
 **The road always gets you there; a better way pays.** Each letter carries the time that a hard rider would need by road.
 Every six seconds you save by leaping, punting, pumping or sliding across are worth another stamp. From the foot of a
-landmark the leap beats the road by more than a minute where it beats it at all, so it is worth looking up first.
+landmark the leap beats the road three times out of four, by three quarters of a minute, so it is worth looking up first.
 
 **Stamps buy better ways.** Each district's market sells one thing: a stronger spring in Helter (every crossing needs less
 height: the Pear is tall enough to leap from, and with a light bag Bridge Street too), waxed wings in Windrow, broad straps in
@@ -116,7 +116,7 @@ number that goes from 1 (a closed tube) to 0 (a flat sheet). Light and shadow ar
 | --- | --- |
 | `prove` | All 24 letters arrive by road, all 8 balloons can be caught, and every leap on offer lands with one, three and six letters. The proven leaps are the count on the page. |
 | `clumsy-player` | Slow hands and whole buttons only: the first letter arrives within a minute, and every journey on offer reaches its door, in the time that the page gave for it. |
-| `which-way-is-best` | Choosing pays: from every door to every other, how often another way beats the road (18% on the first morning, 35% with every way open and all the gear). |
+| `which-way-is-best` | Choosing pays: from every door to every other, how often another way beats the road (26% on the first morning, 45% with every way open and all the gear). |
 | `air-mail` | On all 46 leaps the letter is let go when the page says so, at once and with slow fingers, and arrives at its door. |
 | `play-the-round` | The whole round of 24 letters is played with what each delivery opens. |
 | `cross-everywhere`, `press-anything` | Nobody falls out of the world or stays hanging, over the seam, through the middle, or with buttons pressed at random for hours. |

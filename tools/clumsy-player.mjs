@@ -93,18 +93,22 @@ function fly([markId, letterId], { late, glance, seed }) {
 }
 
 /** The whole of the other way: rides to the landmark, climbs its ladder, leaps with the spring as it is, and lands. */
-function goAcross(letterId, [around, along]) {
+function goAcross(letterId, [around, along], byAirMail = false) {
   const game = newGame({ houses, plants });
   const { rider, post } = game;
   Object.assign(rider, { around, along, height: groundHeight(around, along) });
   post.inHand = letterId;
+  if (byAirMail) Object.assign(post, { satchel: [letterId], gear: ['lantern'] });
   game.choice = 'leap';
   const letter = LETTERS[letterId];
   const steps = [];
   let held = 0;
+  let promised = 0;
   for (let t = 0; t < 400; t += STEP) {
     let wish = idle();
-    if (rider.mode === 'air') wish = rider.leapFrom ? flyTo(rider, letter) : idle();
+    promised ||= game.options.find((option) => option.kind === 'leap')?.seconds ?? 0;
+    if (post.delivered.length) return { steps, share: t / promised };
+    if (rider.mode === 'air') wish = { ...(rider.leapFrom ? flyTo(rider, letter) : idle()), use: byAirMail && game.canLetGo };
     else if (steps.includes('landed')) return { steps, away: Math.hypot(wayRound(rider.around, letter.around), rider.along - letter.along), seconds: t };
     else if (rider.mode === 'climb') wish.push = 1;
     else if (steps.includes('climbed') || game.options.some((option) => option.kind === 'leap' && option.cost.endsWith('LEAP'))) {
@@ -192,6 +196,7 @@ for (const kind of [...Object.keys(WAYS), 'road']) {
 // every pair of landmark and door that the card offers from one of these places, once
 const done = new Set();
 const bad = [];
+const mailed = [];
 for (const start of [[12, 52], [330, 240], [866, 330], [800, 954], [477, 940], [1127, 1128], [149, 960], [636, 372]]) {
   for (const letterId of Object.keys(LETTERS)) {
     const game = newGame({ houses, plants });
@@ -202,10 +207,12 @@ for (const start of [[12, 52], [330, 240], [866, 330], [800, 954], [477, 940], [
     if (!climb || done.has(`${climb.id}>${letterId}`)) continue;
     done.add(`${climb.id}>${letterId}`);
     const { steps, away } = goAcross(letterId, start);
+    const { share } = goAcross(letterId, start, true);
+    if (share) mailed.push(share);
     if (away >= 200) bad.push(`  ${climb.id} to ${letterId} from ${start}: ${steps.slice(-7).join(', ')}`);
   }
 }
-console.log(`${bad.length ? 'FAIL' : 'ok  '} up a landmark and across: ${done.size - bad.length} of ${done.size} journeys come down near the door`);
+console.log(`${bad.length ? 'FAIL' : 'ok  '} up a landmark and across: ${done.size - bad.length} of ${done.size} journeys come down near the door; ${mailed.length} letters let go on the way are there in ${middleOf(mailed).toFixed(2)} of the time on the card`);
 for (const note of bad.slice(0, 12)) console.log(note);
 wrong += bad.length;
 for (const [who, late, glance] of [['quick', 0.12, 0.1], ['usual', 0.25, 0.2], ['slow', 0.4, 0.35]]) {

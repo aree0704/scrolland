@@ -8,9 +8,11 @@ const BOARDING = { road: 0, canal: 6, rail: 6, rope: 6 };
 /** What a market sells to make each of them quicker. */
 const QUICKER_WITH = { canal: 'pole', rail: 'oil', rope: 'hook' };
 const CLIMBING = 9;
-/** From the leap to the ground under a hand that folds the wings to fall and opens them low, and a little more for a door far along. */
-const FLIGHT = 34;
-const FLIGHT_A_METRE = 0.02;
+/** From the leap until the letter that was let go in the air is at its door, more for a door far along (tools/air-mail.mjs). */
+const FLIGHT = 21;
+const FLIGHT_A_METRE = 0.04;
+/** To your own flag you have to come down yourself. */
+const LANDING = 14;
 
 /** Seconds for a way made of legs: metres = { road, canal, rail, rope }. effect(id) tells how much a piece of gear helps. */
 export function secondsForTheWay(metres, effect = () => 1) {
@@ -21,8 +23,8 @@ export function secondsForTheWay(metres, effect = () => 1) {
   return seconds;
 }
 
-/** Seconds to a door on the other side: the ride to the ladder, the climb, the leap, and the glide down. */
-export const secondsAcross = (roadMetres, climbMetres, alongMetres) => roadMetres / ROAD_PACE + climbMetres / CLIMBING + FLIGHT + alongMetres * FLIGHT_A_METRE;
+/** Seconds to a place on the other side: the ride to the ladder, the climb, the leap, and the letter's fall or your own landing. */
+export const secondsAcross = (roadMetres, climbMetres, alongMetres, byLetter) => roadMetres / ROAD_PACE + climbMetres / CLIMBING + FLIGHT + alongMetres * FLIGHT_A_METRE + (byLetter ? 0 : LANDING);
 
 /** Seconds along a rope: the ride there, up one tower, through the middle, and down the other. */
 export const secondsByRope = (roadMetres, climbMetres, ropeMetres, effect) => secondsForTheWay({ road: roadMetres, rope: ropeMetres }, effect) + climbMetres / CLIMBING;

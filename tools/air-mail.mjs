@@ -28,7 +28,7 @@ function fly(top, letter, late) {
     stepTheGame(game, { ...(rider.mode === 'air' ? flyTo(rider, letter) : idle()), use }, STEP);
     for (const event of game.events.splice(0)) {
       if (event.kind === 'letter-let-go') from = { height: rider.height, metres: flat(rider, letter), at: t };
-      if (event.kind === 'delivered' && event.byAir) return { ...from, seconds: t - from.at, isThere: true };
+      if (event.kind === 'delivered' && event.byAir) return { ...from, seconds: t - from.at, whole: t, along: Math.abs(letter.along - mark.top[1]), isThere: true };
       if (event.kind === 'letter-came-back') return { ...from, isThere: false };
     }
     if (rider.mode !== 'air' && !game.falling) return { noWord: word === null };
@@ -44,7 +44,9 @@ for (const [who, late] of [['at once', 0], ['with slow fingers', 0.7]]) {
   const average = (name) => Math.round(sent.reduce((sum, one) => sum + (one[name] ?? 0), 0) / sent.length);
   const isGood = sent.length > all.length * 0.6 && missed.length <= (late ? sent.length * 0.1 : 0) && !all.some((one) => one.hangs);
   if (!isGood) wrong++;
-  console.log(`${isGood ? 'ok  ' : 'FAIL'} let go ${who}: ${sent.length} of ${all.length} flights are given the word, ${sent.length - missed.length} letters arrive; let go ${average('height')} m up and ${average('metres')} m off, ${average('seconds')} s in the air`);
+  console.log(`${isGood ? 'ok  ' : 'FAIL'} let go ${who}: ${sent.length} of ${all.length} flights are given the word, ${sent.length - missed.length} letters arrive; let go ${average('height')} m up and ${average('metres')} m off, ${average('seconds')} s in the air; ${average('whole')} s from the leap to the door ${average('along')} m along the land`);
+  const [near, far] = [sent.filter((one) => one.along < 200), sent.filter((one) => one.along >= 200)].map((list) => Math.round(list.reduce((sum, one) => sum + (one.whole ?? 0), 0) / list.length));
+  console.log(`  ${near} s to doors nearer than 200 m along, ${far} s to the others`);
   for (const one of missed.slice(0, 5)) console.log(`  missed: ${one.name}, let go ${one.height.toFixed(0)} m up`);
 }
 process.exitCode = wrong ? 1 : 0;
