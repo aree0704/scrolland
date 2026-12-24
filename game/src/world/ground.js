@@ -28,6 +28,8 @@ function sample(grid, around, along) {
   return low * (1 - v) + high * v;
 }
 
+const HUMP = 1.5;
+
 /** Gives every road an even height along its length, then levels the land under it. */
 function levelTheRoads() {
   const bare = heights.slice();
@@ -66,6 +68,8 @@ function levelTheRoads() {
     const blend = Math.min(12, last / 2);
     road.heights = road.heights.map((height, n) => height + first * smoothBetween(blend, 0, n) + final * smoothBetween(last - blend, last, n));
     if (road.lift) continue;
+    // a road goes over the canal on a hump, so that whoever stands in a punt can pass below with their hat on
+    road.heights = road.heights.map((height, n) => height + HUMP * smoothBetween(30, 7, Math.abs(road.line[n][1] - canalAlong(road.line[n][0]))));
     const full = road.width / 2 + 2.2;
     const fade = road.spiral || road.even ? 5 : 13;
     road.line.forEach(([a, l], n) => {

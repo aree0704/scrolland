@@ -4,6 +4,7 @@ import { landPaint } from '../drawing/land-shader.js';
 import { ShapeKit, shape } from '../models/shape-kit.js';
 import { RAIL_WAY } from '../routes/canal-rail-and-ropes.js';
 import { groundHeight } from '../world/ground.js';
+import { canalAlong } from '../world/land-features.js';
 
 const trolleyShape = () => shape((kit) => {
   kit.box(1.9, 0.22, 2.7, { at: [0, 0.55, 0], paint: '#a8713f', top: '#c48a52' });
@@ -38,7 +39,7 @@ export function layTheRailway(pieces) {
         for (const z of [-1.3, 0, 1.3]) kit.box(2.5, 0.16, 0.42, { at: [0, 0.06, z], paint: '#7b5232' });
         for (const x of [-0.72, 0.72]) kit.box(0.13, 0.17, long + 0.06, { at: [x, 0.2, 0], paint: '#8b8f94', top: '#dfe3e4' });
       });
-      if (drop > 1.2 && n % 2 === 0) kit.group({ at: [at[0], at[1] - drop, at[2]], turn: [0, turn, 0] }, () => { for (const x of [-1.1, 1.1]) kit.bar([x * 1.6, 0, 0], [x, drop - 0.3, 0], 0.2, { paint: '#8a5a34', square: true }); });
+      if (drop > 1.2 && n % 2 === 0 && Math.abs(-at[2] - canalAlong(at[0])) > 4) kit.group({ at: [at[0], at[1] - drop, at[2]], turn: [0, turn, 0] }, () => { for (const x of [-1.1, 1.1]) kit.bar([x * 1.6, 0, 0], [x, drop - 0.3, 0], 0.2, { paint: '#8a5a34', square: true }); });
     }
     const middle = line[Math.round((from + to) / 2)];
     pieces.add(new THREE.Mesh(kit.build(), paint), middle[0], middle[1], 66, { height: heights[from] });
@@ -53,7 +54,7 @@ export function layTheRailway(pieces) {
     for (const x of [-1.2, 1.2]) kit.box(0.3, 1.2, 0.3, { at: [x, 0, 0], paint: '#5d6a68' });
     kit.box(0.9, 0.9, 0.12, { at: [0, 1.5, 0], paint: '#fffaf0' });
   });
-  for (const [n, away] of [[0, -3], [line.length - 1, 3]]) {
+  for (const [n, away] of [[0, -2.1], [line.length - 1, 2.1]]) {
     const stop = new THREE.Mesh(buffers, body);
     stop.position.set(line[n][0], heights[n], -(line[n][1] + away));
     pieces.add(stop, line[n][0], line[n][1] + away, 5);

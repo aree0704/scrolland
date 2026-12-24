@@ -4,7 +4,7 @@ import { wayRound } from '../rules/the-map-is-the-world-unrolled.js';
 import { landPaint } from '../drawing/land-shader.js';
 import { shape } from '../models/shape-kit.js';
 import { groundHeight } from '../world/ground.js';
-import { LETTERS } from './letter-list.js';
+import { DOORS } from './where-the-doors-face.js';
 
 const office = () => shape((kit) => {
   kit.box(13, 6.4, 8.6, { paint: '#fbf1d8', foot: 0.2 });
@@ -60,9 +60,8 @@ export function openTheDoors(stage) {
   post.position.set(10, groundHeight(10, 27) - 0.2, -27);
   pieces.add(post, 10, 27, 13, { height: groundHeight(10, 27) + 5 });
   const box = letterbox();
-  for (const letter of Object.values(LETTERS)) {
+  for (const { box: { around: a, along: l } } of DOORS) {
     const mesh = new THREE.Mesh(box, paint);
-    const [a, l] = [letter.around + 1.9, letter.along + 0.6];
     mesh.position.set(a, groundHeight(a, l), -l);
     pieces.add(mesh, a, l, 3, { height: groundHeight(a, l) + 1.5, far: 480 });
   }

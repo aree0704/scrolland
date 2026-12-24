@@ -2,6 +2,7 @@
 import { ALONG, AROUND, wayRound } from '../rules/the-map-is-the-world-unrolled.js';
 import { figureHoles, figureOutlines, FIGURES, isInside } from '../discovery/overhead-figures.js';
 import { lodgeNear } from '../letters/where-the-doors-face.js';
+import { RAIL_WAY } from '../routes/canal-rail-and-ropes.js';
 import { stallNear } from './where-the-markets-stand.js';
 import { bankDistance, groundHeight, groundSlope, plannedRoadDistance, roadDistance } from '../world/ground.js';
 import { HELTER_HILL, ORCHARD, PLAZA, QUARRY } from '../world/land-features.js';
@@ -25,6 +26,9 @@ function isFree(around, along, houses, room = 3) {
 export function nearFigure(around, along, margin = 1.12) {
   return FIGURES.some((f) => Math.hypot(wayRound(f.around, around), f.along - along) < f.size * margin);
 }
+
+/** Would its crown hang over the railway? */
+const onTheRails = ({ kind, around, along, scale }) => RAIL_WAY.line.some(([a, l]) => Math.abs(l - along) < 7 && Math.hypot(a - around, l - along) < (kind === 'hedge' ? 3.4 : 2.2 + 3 * scale));
 
 /** Every plant: { around, along, height, scale, turn, kind, district, shade, wood } in lists by kind. */
 export function placeTrees(fields, houses) {
@@ -100,5 +104,5 @@ export function placeTrees(fields, houses) {
     const tall = index === 4 || index === 6 ? 0.6 : 0.15;
     put(random() < tall ? 'tall' : 'round', around, along, 0.75 + random() * 0.5);
   }
-  return plants.filter((plant) => !lodgeNear(plant.around, plant.along, 6) && !stallNear(plant.around, plant.along, 5));
+  return plants.filter((plant) => !onTheRails(plant) && !lodgeNear(plant.around, plant.along, 6) && !stallNear(plant.around, plant.along, 5));
 }

@@ -22,7 +22,8 @@ function streetSide(side) {
     for (let x = LEAF; x < 92; x += 4) {
       const y = streetHeight(side * (x + 2));
       const slope = Math.atan2(streetHeight(side * (x + 4)) - streetHeight(side * x), 4 * side);
-      kit.box(4.2, 1.6, 21, { at: [side * (x + 2), y - 1.75, 0], turn: [0, 0, side > 0 ? slope : slope + Math.PI], paint: STONE });
+      // the last few metres are only as wide as the street, for the shore roads turn off beside them
+      kit.box(4.2, 1.6, x < 86 ? 21 : 8.8, { at: [side * (x + 2), y - 1.75, 0], turn: [0, 0, side > 0 ? slope : slope + Math.PI], paint: STONE });
       kit.box(4.3, 0.25, 8.6, { at: [side * (x + 2), y - 0.16, 0], turn: [0, 0, side > 0 ? slope : slope + Math.PI], paint: '#f4e9cb' });
     }
     for (const x of [18, 38, 58, 76]) {

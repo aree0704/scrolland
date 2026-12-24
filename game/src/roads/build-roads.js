@@ -4,6 +4,7 @@ import { AROUND } from '../rules/the-map-is-the-world-unrolled.js';
 import { landPaint } from '../drawing/land-shader.js';
 import { ShapeKit } from '../models/shape-kit.js';
 import { groundHeight } from '../world/ground.js';
+import { canalAlong } from '../world/land-features.js';
 import { DECKS } from './bridge-decks.js';
 import { ROAD_LINES } from './road-curves.js';
 
@@ -77,7 +78,8 @@ function arches(deck) {
       }
     });
     const ground = groundHeight(...middle);
-    if ((n - from) % 3 === 1 && high - ground > 1.6) {
+    // no pier stands in the middle of the canal, where the punts pass
+    if ((n - from) % 3 === 1 && high - ground > 1.6 && Math.abs(middle[1] - canalAlong(middle[0])) > 5) {
       const tall = high - ground + 1;
       kit.group({ at: [middle[0], ground - 1, -middle[1]], turn: [0, -turn, 0] }, () => {
         kit.box(road.width + 1.2, tall - 0.4, 2, { paint: '#cbbd98', top: '#ddd0ad', foot: 0.35 });

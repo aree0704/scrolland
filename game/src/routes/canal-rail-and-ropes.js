@@ -4,7 +4,7 @@ import { WATER_LINE } from '../rules/change-how-you-travel.js';
 import { landmarkById, topHeight } from '../landmarks/landmark-list.js';
 import { evenSteps } from '../roads/road-curves.js';
 import { CROSSINGS } from '../roads/road-network.js';
-import { groundHeight } from '../world/ground.js';
+import { groundHeight, roadDistance } from '../world/ground.js';
 import { canalAlong } from '../world/land-features.js';
 
 const measure = (line) => line.reduce((sum, p, n) => (n ? sum + Math.hypot(p[0] - line[n - 1][0], p[1] - line[n - 1][1]) : 0), 0);
@@ -32,12 +32,21 @@ function railLine() {
   const [a0, l0] = CROSSINGS.halt;
   const [a1, l1] = CROSSINGS.halfway;
   const raw = [];
+  // the rails end a few steps short of the roads, so that a trolley at rest stands beside them
+  const short = 7 / (l1 - l0);
   for (let n = 0; n <= 60; n++) {
-    const t = n / 60;
+    const t = short + (n / 60) * (1 - short * 2);
     raw.push([a0 + (a1 - a0) * t + Math.sin(t * Math.PI * 2) * 12, l0 + (l1 - l0) * t]);
   }
   const line = evenSteps(raw, 4);
-  const bare = line.map(([a, l]) => Math.max(2.6, groundHeight(a, l)));
+  // over the canal the trestle stands high enough for a punt and whoever stands in it
+  const bare = line.map(([a, l]) => Math.max(Math.abs(l - canalAlong(a)) < 14 ? 3.8 : 2.6, groundHeight(a, l)));
+  // where a road crosses, and at both halts, the rails come down to the ground: in a road only their heads look out
+  const low = line.map(([a, l]) => (roadDistance(a, l) < 0.6 ? -0.2 : 0.06));
+  const down = line.map((_, n) => line.reduce((most, __, k) => {
+    const isLow = low[k] < 0 || k === 0 || k === line.length - 1;
+    return isLow ? Math.max(most, 1 - Math.max(0, Math.abs(n - k) - 1) / 4) : most;
+  }, 0));
   const heights = bare.map((_, n) => {
     let sum = 0;
     let share = 0;
@@ -46,7 +55,9 @@ function railLine() {
       sum += bare[Math.max(0, Math.min(bare.length - 1, n + k))] * w;
       share += w;
     }
-    return Math.max(sum / share, bare[n]) + 0.3;
+    const raised = Math.max(sum / share, bare[n]) + 0.3;
+    const ease = down[n] * down[n] * (3 - 2 * down[n]);
+    return raised + (bare[n] + low[n] - raised) * ease;
   });
   return { line, heights };
 }

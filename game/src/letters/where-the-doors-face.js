@@ -39,12 +39,39 @@ function lodgeFor(letter, turn) {
   return null;
 }
 
+/** Metres from a place to the edge of the nearest road, measured on the roads themselves; below nought is on the road. */
+function besideTheRoads(around, along) {
+  let gap = Infinity;
+  for (const { line, width } of ROAD_LINES) for (let n = 1; n < line.length; n++) {
+    const [a, l] = line[n - 1];
+    const [da, dl] = [line[n][0] - a, line[n][1] - l];
+    if (Math.abs(l - along) > 20) continue;
+    const x = wayRound(tidy(a), around);
+    const t = Math.max(0, Math.min(1, (x * da + (along - l) * dl) / (da * da + dl * dl)));
+    gap = Math.min(gap, Math.hypot(x - da * t, along - l - dl * t) - width / 2);
+  }
+  return gap;
+}
+
+/** The letterbox and its sign stand beside the door, a step off the road, and not on the path to the lodge. */
+function boxFor(letter, turn, lodge) {
+  const tries = [[1.9, 0.6]];
+  for (const far of [1.9, 2.6, 3.4, 4.4, 5.4, 6.4, 7.6]) for (const swing of [0.9, -0.9, 1.5, -1.5, 0.45, -0.45, 2.1, -2.1, 2.7, -2.7, 0]) {
+    tries.push([Math.sin(turn + Math.PI + swing) * far, Math.cos(turn + Math.PI + swing) * far]);
+  }
+  const isFree = ([x, y]) => [0, 1.5].every((sign) => besideTheRoads(tidy(letter.around + x + sign), letter.along + y) > 0.7)
+    && (!lodge || Math.hypot(wayRound(lodge.around, letter.around + x), letter.along + y - lodge.along) > 3);
+  const [x, y] = tries.find(isFree) ?? tries[0];
+  return { around: tidy(letter.around + x), along: letter.along + y };
+}
+
 /** Is there a lodge within so many metres of a place? Houses and trees make room for them. */
 export const lodgeNear = (around, along, room) => DOORS.some(({ lodge }) => lodge && Math.abs(lodge.along - along) < room && Math.hypot(wayRound(lodge.around, around), lodge.along - along) < room);
 
-/** Every door: { id, people, around, along, turn, lodge }. turn 0 looks along the land. */
+/** Every door: { id, people, around, along, turn, lodge, box }. turn 0 looks along the land. */
 export const DOORS = Object.values(LETTERS).map((letter) => {
   const road = nearestRoad(letter);
   const turn = Math.atan2(wayRound(letter.around, tidy(road[0])), road[1] - letter.along);
-  return { id: letter.id, people: letter.people, around: letter.around, along: letter.along, turn, lodge: lodgeFor(letter, turn) };
+  const lodge = lodgeFor(letter, turn);
+  return { id: letter.id, people: letter.people, around: letter.around, along: letter.along, turn, lodge, box: boxFor(letter, turn, lodge) };
 });
