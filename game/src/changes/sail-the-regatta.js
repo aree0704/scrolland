@@ -79,7 +79,9 @@ export function sailTheRegatta(stage) {
       if (!mesh.visible) return;
       mesh.count = rigs.count = Math.max(1, Math.floor(share * BOATS));
       for (let n = 0; n < mesh.count; n++) {
-        const at = (((n / BOATS) * CANAL_LENGTH + time * (3 + (n % 5) * 0.12) + n * 3) % CANAL_LENGTH) / CANAL_LENGTH;
+        // they gain on one another and fall back again, but there is no room on a canal for two sails side by side
+        const gains = Math.sin(time * 0.09 + n * 2.4) * 8;
+        const at = (((n / BOATS) * CANAL_LENGTH + time * 3.2 + gains + 8) % CANAL_LENGTH) / CANAL_LENGTH;
         const p = at * (CANAL_RING.length - 1.001);
         const i = Math.floor(p);
         const [a0, l0] = CANAL_RING[i];

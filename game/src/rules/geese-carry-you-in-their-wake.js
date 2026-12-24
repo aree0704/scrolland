@@ -3,7 +3,7 @@ import { ALONG, AROUND, RADIUS, wayRound } from './the-map-is-the-world-unrolled
 
 /** Each skein turns back at the ends of the land. pace: metres a second, faster than any road. */
 export const SKEINS = [
-  { around: 210, height: 96, count: 9, pace: 15, start: 420 },
+  { around: 226, height: 96, count: 9, pace: 15, start: 420 },
   { around: 860, height: 108, count: 7, pace: 14, start: 2100 },
   { around: 1010, height: 90, count: 7, pace: 16, start: 150 },
 ];
