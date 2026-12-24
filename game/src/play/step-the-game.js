@@ -12,6 +12,7 @@ import { noteTheClimb } from '../rules/a-landmark-in-every-view.js';
 import { handOverTheLetter, lettersWaiting, takeTheLetter, turnToTheNextLetter } from '../rules/the-next-address-is-overhead.js';
 import { isDoorOpen, moveTheLamp } from '../rules/the-lamp-carries-the-day-along.js';
 import { noticeTrouble, setBackOnTheRoad } from '../rules/never-lost-never-stuck.js';
+import { buyTheGear, effectOf, lettersFelt } from '../rules/stamps-buy-better-gear.js';
 import { FINDS } from '../discovery/find-list.js';
 import { LANDMARKS } from '../landmarks/landmark-list.js';
 import { LETTERS } from '../letters/letter-list.js';
@@ -50,6 +51,7 @@ export function stepTheGame(game, controls, seconds) {
     game.askAgain = 0;
   }
   game.near = ['bike', 'walk'].includes(rider.mode) ? nearestThingToUse(rider, THINGS_TO_USE, wayRound, (id) => game.tools.isOpen(id)) : null;
+  if (game.near?.kind === 'market' && post.gear?.includes(game.near.piece.id)) game.near = null;
   if (controls.use) useIt(game, tell);
   handOver(game, tell);
 
@@ -74,7 +76,7 @@ export function stepTheGame(game, controls, seconds) {
 function handOver(game, tell) {
   const { rider, post, land } = game;
   if (rider.mode === 'air' || Math.abs(rider.speed) > 9) return;
-  const done = handOverTheLetter(post, LETTERS, (letter) => flat(letter, rider) < DOOR_REACH && rider.height < 24, (letter) => isDoorOpen(letter.hours, game.lamp.along, letter.along), deliveryPay);
+  const done = handOverTheLetter(post, LETTERS, (letter) => flat(letter, rider) < DOOR_REACH && rider.height < 24, (letter) => post.gear?.includes('lantern') || isDoorOpen(letter.hours, game.lamp.along, letter.along), deliveryPay);
   if (!done) {
     game.shutDoor = null;
     return;
@@ -109,6 +111,10 @@ function useIt(game, tell) {
     const taken = lettersWaiting(post, LETTERS).filter((letter) => takeTheLetter(post, letter.id, MOST_LETTERS));
     game.askAgain = 0;
     return tell({ kind: 'collected', taken });
+  }
+  if (thing.kind === 'market') {
+    game.askAgain = 0;
+    return tell({ kind: 'market', piece: thing.piece, answer: buyTheGear(post, thing.piece) });
   }
   Object.assign(rider, { speed: 0, speedAround: 0, speedAlong: 0, speedUp: 0, lean: 0, bank: 0 });
   if (thing.kind === 'ladder') {
@@ -163,7 +169,7 @@ function chooseTheWay(game, controls, seconds) {
   }
   if (game.askAgain <= 0) {
     game.askAgain = rider.mode === 'air' ? 2.5 : 1.6;
-    game.options = compareTheWays(rider, letter, post.satchel.length, game.tools);
+    game.options = compareTheWays(rider, letter, lettersFelt(post, post.satchel.length), game.tools, effectOf(post, 'spring'));
     const road = game.options.find((option) => option.kind === 'road');
     if (road) setTheClock(post, letter.id, road.metres);
     const chosen = game.options.find((option) => option.kind === game.choice && option.points) ?? game.options.find((option) => option.points);

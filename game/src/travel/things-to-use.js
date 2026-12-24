@@ -1,6 +1,8 @@
 // Everything a traveller can use with one button: ladders, punts, trolleys, rope ends and the post office counter.
 import { AROUND } from '../rules/the-map-is-the-world-unrolled.js';
+import { STALLS } from '../districts/where-the-markets-stand.js';
 import { LANDMARKS, topHeight } from '../landmarks/landmark-list.js';
+import { GEAR } from '../rules/stamps-buy-better-gear.js';
 import { CROSSINGS } from '../roads/road-network.js';
 import { RAIL_WAY, ROPES, wayNeeds } from '../routes/canal-rail-and-ropes.js';
 import { groundHeight } from '../world/ground.js';
@@ -20,7 +22,13 @@ export const LADDERS = LANDMARKS.map((mark) => {
 
 const locks = ['lockA', 'lockB', 'lockC', 'lockD'].map((id) => CROSSINGS[id]);
 
+/** Where you stand to buy: on the road before the middle stall of each market. A district's two markets sell the same. */
+export const COUNTERS = STALLS.filter((stall, n) => n % 3 === 1).map(({ around, along, turn, district }) => ({
+  kind: 'market', piece: GEAR.find((piece) => piece.district === district), around: (around + Math.sin(turn) * 4 + AROUND) % AROUND, along: along + Math.cos(turn) * 4, reach: 6.5,
+})).map((counter) => ({ ...counter, label: `BUY ${counter.piece.name} FOR ${counter.piece.price}\u00a0STAMPS` }));
+
 export const THINGS_TO_USE = [
+  ...COUNTERS,
   { kind: 'post', label: 'COLLECT LETTERS', around: POST_OFFICE.around, along: POST_OFFICE.along + 8, reach: 9 },
   ...LADDERS.flatMap((ladder) => [
     { kind: 'ladder', label: `CLIMB ${ladder.name.toUpperCase()}`, around: ladder.around, along: ladder.along, height: ladder.from, reach: 6, ladder },

@@ -24,6 +24,11 @@ function headline(event, game) {
     case 'climb-noted': return [event.mark.name.toUpperCase(), `${Math.round(game.rider.height)} m up. Hold Space, let go, and leap.`, 4.5];
     case 'landed': return event.across ? ['ACROSS THE WORLD', event.manner === 'soft' ? 'A soft landing. What was up is down.' : event.manner === 'firm' ? 'A firm landing. What was up is down.' : 'Not your best landing. Nothing broken.', 3.5] : null;
     case 'collected': return event.taken.length ? ['LETTERS COLLECTED', `${event.taken.length} more in the satchel.`, 3] : ['NOTHING WAITING', 'Every letter that has been written is already with you.', 3];
+    case 'market': {
+      const { name, does } = event.piece;
+      if (event.answer === 'bought') return [`${name.replace(/^AN? /, '')}: YOURS`, does, 5.5];
+      return ['NOT ENOUGH STAMPS', `${event.answer}\u00a0more and it is yours. ${does}`, 4];
+    }
     case 'set-back': return ['BACK ON THE ROAD', 'Somebody fished you out and dried your letters.', 3];
     default: return null;
   }
@@ -77,6 +82,7 @@ export class NewsAndPrompts {
     if (game.time < 9 && !game.post.delivered.length) return ['W', rider.mode === 'bike' ? 'PEDAL · FOLLOW THE RED LINE' : 'WALK · FOLLOW THE RED LINE'];
     // once, on the way with the second letter: the land overhead has pictures in it
     if (this.left <= 0 && game.post.delivered.length === 1 && !game.discovery.read.length) return ['V', 'HOLD, AND READ THE WOODS OVERHEAD'];
+    if (this.left <= 0 && !game.post.gear.length && game.post.stamps >= 45 && game.post.delivered.length < 6) return ['M', 'STAMPS BUY GEAR AT THE MARKETS: SEE THE MAP'];
     return ['', null];
   }
 }

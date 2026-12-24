@@ -52,7 +52,7 @@ export function newGame({ houses = [], roomOf = () => 6, saved = null } = {}) {
     time: 0,
     name: 'HARE',
     rider: newRider({ ...start, height: groundHeight(start.around, start.along), heading: 0.06 }),
-    post: { satchel: [...FIRST_LETTERS], delivered: [], inHand: FIRST_LETTERS[0], stamps: 0 },
+    post: { satchel: [...FIRST_LETTERS], delivered: [], inHand: FIRST_LETTERS[0], stamps: 0, gear: [] },
     land,
     lamp: { along: 520, way: 1 },
     discovery: { read: [], found: [], climbed: [], gaze: 0, gazeAt: null },

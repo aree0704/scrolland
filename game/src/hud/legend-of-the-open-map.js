@@ -3,7 +3,9 @@ import { DISTRICTS } from '../districts/district-list.js';
 import { FIGURES } from '../discovery/overhead-figures.js';
 import { FINDS } from '../discovery/find-list.js';
 import { answersCarried } from '../rules/everyone-writes-back.js';
+import { GEAR } from '../rules/stamps-buy-better-gear.js';
 import { LETTERS } from '../letters/letter-list.js';
+import { COUNTERS } from '../travel/things-to-use.js';
 import { part, show, write } from './printed-parts.js';
 
 export class LegendOfTheOpenMap {
@@ -16,6 +18,8 @@ export class LegendOfTheOpenMap {
     part(this.right, '', 'h2', 'NOTICED');
     this.figures = part(this.right, '', 'ul');
     this.findsNote = part(this.right, '', 'p');
+    part(this.right, '', 'h2', 'AT THE MARKETS');
+    this.gear = part(this.right, 'gear', 'ul');
     this.marks = part(page, '');
     this.you = part(this.marks, 'mapmark you', 'div', 'YOU');
     this.pins = new Map();
@@ -79,12 +83,17 @@ export class LegendOfTheOpenMap {
       put(this.pin(find.id, 'dot', ''), find);
       used.add(find.id);
     }
+    COUNTERS.forEach((counter, n) => {
+      if (game.post.gear.includes(counter.piece.id)) return;
+      put(this.pin(`market${n}`, 'dot stall', ''), counter);
+      used.add(`market${n}`);
+    });
     for (const [id, element] of this.pins) if (!used.has(id)) show(element, false);
   }
 
   list(game) {
     const { post, discovery } = game;
-    const state = `${post.satchel.join()}|${post.delivered.join()}|${post.inHand}|${discovery.read.join()}|${discovery.found.length}|${discovery.climbed.length}`;
+    const state = `${post.satchel.join()}|${post.delivered.join()}|${post.inHand}|${discovery.read.join()}|${discovery.found.length}|${discovery.climbed.length}|${post.gear.length}`;
     if (state === this.state) return;
     this.state = state;
     this.letters.replaceChildren();
@@ -93,6 +102,12 @@ export class LegendOfTheOpenMap {
     const all = Object.keys(LETTERS).length;
     const answers = answersCarried(post, all);
     write(this.lettersNote, `${post.delivered.length - answers} of ${all} delivered${answers ? `, ${answers} answer${answers > 1 ? 's' : ''} carried` : ''}. Red is in your hand, blue has arrived.`);
+    this.gear.replaceChildren();
+    for (const { id, name, price, district } of GEAR) {
+      const mine = post.gear.includes(id);
+      const what = name.toLowerCase().replace(/^an? /, '');
+      part(this.gear, mine ? 'done' : '', 'li', `${what[0].toUpperCase()}${what.slice(1)}: ${mine ? 'yours' : `${DISTRICTS[district].name[0]}${DISTRICTS[district].name.slice(1).toLowerCase()}, ${price}`}`);
+    }
     this.figures.replaceChildren();
     for (const figure of FIGURES) if (discovery.read.includes(figure.id)) part(this.figures, 'done', 'li', `The wood is ${figure.reads.toLowerCase().replace(' i', ' i')}`);
     if (!discovery.read.length) part(this.figures, '', 'li', 'Woods hide pictures: look up');

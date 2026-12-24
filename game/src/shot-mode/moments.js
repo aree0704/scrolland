@@ -161,7 +161,8 @@ export const MOMENTS = {
 function morning(game) {
   game.post.delivered = ['forester', 'miller', 'rope-maker', 'bridge-keeper', 'station-master', 'cider-maker'];
   game.post.satchel = ['compass-warden', 'chalk-cutter', 'smoker', 'barn-aunt'];
-  game.post.stamps = 84;
+  game.post.stamps = 41;
+  game.post.gear = ['spring', 'pole'];
   for (const id of ['the-avenue', 'canal-fills', 'rope-crane-bridge', 'bridge-street', 'rail-open', 'pear-chimney']) game.land.changes[id] = 1;
   Object.assign(game.discovery, { read: ['fox', 'arrow'], found: ['tip-fox', 'parcel-helter', 'parcel-tierwick'], climbed: ['mill', 'needle', 'hill'] });
 }

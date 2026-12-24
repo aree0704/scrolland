@@ -61,6 +61,9 @@ export function goStraightTo(rider, place, pace = 6) {
   return controls;
 }
 
+/** No landmark is taller: only above this height is it safe to fold the wings and drop. */
+const OVER_THE_ROOFS = 112;
+
 /** Steers a leap and the glide after it: folded to the middle, then wings out and round towards the door. */
 export function flyTo(rider, place) {
   const controls = idle();
@@ -73,12 +76,12 @@ export function flyTo(rider, place) {
     controls.turn = Math.max(-1, Math.min(1, Math.sin(bearing) * 1.5));
     controls.push = Math.max(-1, Math.min(1, Math.cos(bearing) * 1.5));
     const closeBy = flat < rider.height * 2.4;
-    const enough = closeBy ? rider.speedUp < -17 || rider.height < 66 : rider.speedUp < -1.6;
+    const enough = closeBy ? rider.speedUp < -17 || rider.height < OVER_THE_ROOFS : rider.speedUp < -1.6;
     if (!rider.wantsWings && over && enough && weight > 0.05) controls.leapNow = true;
     return controls;
   }
   // far too high over the door: fold the wings and drop
-  if (rider.height > 62 && flat < rider.height * 0.8 && rider.wings > 0.95 && rider.speedUp > -8) {
+  if (rider.height > OVER_THE_ROOFS + 10 && flat < rider.height * 0.8 && rider.wings > 0.95 && rider.speedUp > -8) {
     controls.leapNow = true;
     return controls;
   }
@@ -87,10 +90,12 @@ export function flyTo(rider, place) {
   const share = flat / Math.max(1, rider.height * 6.8);
   if (share < 0.5 && rider.height > 22) {
     controls.turn = bearing < 0 ? -1 : 1;
-    controls.push = rider.airSpeed > 14 ? -0.5 : 0.1;
+    controls.push = rider.airSpeed > 18 ? -0.3 : 0.4;
   } else if (share < 1) controls.push = rider.airSpeed > 22 ? 0 : Math.min(0.5, (1 - share) * 0.7);
   const drop = Math.max(0, -rider.speedUp);
   const above = rider.above ?? rider.height;
+  // held up by a wall: turn away from it and get some speed again
+  if (rider.speed < 6 && above > 30) Object.assign(controls, { turn: 1, push: 1 });
   if (above < 5 + drop * 1.9) {
     controls.push = drop > 3 ? -1 : -0.4;
     controls.turn *= 0.4;

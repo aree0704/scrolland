@@ -11,14 +11,14 @@ export function windTheSpring(rider, seconds) {
   return rider.spring;
 }
 
-/** The upward speed a leap gives: more spring, more speed; more letters, less. */
-export function leapSpeed(spring, letters) {
-  return 9 + 16.6 * spring - 0.6 * letters;
+/** The upward speed a leap gives: more spring, more speed; more letters, less. A stronger spring gives more of it. */
+export function leapSpeed(spring, letters, stronger = 1) {
+  return 9 + 16.6 * spring * stronger - 0.6 * letters;
 }
 
 /** Leaves the ground. Returns the upward speed that was used. */
-export function leap(rider, letters) {
-  const up = leapSpeed(rider.spring, letters);
+export function leap(rider, letters, stronger = 1) {
+  const up = leapSpeed(rider.spring, letters, stronger);
   rider.speedUp = Math.max(rider.speedUp, 0) + up;
   rider.spring = 0;
   rider.mode = 'air';

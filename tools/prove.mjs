@@ -1,6 +1,6 @@
 // Plays the real rules without drawing and proves two promises: every letter can be delivered by road, in an order the
 // game allows, and every leap that is offered really comes down on the other side. Writes proven-leaps.json.
-// node tools/prove.mjs [roads|leaps|all]
+// node tools/prove.mjs [roads|leaps|markets|geared|all]     geared: the leaps again, with everything the markets sell
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { roomOfHouse } from '../game/src/districts/house-room.js';
@@ -13,6 +13,9 @@ import { stepTheGame } from '../game/src/play/step-the-game.js';
 import { flyTo, goStraightTo, idle, rideTheRoute } from '../game/src/play/autopilot.js';
 import { ROAD_PACE } from '../game/src/rules/beat-the-road-and-be-paid-for-it.js';
 import { heightNeededWithLetters } from '../game/src/rules/a-full-satchel-is-heavier.js';
+import { effectOf, GEAR, lettersFelt } from '../game/src/rules/stamps-buy-better-gear.js';
+import { COUNTERS } from '../game/src/travel/things-to-use.js';
+import { groundHeight } from '../game/src/world/ground.js';
 import { isDoorOpen } from '../game/src/rules/the-lamp-carries-the-day-along.js';
 import { wayRound } from '../game/src/rules/the-map-is-the-world-unrolled.js';
 
@@ -23,6 +26,7 @@ const houses = placeHouses();
 const roomOf = roomOfHouse;
 const STEP = 1 / 30;
 const ANSWERS_TRIED = 24;
+const gearWorn = what === 'geared' ? GEAR.map((piece) => piece.id) : (process.argv[3] ?? '').split(',').filter(Boolean);
 const flat = (a, b) => Math.hypot(wayRound(a.around, b.around), a.along - b.along);
 
 /** Rides the whole round of letters by road alone. */
@@ -88,7 +92,8 @@ function proveLeaps() {
       let good = 0;
       let offered = 0;
       for (const load of [1, 3, 6]) {
-        if (topHeight(mark) < heightNeededWithLetters(load)) continue;
+        const worn = { gear: gearWorn };
+        if (topHeight(mark) < heightNeededWithLetters(lettersFelt(worn, load), effectOf(worn, 'spring'))) continue;
         offered++;
         tried++;
         const result = leapFrom(mark, letter, load);
@@ -107,8 +112,31 @@ function proveLeaps() {
   return { tried, proven: pairs.length, pairs, failed, quicker };
 }
 
+/** Buys every piece of gear at its counter with the same button a player has. Returns what went wrong. */
+function proveMarkets() {
+  const game = newGame({ houses, roomOf });
+  const notes = [];
+  const press = (counter) => {
+    Object.assign(game.rider, { around: counter.around, along: counter.along, mode: 'walk', speed: 0, speedAround: 0, speedAlong: 0, height: groundHeight(counter.around, counter.along) });
+    stepTheGame(game, { ...idle(), use: true }, STEP);
+    return game.events.splice(0).find((event) => event.kind === 'market');
+  };
+  for (const counter of COUNTERS) {
+    const { piece } = counter;
+    if (game.post.gear.includes(piece.id)) continue;
+    game.post.stamps = piece.price - 1;
+    if (press(counter)?.answer !== 1) notes.push(`${piece.id}: sold for too little`);
+    game.post.stamps = piece.price;
+    if (press(counter)?.answer !== 'bought' || game.post.stamps !== 0) notes.push(`${piece.id}: could not be bought`);
+    if (press(counter)) notes.push(`${piece.id}: sold twice`);
+  }
+  if (game.post.gear.length !== GEAR.length) notes.push(`${game.post.gear.length} of ${GEAR.length} pieces for sale`);
+  return notes;
+}
+
 function leapFrom(mark, letter, load) {
   const game = newGame({});
+  game.post.gear = [...gearWorn];
   game.post.satchel = Object.keys(LETTERS).filter((id) => id !== letter.id).slice(0, load);
   game.post.inHand = null;
   const { rider } = game;
@@ -117,7 +145,8 @@ function leapFrom(mark, letter, load) {
   let crossed = false;
   for (let t = 0; t < 130; t += STEP) {
     stepTheGame(game, rider.mode === 'air' ? flyTo(rider, letter) : idle(), STEP);
-    if (Math.abs(wayRound(mark.top[0], rider.around)) > 320) crossed = true;
+    // nearly as far round as the door itself: some doors are only just on the far side
+    if (Math.abs(wayRound(mark.top[0], rider.around)) > Math.min(320, Math.abs(wayRound(mark.top[0], letter.around)) - 20)) crossed = true;
     const down = game.events.splice(0).find((event) => event.kind === 'landed' || event.kind === 'set-back');
     if (!down) continue;
     const away = Math.round(flat(rider, letter));
@@ -129,21 +158,27 @@ function leapFrom(mark, letter, load) {
 }
 
 const started = Date.now();
-if (what !== 'leaps') {
+if (what === 'roads' || what === 'all') {
   const roads = proveRoads();
   console.log(`roads: ${roads.delivered} of ${LETTER_COUNT} letters delivered in ${roads.minutes} min of play, ${roads.metres} m, ${roads.setBacks} set-backs, ${roads.stamps} stamps`);
   for (const note of roads.notes.slice(0, 12)) console.log(`  ${note}`);
   console.log(`  then everyone writes back: ${roads.answers} of ${ANSWERS_TRIED} answers carried`);
   if (roads.delivered < LETTER_COUNT || roads.answers < ANSWERS_TRIED) process.exitCode = 1;
 }
-if (what !== 'roads') {
+if (what === 'markets' || what === 'all') {
+  const wrong = proveMarkets();
+  console.log(`markets: ${GEAR.length - wrong.length} of ${GEAR.length} pieces of gear bought at ${COUNTERS.length} counters`);
+  for (const note of wrong) console.log(`  ${note}`);
+  if (wrong.length) process.exitCode = 1;
+}
+if (what === 'leaps' || what === 'geared' || what === 'all') {
   const leaps = proveLeaps();
   console.log(`leaps: ${leaps.tried} tried, ${leaps.failed.length} failed, ${leaps.proven} pairs of top and door proven`);
   const won = leaps.quicker.filter((seconds) => seconds > 0);
   console.log(`  from the foot of the ladder the leap beats the road ${won.length} of ${leaps.quicker.length} times, by ${Math.round(won.reduce((sum, seconds) => sum + seconds, 0) / Math.max(1, won.length))} s on average`);
   for (const note of leaps.failed.slice(0, 14)) console.log(`  ${note}`);
   if (leaps.failed.length) process.exitCode = 1;
-  else {
+  else if (!gearWorn.length) {
     const file = fileURLToPath(new URL('../game/src/routes/proven-leaps.json', import.meta.url));
     writeFileSync(file, `${JSON.stringify(leaps.pairs)}\n`);
   }

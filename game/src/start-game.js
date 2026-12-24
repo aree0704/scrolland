@@ -15,6 +15,7 @@ import './rules/punt-trolley-and-rope.js';
 import './rules/a-full-satchel-is-heavier.js';
 import './rules/compare-road-canal-rope-and-leap.js';
 import './rules/beat-the-road-and-be-paid-for-it.js';
+import './rules/stamps-buy-better-gear.js';
 import './rules/everyone-writes-back.js';
 import './rules/figures-only-seen-from-overhead.js';
 import './rules/warm-air-lifts-over-chimneys.js';

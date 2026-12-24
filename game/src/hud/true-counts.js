@@ -5,6 +5,7 @@ import { LANDMARKS } from '../landmarks/landmark-list.js';
 import { LETTER_COUNT } from '../letters/letter-list.js';
 import { ROADS } from '../roads/road-network.js';
 import { WAYS_TO_TRAVEL } from '../rules/change-how-you-travel.js';
+import { GEAR } from '../rules/stamps-buy-better-gear.js';
 import { part } from './printed-parts.js';
 
 let provenLeaps = 0;
@@ -18,12 +19,12 @@ export async function countTheLeaps() {
 
 /** Each count with its words. */
 export const trueCounts = () => [
-  [DISTRICTS.length, 'DISTRICTS'], [LANDMARKS.length, 'LANDMARKS TO CLIMB'], [LETTER_COUNT, 'LETTERS THAT CHANGE THE MAP'], [ROADS.length, 'ROADS'],
-  [provenLeaps, 'PROVEN LEAPS'], [FINDS.length, 'HIDDEN FINDS'], [WAYS_TO_TRAVEL.length, 'WAYS TO TRAVEL'],
+  [DISTRICTS.length, 'DISTRICTS'], [LANDMARKS.length, 'LANDMARKS'], [LETTER_COUNT, 'LETTERS THAT CHANGE THE MAP'], [ROADS.length, 'ROADS'],
+  [provenLeaps, 'PROVEN LEAPS'], [GEAR.length, 'UPGRADES TO BUY'], [FINDS.length, 'HIDDEN FINDS'], [WAYS_TO_TRAVEL.length, 'WAYS TO TRAVEL'],
 ];
 export const countsInWords = () => trueCounts().map(([n, words]) => `${n} ${words.toLowerCase()}`).join(', ');
 /** The same counts in the fewest words, for the name of the page. */
-export const countsInShort = () => trueCounts().map(([n, words]) => `${n} ${words.toLowerCase().replace(/ (to climb|that change the map)$|^(proven|hidden) /, '')}`).join(', ');
+export const countsInShort = () => trueCounts().map(([n, words]) => `${n} ${words.toLowerCase().replace(/ (to buy|that change the map)$|^(proven|hidden) /, '')}`).join(', ');
 
 export function printTheCounts(page) {
   const line = part(page, 'counts');

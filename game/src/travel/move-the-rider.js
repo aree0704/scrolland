@@ -3,6 +3,7 @@ import { AROUND, RADIUS, wayRound } from '../rules/the-map-is-the-world-unrolled
 import { satchelDrag } from '../rules/a-full-satchel-is-heavier.js';
 import { rideTheBicycle } from '../rules/bicycle-has-momentum.js';
 import { leap, windTheSpring } from '../rules/freewheeling-winds-the-spring.js';
+import { effectOf, lettersFelt } from '../rules/stamps-buy-better-gear.js';
 import { crossByRope, pumpTheTrolley, puntAlongTheCanal } from '../rules/punt-trolley-and-rope.js';
 import { climbTheLadder, jump, walkOnFoot } from '../rules/walk-jump-and-climb.js';
 import { warmAirAt } from '../rules/warm-air-lifts-over-chimneys.js';
@@ -34,7 +35,7 @@ export function moveTheRider(game, controls, seconds) {
   }
   if (rider.mode === 'climb') {
     if (climbTheLadder(rider, rider.ladder, controls, seconds)) events.push({ kind: 'climbed', ladder: rider.ladder });
-  } else if (rider.mode === 'punt' || rider.mode === 'trolley' || rider.mode === 'rope') moveOnALine(rider, controls, seconds, events);
+  } else if (rider.mode === 'punt' || rider.mode === 'trolley' || rider.mode === 'rope') moveOnALine(game, controls, seconds, events);
   else if (rider.mode === 'air' || rider.mode === 'hop') moveThroughAir(game, controls, seconds, events);
   else moveOnGround(game, controls, seconds, events);
   rider.around = ((rider.around % AROUND) + AROUND) % AROUND;
@@ -43,10 +44,10 @@ export function moveTheRider(game, controls, seconds) {
 
 function moveOnGround(game, controls, seconds, events) {
   const { rider, land } = game;
-  const letters = game.post.satchel.length;
+  const letters = lettersFelt(game.post, game.post.satchel.length);
   whatIsUnderfoot(land, rider.around, rider.along, rider.height + 0.6, under);
   if (rider.mode === 'bike') {
-    rideTheBicycle(rider, controls, under, seconds, satchelDrag(letters));
+    rideTheBicycle(rider, controls, under, seconds, satchelDrag(letters) * effectOf(game.post, 'gears'));
     windTheSpring(rider, seconds);
   } else walkOnFoot(rider, controls, controls.look ?? rider.heading, seconds);
 
@@ -60,7 +61,7 @@ function moveOnGround(game, controls, seconds, events) {
     rider.crouch = 0;
     if (big) {
       const used = rider.spring;
-      const up = leap(rider, letters);
+      const up = leap(rider, letters, effectOf(game.post, 'spring'));
       rider.wantsWings = false;
       events.push({ kind: 'leap', up, used });
     } else {
@@ -106,7 +107,7 @@ function moveThroughAir(game, controls, seconds, events) {
   rider.warm = warmAirAt(rider, WARM_AIR, wayRound, (id) => isOpenNow(land, id), game.lamp.along);
   pullDown(rider, seconds);
   breathOfTheMiddle(rider, seconds);
-  if (rider.wings > 0.35) glideOnWings(rider, controls, rider.warm, seconds);
+  if (rider.wings > 0.35) glideOnWings(rider, controls, rider.warm, seconds, effectOf(game.post, 'wax'));
   else {
     const sin = Math.sin(rider.heading);
     const cos = Math.cos(rider.heading);
@@ -151,20 +152,20 @@ function moveThroughAir(game, controls, seconds, events) {
 }
 
 /** Punt, trolley and rope all follow a line; only the way they are driven differs. */
-function moveOnALine(rider, controls, seconds, events) {
+function moveOnALine({ rider, post }, controls, seconds, events) {
   const { ride } = rider;
   let done = null;
   if (rider.mode === 'punt') {
-    puntAlongTheCanal(ride, controls, seconds);
+    puntAlongTheCanal(ride, controls, seconds, effectOf(post, 'pole'));
     const at = ((ride.at % CANAL_LENGTH) + CANAL_LENGTH) % CANAL_LENGTH;
     alongALine(rider, CANAL_RING, null, at / CANAL_LENGTH, ride.speed);
     rider.height = 0.35;
   } else if (rider.mode === 'trolley') {
-    done = pumpTheTrolley(ride, controls, rider.grade, seconds);
+    done = pumpTheTrolley(ride, controls, rider.grade, seconds, effectOf(post, 'oil'));
     alongALine(rider, RAIL_WAY.line, RAIL_WAY.heights, ride.at / RAIL_WAY.length, ride.speed);
     rider.height += 0.6;
   } else {
-    done = crossByRope(ride, controls, rider.height, seconds);
+    done = crossByRope(ride, controls, rider.height, seconds, effectOf(post, 'hook'));
     placeOnTheRope(rider, ride);
   }
   rider.speed = ride.speed;

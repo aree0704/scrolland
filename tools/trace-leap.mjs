@@ -1,16 +1,17 @@
-// Prints one leap second by second: node tools/trace-leap.mjs <landmark> <letter> <load>
+// Prints one leap second by second: node tools/trace-leap.mjs <landmark> <letter> <load> [gear,gear]
 import { landmarkById, topHeight } from '../game/src/landmarks/landmark-list.js';
 import { LETTERS } from '../game/src/letters/letter-list.js';
 import { flyTo, idle, straightTo } from '../game/src/play/autopilot.js';
 import { newGame } from '../game/src/play/new-game.js';
 import { stepTheGame } from '../game/src/play/step-the-game.js';
 
-const [markId, letterId, load] = process.argv.slice(2);
+const [markId, letterId, load, gear = ''] = process.argv.slice(2);
 const mark = landmarkById[markId];
 const letter = LETTERS[letterId];
 const game = newGame({});
 game.post.satchel = Object.keys(LETTERS).filter((id) => id !== letterId).slice(0, Number(load));
 game.post.inHand = null;
+game.post.gear = gear.split(',').filter(Boolean);
 const { rider } = game;
 Object.assign(rider, { around: mark.top[0], along: mark.top[1] - 2, height: topHeight(mark), mode: 'bike', spring: 1, heading: letter.along > mark.top[1] ? 0 : Math.PI });
 for (let n = 0; n < 16; n++) stepTheGame(game, { ...idle(), leap: true }, 1 / 30);

@@ -5,13 +5,14 @@ import { ROAD_PACE } from './beat-the-road-and-be-paid-for-it.js';
 /**
  * Lists the ways to an address. tools: { findWay(from, to, kinds), across(from, to), climbs, ropes, isOpen, round }.
  * Each option: { kind, label, metres, cost, points, open, start }. Closed ways are shown with what would open them.
+ * letters: how many the satchel feels like. stronger: what a bought spring adds to a leap.
  */
-export function compareTheWays(from, address, letters, tools) {
+export function compareTheWays(from, address, letters, tools, stronger = 1) {
   const options = [];
   const road = tools.findWay(from, address, ['road']);
   if (road) options.push({ kind: 'road', label: 'BY ROAD', metres: road.length, cost: `${minutes(road.length / ROAD_PACE)} by bicycle`, points: road.points, open: true });
 
-  const need = heightNeededWithLetters(letters);
+  const need = heightNeededWithLetters(letters, stronger);
   const across = tools.across(from, address);
   const opposite = Math.abs(tools.round(from.around, address.around)) > 300;
   if (opposite) {

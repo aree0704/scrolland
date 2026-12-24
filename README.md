@@ -1,4 +1,4 @@
-# SCROLLAND: the world is a rolled-up map, look up and pick your road | 8 districts, 8 landmarks, 24 letters, 47 roads, 46 leaps, 16 finds, 7 ways to travel
+# SCROLLAND: the world is a rolled-up map, look up and pick your road | 8 districts, 8 landmarks, 24 letters, 47 roads, 46 leaps, 8 upgrades, 16 finds, 7 ways to travel
 
 An open world game for a desktop browser. **The one rule: the land is a map rolled into a tube, and you live on the
 inside.** Fields, rivers, towns and roads climb both walls and close over your head, upside down to you and right side up
@@ -28,7 +28,7 @@ Then open http://localhost:8080. Everything is in this folder; nothing is loaded
 | Space | hold and let go to leap (the wound spring decides how high); in the air it opens and shuts the wings |
 | M | unroll the world; drag to move the map, wheel to come nearer |
 | V, mouse | look up, look about |
-| E | climb a ladder, take the punt, the trolley or the rope, collect letters |
+| E | climb a ladder, take the punt, the trolley or the rope, collect letters, buy at a market |
 | F | on or off the bicycle |
 | 1 to 4 | pick your road among the ways on offer |
 | Q, R, Shift, Esc | next letter, bell, stand on the pedals or run, pause and options |
@@ -41,6 +41,11 @@ pays better, but you pedal slower and need more height to cross.
 **The road always gets you there; a better way pays.** Each letter carries the time that a hard rider would need by road.
 Every six seconds you save by leaping, punting, pumping or sliding across are worth another stamp. From the foot of a
 landmark the leap beats the road by more than a minute where it beats it at all, so it is worth looking up first.
+
+**Stamps buy better ways.** Each district's market sells one thing: a stronger spring in Helter (every crossing needs less
+height), waxed wings in Windrow, broad straps in Ringlet, brass gears in Quarters, a long pole for the punt in Longspan, a
+roller hook for the ropes in Tierwick, oil for the trolley in Midmeet, and in Inkwell a night lantern that opens every door
+at any hour. The costs on the page reckon with what you own, so what you buy first decides which roads you will pick.
 
 **Every letter changes the map for good.** The miller opens the sluice and a dry canal fills all the way round the world;
 the bridge-keeper lowers a drawbridge; the rope-maker strings a rope through the middle; the forester opens an avenue
