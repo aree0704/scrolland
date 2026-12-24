@@ -135,12 +135,19 @@ export class NewsAndPrompts {
     if (better) return [better.button, `${better.label} BEATS THE ROAD BY ${better.saves}\u00a0s`];
     if (game.changedPlace && !game.changedPlace.wasSeen) return ['V', 'HOLD, AND SEE WHAT YOU CHANGED'];
     if (game.time < 9 && !game.post.delivered.length) return ['W', rider.mode === 'bike' ? 'PEDAL · FOLLOW THE RED LINE' : 'WALK · FOLLOW THE RED LINE'];
-    // once, on the way with the second letter: the land overhead has pictures in it
-    if (this.left <= 0 && game.post.delivered.length === 1 && !game.discovery.read.length) return ['V', 'HOLD, AND READ THE WOODS OVERHEAD'];
+    // on the way with the second letter: the land overhead has pictures in it
+    if (this.left <= 0 && this.saysWoods(game)) return ['V', 'HOLD, AND READ THE WOODS OVERHEAD'];
     const person = this.left <= 0 && Math.abs(rider.speed) < 7 && game.discovery.heard.length < 3 && whoHears(rider, PEOPLE, flat);
     if (person && !game.discovery.told.includes(person.id)) return ['R', `RING, AND ASK THE ${person.kind.toUpperCase()}`];
     if (this.left <= 0 && this.saysMarkets(game)) return ['M', 'STAMPS BUY GEAR AT THE MARKETS: SEE THE MAP'];
     return ['', null];
+  }
+
+  /** Said for twenty seconds: whoever has not looked up by then has seen the line, and would rather ride. */
+  saysWoods({ post, discovery, time }) {
+    if (post.delivered.length !== 1 || discovery.read.length) return false;
+    this.woodsSince ??= time;
+    return time - this.woodsSince < 20;
   }
 
   /** Said for a quarter of a minute, once there are stamps enough for any piece; then the player knows. */
