@@ -24,6 +24,12 @@ export class Walls {
     return ((i % count) + count) % count * 1000 + j;
   }
 
+  /** Is a place inside a house or the foot of a landmark? The eye of the camera asks this before it settles there. */
+  isInside(around, along, height, room = 0.6) {
+    const near = this.squares.get(this.name(Math.floor(around / SQUARE), Math.floor(along / SQUARE))) ?? [];
+    return near.some((solid) => height < solid.top && Math.hypot(wayRound(solid.around, around), along - solid.along) < solid.reach + room);
+  }
+
   /** Moves the rider out of anything solid. Returns how hard the bump was, in metres a second. */
   pushOut(rider, room = 0.5) {
     let bump = 0;

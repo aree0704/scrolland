@@ -3,6 +3,7 @@ import { AROUND, RADIUS, unrollTheWorld, wayRound } from '../rules/the-map-is-th
 import { readTheFigures } from '../rules/figures-only-seen-from-overhead.js';
 import { weightAtHeight } from '../rules/weight-fades-with-height.js';
 import { landInARing, newDust, throwDustAndWater } from '../rules/wheels-throw-dust-and-water.js';
+import { isInTheHat } from '../camera/keep-out-of-houses.js';
 import { RideBehind } from '../camera/ride-behind.js';
 import { FIGURES } from '../discovery/overhead-figures.js';
 import { roomOfHouse } from '../districts/house-room.js';
@@ -66,7 +67,7 @@ export class TheDay {
         stepTheGame(game, first ? controls : { ...controls, leapNow: false, use: false, mount: false, nextLetter: false, bell: false, choose: undefined }, STEP);
         throwDustAndWater(this.dust, game.rider, STEP);
         this.other.step(STEP);
-        this.camera.step(game.rider, this.look, STEP);
+        this.camera.step(game.rider, this.look, STEP, game.walls);
         this.look.turned = 0;
         this.owed -= STEP;
         first = false;
@@ -158,6 +159,7 @@ export class TheDay {
     poseTheRider(this.hare, rider, { over: camera.lagOf(rider), time, seconds, headTurn: this.head.turn, headUp: this.head.up, wave: this.wave ?? 0 });
     const other = this.other.game.rider;
     poseTheRider(this.goose, other, { around: nearCopy(other.around), time: time + 5, seconds, over: this.gooseOver ?? 0, headTurn: this.gooseHead ?? 0.3 });
+    this.hare.root.visible = isOpen || !isInTheHat(camera.room);
     this.goose.root.visible = !isOpen;
     this.dustDrawn.draw(this.dust, rider, time, !isOpen);
     this.layTheLine();

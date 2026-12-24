@@ -5,6 +5,7 @@ import { frameTheLandOverhead } from '../rules/camera-frames-the-land-overhead.j
 import { turnUpOver } from '../rules/up-turns-over-in-the-middle.js';
 import { weightAtHeight } from '../rules/weight-fades-with-height.js';
 import { groundHeight } from '../world/ground.js';
+import { roomForTheEye } from './keep-out-of-houses.js';
 import { turnTheCamera } from './place-the-camera.js';
 
 const spot = { x: 0, y: 0, z: 0 };
@@ -20,23 +21,26 @@ export class RideBehind {
     this.stage = stage;
     this.frame = { back: 5.2, lift: 0, fov: 66, pitch: 0.2, yaw: 0, tilt: 0, shake: 0 };
     this.sense = { turn: 0, speed: 0 };
+    this.room = 1;
   }
 
   /** Jumps straight to the rider without any easing. */
   settle(rider, look) {
     this.sense.turn = rider.around / RADIUS;
     this.sense.speed = 0;
+    this.room = 1;
     this.frame.yaw = rider.heading + look.yaw;
     for (let n = 0; n < 60; n++) frameTheLandOverhead(this.frame, rider, look, 0.1);
   }
 
   /** One step of the camera's own movement. */
-  step(rider, look, seconds) {
+  step(rider, look, seconds, walls = null) {
     const own = rider.around / RADIUS;
     turnUpOver(this.sense, own, weightAtHeight(rider.height), seconds);
     const lag = own - this.sense.turn;
     const heading = Math.atan2(Math.sin(rider.heading) * Math.cos(lag), Math.cos(rider.heading));
     frameTheLandOverhead(this.frame, { ...rider, heading }, look, seconds);
+    if (walls) this.room = ['bike', 'walk', 'hop'].includes(rider.mode) ? roomForTheEye(this.room, this.frame, rider, walls, seconds) : 1;
   }
 
   /** How much the rider's own "up" is ahead of what the picture shows: the figure is turned back by it. */
@@ -59,10 +63,10 @@ export class RideBehind {
     const inAir = rider.mode === 'air' || rider.mode === 'rope';
     const cy = Math.cos(yaw);
     const sy = Math.sin(yaw);
-    const back = frame.back;
+    const back = frame.back * this.room;
     const high = 1.25 + frame.lift * (inAir ? 0.6 : 1) - back * Math.tan(Math.min(0.75, pitch - (inAir ? 0.2 : LOW_IN_FRAME)));
     // a step to the side leaves the rider at one edge of the picture and the road at the other
-    const aside = frame.aside ?? 0;
+    const aside = (frame.aside ?? 0) * this.room;
     const x = -sy * back + cy * aside;
     const side = [Math.cos(turn), Math.sin(turn)];
     camera.position.set(spot.x + side[0] * x - side[1] * high, spot.y + side[1] * x + side[0] * high, spot.z + cy * back + sy * aside);
