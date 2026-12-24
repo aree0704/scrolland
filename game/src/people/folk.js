@@ -8,6 +8,7 @@ import { shape } from '../models/shape-kit.js';
 import { ROAD_LINES } from '../roads/road-curves.js';
 import { sideOf } from '../roads/build-roads.js';
 import { groundHeight } from '../world/ground.js';
+import { canalAlong } from '../world/land-features.js';
 import { seededRandom } from '../world/seeded-random.js';
 import { FOLK_HEADS } from './folk-heads.js';
 
@@ -17,6 +18,10 @@ const COATS = {
 };
 const STANDS = { heron: '#e9a23a', magpie: '#3a3f4a' };
 const WALKERS = 11;
+const BANKS = [
+  ['magpie', 124, 1], ['magpie', 127.4, 1], ['ram', 133, -1], ['magpie', 178, 1], ['pig', 440, 1], ['pig', 452, 1], ['badger', 446, -1],
+  ['heron', 772, 1], ['heron', 784, 1], ['hare', 758, -1], ['mole', 1090, 1], ['otter', 1010, -1], ['otter', 1018, -1], ['mole', 1108, 1],
+];
 
 const bodyOf = (kind) => shape((kit) => {
   const [coat, trim] = COATS[kind];
@@ -50,6 +55,8 @@ export function bringThePeople(stage) {
     const road = nearestRoad(letter);
     crowd[letter.people].push({ letter: letter.id, around: letter.around, along: letter.along, turn: Math.atan2(wayRound(letter.around, road[0]), road[1] - letter.along), size: 1.25, phase: random() * 6 });
   }
+  // some stand on the banks of the canal and cheer when the water comes
+  for (const [kind, around, bank] of BANKS) crowd[kind].push({ banks: true, around, along: canalAlong(around) + bank * 10.5, turn: bank > 0 ? Math.PI : 0, size: 1.1 + random() * 0.15, phase: random() * 6 });
   // the rest walk up and down the open roads of their own district
   DISTRICTS.forEach((district) => {
     const near = ROAD_LINES.filter((road) => !road.needs && road.id !== 'helter-spiral').map((road) => ({ road, away: Math.min(...road.line.map(([a, l]) => Math.hypot(wayRound(((a % AROUND) + AROUND) % AROUND, district.around), l - district.along))) })).sort((a, b) => a.away - b.away).slice(0, 5);
@@ -96,6 +103,10 @@ export function bringThePeople(stage) {
             along = line[i][1] + (line[i + 1][1] - line[i][1]) * t + sy * side;
             facing = Math.atan2(line[i + 1][0] - line[i][0], line[i + 1][1] - line[i][1]) + (back ? Math.PI : 0);
             step = time * 7 * one.pace * 3 + one.phase;
+          } else if (game && one.banks) {
+            const water = game.land.changes['canal-fills'] ?? 0;
+            const toRider = Math.hypot(wayRound(one.around, game.rider.around), game.rider.along - one.along);
+            wave = (water > 0 && water < 1) || toRider < 12 ? 1 : 0;
           } else if (game) {
             const toRider = Math.hypot(wayRound(one.around, game.rider.around), game.rider.along - one.along);
             const waits = game.post.satchel.includes(one.letter) || game.post.inHand === one.letter;

@@ -26,7 +26,7 @@ function paintBareGround(sheet) {
   small.height = high;
   const pen = small.getContext('2d');
   const image = pen.createImageData(wide, high);
-  const sand = rgb('#e9d9ac');
+  const sand = rgb('#dcc48c');
   const wilds = DISTRICTS.map((district) => rgb(district.wild));
   const stones = DISTRICTS.map((district) => mix(rgb(district.wall), rgb(district.ground[3]), 0.55));
   const slope = { around: 0, along: 0 };
@@ -51,7 +51,7 @@ function paintBareGround(sheet) {
         color = mix(color, mix(stone, [92, 52, 34], edge * 0.2), bare);
       }
       const { best } = bankDistance(around, along);
-      if (best > -5) color = mix(color, sand, Math.min(1, (best + 5) / 3.5) * 0.85);
+      if (best > -7) color = mix(color, sand, Math.min(1, (best + 7) / 3.5) * 0.92);
       const at = (j * wide + i) * 4;
       for (let n = 0; n < 3; n++) image.data[at + n] = color[n];
       image.data[at + 3] = 255;

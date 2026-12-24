@@ -1,6 +1,6 @@
 // The four moments shown in the screenshots, each reached by playing: the road overhead, the map, the leap, the canal.
 import { idle, flyTo, goStraightTo } from '../play/autopilot.js';
-import { AROUND, wayRound } from '../rules/the-map-is-the-world-unrolled.js';
+import { AROUND, RADIUS, wayRound } from '../rules/the-map-is-the-world-unrolled.js';
 import { landmarkById, topHeight } from '../landmarks/landmark-list.js';
 import { groundHeight } from '../world/ground.js';
 
@@ -9,7 +9,9 @@ function gooseBeside(day, { right, ahead, high, heading = 0, up = 2, speed = 12,
   const { rider } = day.game;
   const sin = Math.sin(rider.heading);
   const cos = Math.cos(rider.heading);
-  const around = (rider.around + sin * ahead + cos * right + AROUND) % AROUND;
+  // near the middle a metre to the side is many metres of map
+  const wide = rider.mode === 'air' ? RADIUS / Math.max(8, RADIUS - rider.height) : 1;
+  const around = (rider.around + (sin * ahead + cos * right) * wide + AROUND * 2) % AROUND;
   const along = rider.along + cos * ahead - sin * right;
   const way = rider.heading + heading;
   day.other.leapBeside({
@@ -19,6 +21,23 @@ function gooseBeside(day, { right, ahead, high, heading = 0, up = 2, speed = 12,
 }
 
 export const MOMENTS = {
+  /** Standing or riding anywhere on the land at any hour: for looking a place over while building it. */
+  anywhere({ day, wish, wishes, playOn, quiet }) {
+    const { game } = day;
+    const [around, along] = [wish('a', 10), wish('l', 60)];
+    for (const id of (wishes.changed ?? '').split(',').filter(Boolean)) game.land.changes[id] = 1;
+    if (wishes.hand) game.post.inHand = wishes.hand;
+    if (wishes.choice) game.choice = wishes.choice;
+    game.lamp.along = wish('lamp', along + 100);
+    const height = wish('h', -1);
+    Object.assign(game.rider, { around, along, height: height < 0 ? groundHeight(around, along) : height, heading: wish('face', 0), mode: wishes.mode ?? 'bike', wings: wish('wings', 0), wantsWings: wish('wings', 0) > 0 });
+    Object.assign(day.look, { yaw: wish('yaw', 0), pitch: wish('pitch', 0), aside: wish('aside', 0), near: wish('near', 0) });
+    day.camera.settle(game.rider, day.look);
+    playOn(() => idle(), null, wish('wait', 0.1));
+    day.camera.settle(game.rider, day.look);
+    quiet();
+  },
+
   /** Riding the ring road out of Three Ways: the red line climbs the wall and goes over the top to the mill. */
   cover({ day, wish, playOn, rideOn, quiet }) {
     const { game } = day;
@@ -52,28 +71,31 @@ export const MOMENTS = {
     quiet();
   },
 
-  /** From the top of the Needle across the middle to Tierwick, wings out. */
-  leap({ day, wish, playOn, letter, quiet }) {
+  /** From the top of Helter Hill across the middle to the Great Mill, wings out: the way the cover offers. */
+  leap({ day, wish, playOn, quiet }) {
     const { game } = day;
-    morning(game);
     const mark = landmarkById.hill;
-    const door = letter('bee-keeper');
-    game.post.satchel = ['bee-keeper', 'compass-warden', 'smoker'];
-    game.post.inHand = 'bee-keeper';
+    game.post.inHand = 'miller';
+    game.choice = 'leap';
     Object.assign(game.rider, { around: mark.top[0], along: mark.top[1] + 1, height: topHeight(mark), spring: 1, heading: 0, speed: 0 });
     day.camera.settle(game.rider, day.look);
     playOn(() => ({ ...idle(), leap: true }), null, 0.6);
-    const high = wish('high', 185);
+    const high = wish('high', 189);
     let crossed = false;
     // nose down along the land until the middle is passed, then the wings go out
     playOn(({ rider }) => ({ ...idle(), push: 1, leapNow: crossed && !rider.wantsWings }), ({ rider }) => {
       crossed ||= Math.abs(wayRound(mark.around, rider.around)) > 320;
       return crossed && rider.height < high && rider.wings > 0.95;
     }, 60);
-    day.look.yaw = wish('yaw', -0.2);
-    day.look.pitch = wish('pitch', 0.12);
-    playOn(() => ({ ...idle(), turn: wish('turn', 0.25) }), null, 0.9);
-    gooseBeside(day, { right: wish('gx', 6), ahead: wish('gz', 6), high: wish('gy', 4), heading: wish('gh', -0.1), up: -2, bank: wish('gb', -0.35) });
+    // seen from in front: two faces, four wings, and the mill opening like a flower below
+    day.look.yaw = wish('yaw', 2.3);
+    day.look.pitch = wish('pitch', 0.2);
+    day.look.aside = wish('aside', -0.8);
+    day.look.near = wish('near', 0.25);
+    game.lamp.along = wish('lamp', 800);
+    playOn(() => ({ ...idle(), turn: wish('turn', 0.25) }), null, 1.4);
+    gooseBeside(day, { right: wish('gx', 1.6), ahead: wish('gz', -5), high: wish('gy', 0), heading: wish('gh', 0.2), up: 1, bank: wish('gb', -0.2) });
+    day.gooseHead = wish('ghead', 0.6);
     quiet();
   },
 
@@ -82,19 +104,27 @@ export const MOMENTS = {
     const { game } = day;
     const id = wishes.who ?? 'miller';
     const door = letter(id);
+    let told = null;
+    day.listeners.push((event) => { if (event.kind === 'delivered') told = event; });
     game.post.inHand = id;
     playOn(rideOn, () => day.distanceTo(door) < 34);
     playOn(({ rider }) => goStraightTo(rider, door, 5), () => game.post.delivered.includes(id), 30);
     if (id !== 'miller') game.post.inHand = 'miller';
     playOn(() => ({ ...idle(), push: -1 }), null, 0.6);
     playOn((_, t) => ({ ...idle(), mount: t === 0 }), null, 0.3);
-    playOn(() => idle(), null, wish('wait', 11));
-    game.rider.heading = wish('face', -0.5);
-    day.camera.frame.yaw = wish('yaw', -0.2);
-    day.look.pitch = wish('pitch', 0.2);
-    playOn(() => idle(), null, 1.2);
+    // then down to the bank by Ink Lock, to see the two heads of the water run up the wall towards each other
+    const [around, along] = [wish('a', 119), wish('l', 718)];
+    Object.assign(game.rider, { around, along, height: groundHeight(around, along), heading: wish('face', 2.4), speedAround: 0, speedAlong: 0, speed: 0 });
+    day.look.pitch = wish('pitch', 0.21);
+    day.look.aside = wish('aside', 1.3);
+    day.camera.settle(game.rider, day.look);
+    playOn(() => idle(), () => game.land.changes['canal-fills'] >= wish('water', 0.88), 60);
+    day.camera.frame.yaw = wish('yaw', 1.08);
+    day.camera.sense.turn = around / RADIUS;
+    playOn(() => idle(), null, 0.05);
     quiet();
     // the headline of the delivery stays up while the water runs
+    day.page.tell(told, game);
     day.page.news.left = 5;
   },
 };

@@ -27,7 +27,7 @@ export const DISTRICTS = [
   },
   {
     id: 'inkwell', name: 'INKWELL', around: 150, along: 1010, people: 'magpie', landmark: 'The Quill',
-    ground: ['#7fa8cf', '#6690bd', '#a9c6df', '#4f7aa8'], wild: '#86b0bd', tree: ['#3f6f86', '#568c96'],
+    ground: ['#7fa8cf', '#6690bd', '#a9c6df', '#4f7aa8'], wild: '#84ad86', tree: ['#3c7566', '#5a9578'],
     roof: '#33465c', wall: '#dcdcd2', fieldSize: 52, hedges: 0.35, ink: '#1f2f44', nameAt: [150, 850], nameSize: 50,
   },
   {

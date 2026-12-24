@@ -20,7 +20,7 @@ export function frameTheLandOverhead(camera, rider, look, seconds) {
   const frame = onFoot ? FRAMES.walk : FRAMES[rider.mode] ?? FRAMES.bike;
   const rush = Math.min(1, Math.max(0, Math.abs(rider.speed) - 7) / 14);
   const ease = 1 - Math.exp(-seconds * 3.2);
-  camera.back += (frame.back + rush * 1.3 - camera.back) * ease;
+  camera.back += ((frame.back + rush * 1.3) * (1 - (look.near ?? 0)) - camera.back) * ease;
   camera.lift += (frame.lift - camera.lift) * ease;
   camera.aside = (camera.aside ?? 0) + ((look.aside ?? 0) - (camera.aside ?? 0)) * ease;
   camera.fov += (frame.fov + rush * 7 - camera.fov) * ease;

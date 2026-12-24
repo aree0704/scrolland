@@ -25,7 +25,7 @@ export class PlateOverTheAddress {
     const [w, h] = [window.innerWidth, window.innerHeight];
     write(this.far, `${metres(away)} ${whereItHangs(turn, rider.height)}`);
     const isSeen = seen.shown && seen.y > h * 0.1 && seen.y < h * 0.84;
-    write(this.who, isSeen ? `NEXT LETTER: ${letter.to}` : `NEXT LETTER: ${letter.to} · HOLD V TO LOOK UP`);
+    write(this.who, isSeen || Math.abs(turn) < 70 ? `NEXT LETTER: ${letter.to}` : `NEXT LETTER: ${letter.to} · HOLD V TO LOOK UP`);
     this.plate.classList.toggle('away', !isSeen);
     // out of the picture the plate waits at the edge on the side where the address is
     const half = this.plate.offsetWidth / 2 || 120;
@@ -45,7 +45,10 @@ export class PlateOverTheAddress {
     }
     this.plate.classList.toggle('aside', aside);
     this.plate.classList.toggle('below', below);
-    this.plate.style.left = `${Math.max(half + 8, Math.min(w - half - 8, x)).toFixed(1)}px`;
+    // high up it keeps clear of the letter on the left and the small map on the right
+    const rem = Math.min(w * 0.0125, h * 0.02);
+    const [leftEdge, rightEdge] = y < rem * 19 ? [rem * 17.4, rem * 14.2] : [8, 8];
+    this.plate.style.left = `${Math.max(half + leftEdge, Math.min(w - half - rightEdge, x)).toFixed(1)}px`;
     this.plate.style.top = `${(below ? seen.y + stem : y).toFixed(1)}px`;
     return null;
   }

@@ -160,7 +160,8 @@ export class LetterCarrier {
     const blown = Math.min(0.62, speed * 0.04);
     this.ears.forEach(({ low, high, side }, n) => {
       const flick = Math.sin(time * 3.1 + n * 1.7) * 0.05 + Math.sin(time * 13 + n) * 0.02 * Math.min(1, speed / 8);
-      low.rotation.set(-0.02 + blown * 0.62 * weight - float * 0.35 + flick, 0, -side * (0.13 + float * 0.5 + Math.sin(time * 1.3 + n * 2) * 0.12 * float));
+      // one ear a little forward, one back: from the side you still count two
+      low.rotation.set(-0.02 + side * 0.17 + blown * 0.62 * weight - float * 0.35 + flick, side * 0.3, -side * (0.13 + float * 0.5 + Math.sin(time * 1.3 + n * 2) * 0.12 * float));
       high.rotation.set(0.05 + blown * 0.55 * weight + float * Math.sin(time * 1.7 + n) * 0.5, 0, -side * float * 0.45);
     });
 

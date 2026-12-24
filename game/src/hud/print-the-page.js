@@ -46,6 +46,8 @@ export class PrintedPage {
     }
     this.legend.update(game, camera, open);
     this.news.update(game, seconds, isMapOpen);
+    // a headline and the address plate never lie on top of each other
+    if (this.news.left > 0 && !isMapOpen && this.address.plate.getBoundingClientRect().top < window.innerHeight * 0.24) show(this.address.plate, false);
   }
 
   show(isShown) {
