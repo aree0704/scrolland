@@ -80,7 +80,7 @@ export class BellsStampsAndSprings {
     else if (event.kind === 'delivered' || event.kind === 'answered') {
       this.puff({ long: 0.12, loud: 0.6, from: 220, to: 90, type: 'lowpass' });
       this.tune('gCEGX', 0.1);
-    } else if (event.kind === 'change-done') this.tune('CEGXGX', 0.14, 0.1);
+    } else if (event.kind === 'change-done' || event.kind === 'printed') this.tune('CEGXGX', 0.14, 0.1);
     else if (event.kind === 'bell') {
       this.bell();
       if (event.thing) [392, 466, 349, 440].forEach((f, n) => this.tone(f, { at: 0.55 + n * 0.09, long: 0.1, loud: 0.07, type: 'triangle', slide: 1.12 }));

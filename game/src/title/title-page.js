@@ -46,8 +46,22 @@ export class TitlePage {
       return element;
     };
     if (hasDay) button('CARRY ON', true, () => onContinue(signed())).focus();
-    const start = button(hasDay ? 'NEW MAP' : 'TAKE THE LETTERS', !hasDay, () => onStart(signed()));
-    if (!hasDay) start.focus();
+    if (hasDay) this.askFirst(() => onStart(signed()));
+    else button('TAKE THE LETTERS', true, () => onStart(signed())).focus();
+  }
+
+  /** A new map wipes the kept one, so its button wants to be pressed twice. */
+  askFirst(work) {
+    const element = part(this.buttons, '', 'button', 'NEW MAP');
+    element.addEventListener('click', () => {
+      if (element.asked) {
+        this.close();
+        return work();
+      }
+      element.asked = true;
+      element.textContent = 'SURE? THE OLD MAP IS WIPED CLEAN';
+      return null;
+    });
   }
 
   close() {

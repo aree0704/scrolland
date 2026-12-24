@@ -7,6 +7,8 @@ const pitch = (step) => 196 * Math.pow(2, step / 12);
 export class TuneForTheRoad {
   constructor(sound) {
     this.sound = sound;
+    /** 0 to 1, the player's own wish; 0.8 is as it was written. */
+    this.loudness = 0.8;
     this.next = 0;
     this.beat = 0;
   }
@@ -22,7 +24,7 @@ export class TuneForTheRoad {
     filter.frequency.setValueAtTime(frequency * 5, at);
     filter.frequency.exponentialRampToValueAtTime(frequency * 1.2, at + long);
     gain.gain.setValueAtTime(0.0001, at);
-    gain.gain.exponentialRampToValueAtTime(loud, at + 0.01);
+    gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, loud * this.loudness * 1.25), at + 0.01);
     gain.gain.exponentialRampToValueAtTime(0.0001, at + long);
     voice.connect(filter).connect(gain).connect(out);
     voice.start(at);
@@ -32,7 +34,7 @@ export class TuneForTheRoad {
   /** Keeps a second of music ready. weight: 1 on the ground, 0 in the middle. */
   play(weight, isQuiet) {
     const { context } = this.sound;
-    if (!context || isQuiet) return;
+    if (!context || isQuiet || this.loudness < 0.01) return;
     if (this.next < context.currentTime) this.next = context.currentTime + 0.1;
     while (this.next < context.currentTime + 0.6) {
       const step = this.beat % 8;

@@ -26,6 +26,8 @@ const pressTheMainButton = async () => {
   await pause(600);
   return words;
 };
+/** Does the sheet of a page lie wholly in the window? */
+const fits = (n) => browser.evaluate(`(() => { const { top, bottom } = document.querySelectorAll('.page')[${n}].querySelector('.sheet').getBoundingClientRect(); return top >= 0 && bottom <= innerHeight && bottom > top; })()`);
 /** What a player would miss if it were gone. */
 const look = async () => JSON.parse(await browser.evaluate(`(() => { const { day } = scrolland; const { post, discovery, land, rider, name, options } = day.game;
   return JSON.stringify({ delivered: post.delivered, satchel: post.satchel, stamps: post.stamps, gear: post.gear, heard: discovery.heard, found: discovery.found, read: discovery.read, changes: Object.keys(land.changes).sort(), roads: [...day.printed].sort(), around: Math.round(rider.around), along: Math.round(rider.along), name, ways: options.filter((o) => o.open).map((o) => o.kind).sort(), need: options.find((o) => o.kind === 'leap')?.need }); })()`));
@@ -65,6 +67,11 @@ try {
   await press('KeyW', 'w');
   await press('Escape');
   check('Escape pauses', await isPaused());
+  for (const [width, height] of [[1280, 720], [1920, 1080], [1280, 800]]) {
+    await browser.call('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+    await pause(200);
+    check(`the pause page fits ${width}x${height}`, await fits(1));
+  }
   await browser.evaluate('void (levels.length = 0)');
   await pause(300);
   check('the wind is still while the letters wait', await browser.evaluate('levels.length > 0 && levels.every((level) => level === 0)'));
@@ -92,6 +99,10 @@ try {
   await browser.evaluate("(() => { scrolland.day.game.post.delivered = ['forester']; scrolland.isOld = true; const lose = document.getElementById('land').getContext('webgl2').getExtension('WEBGL_lose_context'); lose.loseContext(); setTimeout(() => lose.restoreContext(), 300); })()");
   await pause(1500);
   await browser.waitFor("window.scrolland && !scrolland.isOld && document.documentElement.dataset.ready === 'yes'", 60000);
+  const pressNew = () => browser.evaluate("(() => { const all = [...document.querySelectorAll('.page')[0].querySelectorAll('button')]; const button = all.find((one) => !one.classList.contains('main')); button.click(); return `${button.textContent}|${document.querySelectorAll('.page')[0].classList.contains('hidden')}`; })()");
+  const asked = await pressNew();
+  check('NEW MAP asks before it wipes the kept day', /^SURE\?.*\|false$/.test(asked), asked);
+  check('the title page fits', await fits(0));
   check('a lost picture opens again with the day kept', (await pressTheMainButton()) === 'CARRY ON');
 
   // another browser, one that cannot draw in three dimensions

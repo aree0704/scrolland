@@ -25,6 +25,7 @@ export function openTheDay(day, title, surface, screen) {
 
   const apply = () => {
     sound.setLoudness(options.sound);
+    tune.loudness = options.tune;
     smooth.allow(options.picture === 'full' ? 1 : 0.66);
     keepOptions(options);
   };

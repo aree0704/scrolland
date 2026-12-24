@@ -29,6 +29,6 @@ export function forgetTheDay() {
   }
 }
 
-const USUAL = { sound: 0.7, mouse: 1, flipMouse: false, lockMouse: true, picture: 'full' };
+const USUAL = { sound: 0.7, tune: 0.8, mouse: 1, flipMouse: false, lockMouse: true, picture: 'full' };
 export const readOptions = () => ({ ...USUAL, ...(read(optionsName) ?? {}) });
 export const keepOptions = (options) => write(optionsName, options);

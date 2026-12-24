@@ -30,6 +30,7 @@ export class PausePage {
       input.addEventListener('change', () => { options[name] = to(input.checked); onChange(options); });
     };
     slider('Sound', 'sound', 0, 1);
+    slider('Tune', 'tune', 0, 1);
     slider('Mouse speed', 'mouse', 0.3, 2.5);
     tick('Mouse up looks down', 'flipMouse');
     tick('Hold the mouse', 'lockMouse');
