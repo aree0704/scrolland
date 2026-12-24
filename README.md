@@ -43,8 +43,8 @@ the bridge-keeper lowers a drawbridge; the rope-maker strings a rope through the
 through the wood; Inkwell lights its windows; the sheep spell a word that only the other side can read. The last letter
 goes to the printer, who sets your name in red on the land straight over the post office.
 
-**Noticing pays.** Eight woods are pictures when seen from the far side: a fox, an arrow, a key. Hold one in view and the
-thing it points at begins to shine. A sun-lamp travels along the middle of the tube, so day is a place that moves: some doors
+**Noticing pays.** Eight woods are pictures when seen from the far side: a fox, an arrow, a key. Look up (hold V) and the
+reading glass comes out; hold a wood still in it, and the thing it points at begins to shine. A sun-lamp travels along the middle of the tube, so day is a place that moves: some doors
 open only in the light, some only after dark.
 
 ## The land
