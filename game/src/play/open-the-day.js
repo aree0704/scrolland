@@ -76,7 +76,11 @@ export function openTheDay(day, title, surface, screen) {
     name: kept?.name,
   });
   apply();
-  document.addEventListener('visibilitychange', () => sound.rest(document.hidden));
+  document.addEventListener('visibilitychange', () => {
+    sound.rest(document.hidden);
+    // a browser may throw a page away that nobody looks at, without a word
+    if (document.hidden && isPlaying) save();
+  });
   window.addEventListener('resize', day.stage.resize);
   window.addEventListener('beforeunload', () => { if (isPlaying) save(); });
   // the browser itself takes the first Escape to let go of the mouse: that is a wish to pause as well

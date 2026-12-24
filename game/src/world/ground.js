@@ -51,7 +51,7 @@ function levelTheRoads() {
     });
     if (road.spiral) road.heights = road.heights.map((_, n) => raw[0] + (road.spiral.rise + 5 - raw[0]) * smoothClimb(n / last));
     if (road.even) road.heights = raw.map((_, n) => raw[0] + (raw[last] - raw[0]) * smoothClimb(n / last));
-    if (road.lift) road.heights =road.heights.map((height, n) => height + road.lift * Math.pow(Math.sin((n / last) * Math.PI), 0.62));
+    if (road.lift) road.heights = road.heights.map((height, n) => height + road.lift * Math.pow(Math.sin((n / last) * Math.PI), 0.62));
   }
   const ends = {};
   for (const road of ROAD_LINES) {
