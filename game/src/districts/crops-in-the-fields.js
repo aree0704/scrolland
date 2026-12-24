@@ -32,13 +32,14 @@ export function insideField(corners, x, y) {
 }
 
 /** Every plant of one field, standing exactly in the rows that are printed on the map. */
-function plantField(field, houses) {
+function plantField(field, houses, walls) {
   const sheaves = field.crop === 'stubble';
   if (!sheaves && field.crop !== 'rows') return [];
   const [kind, color, apart] = sheaves ? ['sheaf', '#ffffff', 9] : GROWN[field.district];
   const gap = sheaves ? 7.5 : 4.4;
   const corners = pullIn(field.corners, 4);
-  const near = houses.filter((house) => Math.hypot(house.around - field.middle[0], house.along - field.middle[1]) < 90);
+  const home = ((field.middle[0] % AROUND) + AROUND) % AROUND;
+  const near = houses.filter((house) => Math.hypot(wayRound(home, house.around), house.along - field.middle[1]) < 90);
   const rails = RAIL_WAY.line.filter(([a, l]) => Math.hypot(a - field.middle[0], l - field.middle[1]) < 90);
   const [sin, cos] = [Math.sin(field.turn), Math.cos(field.turn)];
   const plants = [];
@@ -53,8 +54,11 @@ function plantField(field, houses) {
         if (!insideField(corners, x, y)) continue;
         const flat = ((x % AROUND) + AROUND) % AROUND;
         if (plannedRoadDistance(flat, y) < 1.6 || rails.some(([a, l]) => Math.hypot(a - flat, l - y) < 4) || bankDistance(flat, y).best > -4 || lodgeNear(flat, y, 5) || stallNear(flat, y, 4)) continue;
-        if (near.some((house) => Math.hypot(house.around - x, house.along - y) < 8 * house.scale)) continue;
-        plants.push({ kind, color, around: flat, along: y, height: groundHeight(flat, y), size: 0.85 + chance * 0.4, turn: kind === 'vine' ? -field.turn : chance * 40 });
+        if (near.some((house) => Math.hypot(wayRound(house.around, flat), house.along - y) < 8 * house.scale)) continue;
+        const height = groundHeight(flat, y);
+        // nothing grows out of the stone steps of a landmark
+        if (walls?.isInside(flat, y, height + 0.4, 0.7)) continue;
+        plants.push({ kind, color, around: flat, along: y, height, size: 0.85 + chance * 0.4, turn: kind === 'vine' ? -field.turn : chance * 40 });
       }
     }
   }
@@ -80,9 +84,9 @@ export class CropsInTheFields {
 
   /**
    * Stands the crops round a place; does nothing until the rider has moved on a few metres. pictures: what has been
-   * painted on the fields, { at, reach }; nothing grows through those.
+   * painted on the fields, { at, reach }; nothing grows through those, nor through walls.
    */
-  grow(centre, along, isShown, pictures = []) {
+  grow(centre, along, isShown, pictures = [], walls = null) {
     for (const mesh of Object.values(this.meshes)) mesh.visible = isShown && mesh.count > 0;
     if (!isShown || (Math.hypot(centre - this.last.around, along - this.last.along) < 6 && this.last.pictures === pictures.length)) return;
     this.last = { around: centre, along, pictures: pictures.length };
@@ -92,7 +96,7 @@ export class CropsInTheFields {
     const home = ((centre % AROUND) + AROUND) % AROUND;
     for (const field of this.fields) {
       if (Math.hypot(wayRound(home, field.middle[0]), along - field.middle[1]) > REACH + 60) continue;
-      field.plants ??= plantField(field, this.houses);
+      field.plants ??= plantField(field, this.houses, walls);
       for (const plant of field.plants) {
         const aside = wayRound(home, plant.around);
         const away = Math.hypot(aside, along - plant.along);

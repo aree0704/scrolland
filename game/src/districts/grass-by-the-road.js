@@ -1,9 +1,10 @@
 // Small things underfoot: tufts, flowers and stones that stand only round the rider and are set again as you move on.
 import * as THREE from 'three';
-import { AROUND } from '../rules/the-map-is-the-world-unrolled.js';
+import { AROUND, wayRound } from '../rules/the-map-is-the-world-unrolled.js';
 import { landPaint } from '../drawing/land-shader.js';
 import { shape } from '../models/shape-kit.js';
 import { bankDistance, groundHeight, groundSlope, roadDistance } from '../world/ground.js';
+import { PLAZA } from '../world/land-features.js';
 import { hashPair } from '../world/seeded-random.js';
 import { districtAt } from './which-district.js';
 import { DISTRICTS } from './district-list.js';
@@ -32,6 +33,8 @@ const SHAPES = {
     kit.ball(0.12, { at: [0.3, 0.03, 0.12], scale: [1, 0.7, 1.1], paint: '#c9c0ae', top: '#f3ecda', sides: 6, rows: 4, flat: true });
   }),
 };
+/** The great compass of Quarters is laid in stone. */
+const isPaved = (around, along) => Math.hypot(wayRound(PLAZA.around, around), along - PLAZA.along) < PLAZA.radius + 2.5;
 const PETALS = ['#ffffff', '#ffd24a', '#e8604a', '#f6b0a4', '#7fb4d6'];
 
 export class GrassByTheRoad {
@@ -49,8 +52,8 @@ export class GrassByTheRoad {
     this.greens = DISTRICTS.map((district) => district.tree.map((hex) => new THREE.Color(hex).multiplyScalar(1.7)));
   }
 
-  /** Sets everything round a place; does nothing until the rider has moved on a few metres. */
-  grow(centre, along, isShown) {
+  /** Sets everything round a place, but not under a house; does nothing until the rider has moved on a few metres. */
+  grow(centre, along, isShown, walls = null) {
     for (const mesh of Object.values(this.meshes)) mesh.visible = isShown;
     if (!isShown || Math.hypot(centre - this.last.around, along - this.last.along) < 5) return;
     this.last = { around: centre, along };
@@ -72,16 +75,18 @@ export class GrassByTheRoad {
         const y = (j + hashPair(wrapped, j, 93) - 0.5) * CELL;
         const flat = ((x % AROUND) + AROUND) % AROUND;
         const road = roadDistance(flat, y);
-        if (road < 0.4 || y < 3 || bankDistance(flat, y).best > -1.5) continue;
+        if (road < 0.4 || y < 3 || bankDistance(flat, y).best > -1.5 || isPaved(flat, y)) continue;
         groundSlope(flat, y, slope);
         if (Math.hypot(slope.around, slope.along) > 1) continue;
+        const height = groundHeight(flat, y);
+        if (walls?.isInside(flat, y, height + 0.6, 0.1)) continue;
         const pick = hashPair(wrapped, j, 94);
         const kind = road < 1.6 && pick > 0.72 ? 'stone' : pick > 0.86 ? 'flower' : 'tuft';
         if (count[kind] >= MOST[kind]) continue;
         const slot = count[kind]++;
         const size = 0.8 + hashPair(wrapped, j, 95) * 0.9;
         turn.setFromAxisAngle(up, pick * 40);
-        matrix.compose(new THREE.Vector3(x, groundHeight(flat, y) - 0.03, -y), turn, new THREE.Vector3(size, size, size));
+        matrix.compose(new THREE.Vector3(x, height - 0.03, -y), turn, new THREE.Vector3(size, size, size));
         this.meshes[kind].setMatrixAt(slot, matrix);
         const [a, b] = this.greens[districtAt(flat, y).index];
         if (kind === 'tuft') color.copy(a).lerp(b, chance);

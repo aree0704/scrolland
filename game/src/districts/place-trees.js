@@ -39,6 +39,9 @@ const hangsOverACliff = ({ kind, around, along, turn }) => {
   const [a, l] = [Math.cos(turn) * 2.4, Math.sin(turn) * 2.4];
   return Math.abs(groundHeight(tidy(around + a), along + l) - groundHeight(tidy(around - a), along - l)) > 2.2;
 };
+/** Nor does it grow with one end into a house. */
+const growsIntoAHouse = ({ kind, around, along, turn }, houses) => kind === 'hedge' && houses.some((house) => Math.abs(house.along - along) < 11
+  && [-2.4, 2.4].some((x) => Math.hypot(wayRound(house.around, tidy(around + Math.cos(turn) * x)), house.along - along - Math.sin(turn) * x) < 7 * house.scale));
 
 /** Every plant: { around, along, height, scale, turn, kind, district, shade, wood } in lists by kind. */
 export function placeTrees(fields, houses) {
@@ -114,5 +117,5 @@ export function placeTrees(fields, houses) {
     const tall = index === 4 || index === 6 ? 0.6 : 0.15;
     put(random() < tall ? 'tall' : 'round', around, along, 0.75 + random() * 0.5);
   }
-  return plants.filter((plant) => !onTheRails(plant) && !hangsOverACliff(plant) && !inTheWord(plant) && !lodgeNear(plant.around, plant.along, 6) && !stallNear(plant.around, plant.along, 5));
+  return plants.filter((plant) => !onTheRails(plant) && !hangsOverACliff(plant) && !growsIntoAHouse(plant, houses) && !inTheWord(plant) && !lodgeNear(plant.around, plant.along, 6) && !stallNear(plant.around, plant.along, 5));
 }

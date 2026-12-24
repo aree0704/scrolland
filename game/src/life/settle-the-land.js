@@ -50,8 +50,8 @@ export function settleTheLand(stage, world) {
       // the geese keep the game's own clock: a rider in their wake has to be where they are drawn
       geese.fly(game?.time ?? time, centre);
       const { rider } = game;
-      grass.grow(rider.around, rider.along, stage.roll > 0.9995 && rider.height < 70);
-      crops.grow(rider.around, rider.along, stage.roll > 0.9995 && rider.height < 90, PICTURES.filter(({ id }) => howFar(game.land, id) > 0.15));
+      grass.grow(rider.around, rider.along, stage.roll > 0.9995 && rider.height < 70, game.walls);
+      crops.grow(rider.around, rider.along, stage.roll > 0.9995 && rider.height < 90, PICTURES.filter(({ id }) => howFar(game.land, id) > 0.15), game.walls);
       const letter = game.letterInHand;
       doors.mark(letter, rider, time, centre);
       finds.show(game.discovery, time);
