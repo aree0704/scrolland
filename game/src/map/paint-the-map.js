@@ -99,12 +99,22 @@ export function paintField(sheet, field, color = field.color) {
 
 /** Thin brown lines of equal height, the way walkers' maps show hills. */
 function drawContours(sheet, every) {
-  const { pen, px, py } = sheet;
   const step = 2;
-  for (let level = 8; level < 110; level += every) {
+  // a hill is stroked block by block: one path over the whole sheet would cost as much as the whole sheet
+  const block = 40;
+  for (let top = 0; top < ROWS - step; top += block) {
+    for (let left = 0; left < COLUMNS; left += block) drawContoursIn(sheet, every, step, { top, left, bottom: Math.min(top + block, ROWS - step), right: Math.min(left + block, COLUMNS) });
+  }
+}
+
+function drawContoursIn(sheet, every, step, { top, left, bottom, right }) {
+  const { pen, px, py } = sheet;
+  let highest = 0;
+  for (let j = top; j <= bottom; j += step) for (let i = left; i <= right; i += step) highest = Math.max(highest, heightGrid[j * COLUMNS + (i % COLUMNS)]);
+  for (let level = 8; level < Math.min(110, highest); level += every) {
     pen.beginPath();
-    for (let j = 0; j < ROWS - step; j += step) {
-      for (let i = 0; i < COLUMNS; i += step) {
+    for (let j = top; j < bottom; j += step) {
+      for (let i = left; i < right; i += step) {
         const at = (p, q) => heightGrid[(j + q) * COLUMNS + ((i + p) % COLUMNS)] - level;
         const corners = [at(0, 0), at(step, 0), at(step, step), at(0, step)];
         if (corners.every((c) => c > 0) || corners.every((c) => c <= 0)) continue;
@@ -131,30 +141,44 @@ function drawContours(sheet, every) {
 
 /** Water and its shore lines, drawn under the real water so that shallows look right. */
 function paintShores(sheet) {
-  const { pen } = sheet;
-  const sand = [-2.8, 'rgba(255,248,222,0.9)', new Path2D()];
-  const shallows = [-1.5, '#5fb0b4', new Path2D()];
-  const mud = [-1.5, '#a97f52', new Path2D()];
-  const wetMud = [2.2, '#8d6640', new Path2D()];
-  const step = 2.5;
-  const block = 20;
-  for (let l = 0; l < ALONG; l += block) {
-    for (let a = 0; a < AROUND; a += block) {
-      if (bankDistance(a + block / 2, l + block / 2).best < -22) continue;
-      for (let along = l; along < l + block; along += step) {
-        for (let around = a; around < a + block; around += step) {
-          const corners = [[0, 0], [step, 0], [step, step], [0, step]].map(([x, y]) => [around + x, along + y, bankDistance(around + x, along + y).best]);
-          const dry = bankDistance(around + step / 2, along + step / 2).kind === 'canal';
-          for (const [level, , path] of dry ? [sand, mud, wetMud] : [sand, shallows]) addWetPart(path, corners, level, sheet);
-        }
-      }
+  for (let along = 0; along < ALONG; along += SHORE_BLOCK) {
+    for (let around = 0; around < AROUND; around += SHORE_BLOCK) {
+      if (bankDistance(around + SHORE_BLOCK / 2, along + SHORE_BLOCK / 2).best > -SHORE_BLOCK / 2 - 12) paintShoreBlock(sheet, around, along);
     }
   }
-  for (const [, color, path] of [sand, shallows, mud, wetMud]) {
-    pen.fillStyle = color;
-    pen.fill(path);
-  }
   crackTheBed(sheet);
+}
+
+const SHORE_BLOCK = 40;
+// how deep each wash begins, its colour, and whether it belongs to open water, to the dry canal or to both
+const WASHES = [[-2.8, 'rgba(255,248,222,0.9)', 'both'], [-1.5, '#5fb0b4', 'open'], [-1.5, '#a97f52', 'canal'], [2.2, '#8d6640', 'canal']];
+
+/** The washes of one block of shore. Squares that lie wholly under water are joined in rows; only the edge is cut. */
+function paintShoreBlock(sheet, around, along) {
+  const { pen, perMetre, px, py } = sheet;
+  const step = 2.5;
+  const count = SHORE_BLOCK / step;
+  const deep = Array.from({ length: count + 1 }, (_, j) => Array.from({ length: count + 1 }, (_, i) => bankDistance(around + i * step, along + j * step).best));
+  const dry = Array.from({ length: count }, (_, j) => Array.from({ length: count }, (_, i) => bankDistance(around + (i + 0.5) * step, along + (j + 0.5) * step).kind === 'canal'));
+  for (const [level, color, where] of WASHES) {
+    pen.beginPath();
+    for (let j = 0; j < count; j++) {
+      let from = -1;
+      for (let i = 0; i <= count; i++) {
+        const belongs = i < count && (where === 'both' || dry[j][i] === (where === 'canal'));
+        const isUnder = belongs && Math.min(deep[j][i], deep[j][i + 1], deep[j + 1][i], deep[j + 1][i + 1]) > level;
+        if (isUnder && from < 0) from = i;
+        if (!isUnder && from >= 0) {
+          pen.rect(px(around + from * step), py(along + (j + 1) * step), (i - from) * step * perMetre, step * perMetre);
+          from = -1;
+        }
+        if (!belongs || isUnder) continue;
+        addWetPart(pen, [[0, 0], [1, 0], [1, 1], [0, 1]].map(([x, y]) => [around + (i + x) * step, along + (j + y) * step, deep[j + y][i + x]]), level, sheet);
+      }
+    }
+    pen.fillStyle = color;
+    pen.fill();
+  }
 }
 
 /** The bed of the canal before the water comes: mud dried into plates, with cracks between them. */

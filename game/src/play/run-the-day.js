@@ -191,7 +191,7 @@ export class TheDay {
     const leapWay = game.options.find((option) => option.kind === 'leap');
     const letter = game.letterInHand;
     const start = leapWay && (leapWay.high || !leapWay.climb ? rider : { around: leapWay.climb.top[0], along: leapWay.climb.top[1], height: topHeight({ foot: leapWay.climb.height - leapWay.climb.top[2], top: leapWay.climb.top }) });
-    this.beads.string(start ?? rider, letter ? { around: letter.around, along: letter.along, height: groundHeight(letter.around, letter.along) + 2 } : rider, time, !isOpen && Boolean(letter && start) && (game.route?.kind === 'leap' || rider.mode === 'air' && rider.height > 60));
+    this.beads.string(start ?? rider, letter ? { around: letter.around, along: letter.along, height: groundHeight(letter.around, letter.along) + 2 } : rider, time, !isOpen && Boolean(letter && start) && (game.route?.kind === 'leap' || rider.mode === 'air' && rider.height > 60), stage.camera.position);
 
     camera.place(rider, this.map.open, time, this.mapLook);
     drawThemLargerThanLife(world.marks, (place) => camera.view(place).metres);

@@ -237,7 +237,8 @@ void main() {
     float through = max(-dot(n, uSun), 0.); face = max(face, through * .78); paint = mix(paint, paint * vec3(1.06, .97, .8), through);
   #endif
   float up = n.y * .5 + .5;
-  vec3 light = uSunColor * face * shade * day + mix(uBounce, uSkyColor, up) * mix(vec3(.2, .27, .42), vec3(1.), day);
+  // in the dark a cool light still comes from the far bright end, enough to tell a wall from a roof
+  vec3 light = face * shade * mix(vec3(.3, .42, .66), uSunColor, day) + mix(uBounce, uSkyColor, up) * mix(vec3(.27, .36, .55), vec3(1.), day);
   vec3 color = paint * light;
   float ct = cos(vTurn), st = sin(vTurn); vec3 e = cameraPosition - vBent; vec3 eye = normalize(vec3(ct * e.x + st * e.y, -st * e.x + ct * e.y, e.z));
   // never a hair over 1: the power of a negative number is a black speck on the picture
