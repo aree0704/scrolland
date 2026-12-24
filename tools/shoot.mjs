@@ -13,7 +13,7 @@ const here = fileURLToPath(new URL('..', import.meta.url));
 const args = process.argv.slice(2);
 const option = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 const [width, height] = option('--size', '1280x800').split('x').map(Number);
-const MAX_BYTES = 256 * 1024 - 2048;
+const MAX_BYTES = 256 * 1024 - 512;
 
 function shotList() {
   if (args.includes('--query')) {
@@ -42,7 +42,7 @@ async function takeShot(shot) {
     let quality = 90;
     let image = await browser.picture({ quality });
     while (image.length > MAX_BYTES && quality > 40) {
-      quality -= 3;
+      quality -= 1;
       image = await browser.picture({ quality });
     }
     writeFileSync(join(folder, shot.name), image);

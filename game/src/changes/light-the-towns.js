@@ -3,8 +3,7 @@ import * as THREE from 'three';
 import { AROUND, wayRound } from '../rules/the-map-is-the-world-unrolled.js';
 import { landPaint } from '../drawing/land-shader.js';
 import { shape } from '../models/shape-kit.js';
-import { ROAD_LINES } from '../roads/road-curves.js';
-import { sideOf } from '../roads/build-roads.js';
+import { ROAD_LINES, sideOf } from '../roads/road-curves.js';
 import { bankDistance, groundHeight } from '../world/ground.js';
 import { layPoolsOfLight } from './pools-of-lamp-light.js';
 

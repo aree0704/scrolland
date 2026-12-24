@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { AROUND, wayRound } from '../rules/the-map-is-the-world-unrolled.js';
 import { landPaint } from '../drawing/land-shader.js';
 import { shape } from '../models/shape-kit.js';
-import { sideOf } from '../roads/build-roads.js';
+import { sideOf } from '../roads/road-curves.js';
 import { CANAL_RING } from '../routes/canal-rail-and-ropes.js';
 import { CANAL, canalAlong } from '../world/land-features.js';
 

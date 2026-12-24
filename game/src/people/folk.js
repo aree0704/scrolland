@@ -9,7 +9,7 @@ import { DOORS } from '../letters/where-the-doors-face.js';
 import { makesWay } from '../life/make-way-for-the-rider.js';
 import { shape } from '../models/shape-kit.js';
 import { ROAD_LINES } from '../roads/road-curves.js';
-import { sideOf } from '../roads/build-roads.js';
+import { upAndDown } from '../life/up-and-down-the-road.js';
 import { groundHeight } from '../world/ground.js';
 import { canalAlong } from '../world/land-features.js';
 import { seededRandom } from '../world/seeded-random.js';
@@ -109,24 +109,16 @@ export function bringThePeople(stage) {
           let aside = 0;
           let deck = -Infinity;
           if (one.road) {
-            const { line } = one.road;
-            const run = (one.at + time * one.pace) % ((line.length - 2) * 2);
-            const back = run > line.length - 2;
-            const p = back ? (line.length - 2) * 2 - run : run;
-            const i = Math.min(line.length - 2, Math.floor(p));
-            const t = p - i;
-            const [sx, sy] = sideOf(line, i);
-            const middle = { around: line[i][0] + (line[i + 1][0] - line[i][0]) * t, along: line[i][1] + (line[i + 1][1] - line[i][1]) * t };
+            const { middle, height: road, across, side: hand, facing: ahead } = upAndDown(one.road, one.at + time * one.pace, one.side);
             const isRinging = time - (this.rang ?? -9) < WAVING;
             aside = makesWay({ around: tidy(middle.around), along: middle.along }, game?.rider, isRinging);
-            deck = one.road.heights[i] + (one.road.heights[i + 1] - one.road.heights[i]) * t;
             // on a bridge there is no verge to skip to
-            const isBridge = deck > groundHeight(tidy(middle.around), middle.along) + 0.5;
-            const side = (back ? -1 : 1) * (one.side + aside * (isBridge ? 0.4 : 1.7));
-            around = middle.around + sx * side;
-            along = middle.along + sy * side;
-            if (!isBridge) deck = -Infinity;
-            facing = Math.atan2(line[i + 1][0] - line[i][0], line[i + 1][1] - line[i][1]) + (back ? Math.PI : 0);
+            const isBridge = road > groundHeight(tidy(middle.around), middle.along) + 0.5;
+            const side = hand * (one.side + aside * (isBridge ? 0.4 : 1.7));
+            around = middle.around + across[0] * side;
+            along = middle.along + across[1] * side;
+            deck = isBridge ? road : -Infinity;
+            facing = ahead;
             step = time * 7 * one.pace * 3 + one.phase;
           } else if (game && one.banks) {
             const water = game.land.changes['canal-fills'] ?? 0;

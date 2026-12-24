@@ -4,9 +4,12 @@ import { AROUND } from '../rules/the-map-is-the-world-unrolled.js';
 import { landPaint } from '../drawing/land-shader.js';
 import { shape } from '../models/shape-kit.js';
 import { roadById } from '../roads/road-curves.js';
-import { sideOf } from '../roads/build-roads.js';
 import { FOLK_HEADS } from '../people/folk-heads.js';
 import { makesWay } from './make-way-for-the-rider.js';
+import { upAndDown } from './up-and-down-the-road.js';
+
+/** How far from the middle of the road a cart keeps, in metres. */
+const KEEPS_ASIDE = 1.7;
 
 const ROUNDS = ['ring-a1', 'ring-a3', 'ring-a5', 'ring-a7', 'ring-a9', 'start-lane', 'ring-b1', 'ring-b2', 'ring-b3', 'ring-b4', 'stone-road', 'pear-road', 'ink-road', 'cut-road', 'ring-c1', 'ring-c2', 'ring-c3', 'ring-c4'];
 
@@ -61,24 +64,15 @@ export function sendOutTheCarts(stage) {
       for (const { mesh, list } of meshes) {
         let n = 0;
         for (const one of list) {
-          const { line, heights } = one.road;
-          const last = line.length - 2;
-          const run = (one.at * last * 2 + Math.max(0, time) * one.pace) % (last * 2);
-          const back = run > last;
-          const p = back ? last * 2 - run : run;
-          const i = Math.min(last - 1, Math.floor(p));
-          const t = p - i;
-          const [sx, sy] = sideOf(line, i);
-          const middle = [line[i][0] + (line[i + 1][0] - line[i][0]) * t, line[i][1] + (line[i + 1][1] - line[i][1]) * t];
-          const over = makesWay({ around: ((middle[0] % AROUND) + AROUND) % AROUND, along: middle[1] }, rider);
-          const side = (back ? -1 : 1) * (1.7 + over * (one.road.width / 2 - 1.5));
-          const a = middle[0] + sx * side;
-          const l = middle[1] + sy * side;
-          const facing = Math.atan2(line[i + 1][0] - line[i][0], line[i + 1][1] - line[i][1]) + (back ? Math.PI : 0);
-          const lean = Math.atan2(heights[i + 1] - heights[i], 4) * (back ? -1 : 1);
+          const run = one.at * (one.road.line.length - 2) * 2 + Math.max(0, time) * one.pace;
+          const { middle, height: road, across, side: hand, facing, lean } = upAndDown(one.road, run, KEEPS_ASIDE);
+          const over = makesWay({ around: ((middle.around % AROUND) + AROUND) % AROUND, along: middle.along }, rider);
+          const side = hand * (KEEPS_ASIDE + over * (one.road.width / 2 - 1.5));
+          const a = middle.around + across[0] * side;
+          const l = middle.along + across[1] * side;
           turn.setFromEuler(tip.set(lean, -facing, Math.sin(time * 5 + n) * 0.012));
           const flat = ((a % AROUND) + AROUND) % AROUND;
-          const height = heights[i] + (heights[i + 1] - heights[i]) * t + 0.1;
+          const height = road + 0.1;
           const away = stage.fromEye(flat, height, l);
           if (away > 300) continue;
           matrix.compose(new THREE.Vector3(stage.nearCopy(flat, centre), height, -l), turn, new THREE.Vector3().setScalar(away < 5.5 ? 0.001 : 1.15));

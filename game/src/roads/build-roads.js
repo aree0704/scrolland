@@ -6,21 +6,13 @@ import { ShapeKit } from '../models/shape-kit.js';
 import { groundHeight } from '../world/ground.js';
 import { canalAlong } from '../world/land-features.js';
 import { DECKS } from './bridge-decks.js';
-import { ROAD_LINES } from './road-curves.js';
+import { ROAD_LINES, sideOf } from './road-curves.js';
 
 // Across the road, from the middle outwards: share of the half width, colour, height above the bed.
 const PROFILE = [
   [-1.13, '#7c6a4a', -0.12], [-1.0, '#a8946c', 0.05], [-0.93, '#f6ecd2', 0.09], [-0.62, '#f3e6c4', 0.1], [-0.5, '#d9c597', 0.07], [-0.34, '#efe0ba', 0.1],
   [0, '#f7eed6', 0.12], [0.34, '#efe0ba', 0.1], [0.5, '#d9c597', 0.07], [0.62, '#f3e6c4', 0.1], [0.93, '#f6ecd2', 0.09], [1.0, '#a8946c', 0.05], [1.13, '#7c6a4a', -0.12],
 ];
-
-/** The direction square to a line at one of its points. */
-export function sideOf(line, n) {
-  const a = line[Math.max(0, n - 1)];
-  const b = line[Math.min(line.length - 1, n + 1)];
-  const length = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-  return [(b[1] - a[1]) / length, -(b[0] - a[0]) / length];
-}
 
 function strip(road, from, to) {
   const position = [];

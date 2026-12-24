@@ -38,6 +38,14 @@ export function evenSteps(raw, step) {
   return line;
 }
 
+/** The direction square to a line at one of its points, to the right of whoever follows it. */
+export function sideOf(line, n) {
+  const a = line[Math.max(0, n - 1)];
+  const b = line[Math.min(line.length - 1, n + 1)];
+  const length = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+  return [(b[1] - a[1]) / length, -(b[0] - a[0]) / length];
+}
+
 /** Control points of a road, with around counted onward from its first crossing so that no line jumps at the seam. */
 function controlPoints(road) {
   const start = CROSSINGS[road.from];

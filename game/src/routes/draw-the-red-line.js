@@ -1,7 +1,7 @@
 // Draws the way to the next address as a thick red dashed line on the ground, wide enough to follow across the ceiling.
 import * as THREE from 'three';
 import { landPaint } from '../drawing/land-shader.js';
-import { sideOf } from '../roads/build-roads.js';
+import { sideOf } from '../roads/road-curves.js';
 
 const DASH = 9;
 const GAP = 4.5;
