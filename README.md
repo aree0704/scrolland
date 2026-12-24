@@ -136,6 +136,7 @@ number that goes from 1 (a closed tube) to 0 (a flat sheet). Light and shadow ar
 | `every-headline-fits` | All 168 headlines, at four sizes of window: inside the picture, on no other plate, no words cut off. |
 | `strict-host` | It plays on a host that allows nothing but the game's own files, and asks for nothing that would be refused. |
 | `worst-views`, `count-triangles`, `where-the-time-goes` | Every road both ways: where something fills or darkens the picture, and what a frame costs. |
+| `any-graphics-card` | Every shader stays within the least that WebGL2 promises on any card. |
 | `how-soon-it-opens` | How long each part of building the land takes before the first ride. |
 | `hear-the-sounds` | Every sound is there, and none is too loud. |
 
