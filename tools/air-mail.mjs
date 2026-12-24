@@ -49,4 +49,40 @@ for (const [who, late] of [['at once', 0], ['with slow fingers', 0.7]]) {
   console.log(`  ${near} s to doors nearer than 200 m along, ${far} s to the others`);
   for (const one of missed.slice(0, 5)) console.log(`  missed: ${one.name}, let go ${one.height.toFixed(0)} m up`);
 }
+/** One flight over two doors: lets the first letter fall, turns to the second door and lets that one fall too. */
+function flyOverTwo(top, first, second) {
+  const mark = landmarkById[top];
+  const game = newGame({ houses, plants });
+  const { rider, post } = game;
+  Object.assign(post, { satchel: [first.id, second.id], inHand: first.id, gear: ['lantern'], stamps: 0 });
+  Object.assign(rider, { around: mark.standAt[0], along: mark.standAt[1], height: topHeight(mark), mode: 'bike', spring: 1, speed: 0, heading: first.along > mark.top[1] ? 0 : Math.PI });
+  for (let n = 0; n < 16; n++) stepTheGame(game, { ...idle(), leap: true }, STEP);
+  const paid = [];
+  let sent = 0;
+  for (let t = 0; t < 140; t += STEP) {
+    if (game.canLetGo) sent++;
+    stepTheGame(game, { ...(rider.mode === 'air' ? flyTo(rider, sent ? second : first) : idle()), use: Boolean(game.canLetGo) }, STEP);
+    for (const event of game.events.splice(0)) if (event.kind === 'delivered') paid.push(event.byAir ?? 0);
+    if (paid.length > 1 || (rider.mode !== 'air' && !game.falling)) break;
+  }
+  return paid;
+}
+
+const doors = Object.values(LETTERS);
+const both = new Set();
+const landmarks = new Set();
+let tried = 0;
+for (const [top, door] of pairs) {
+  const first = LETTERS[door];
+  for (const second of doors.filter((one) => one.id !== door && flat(one, first) < 330)) {
+    tried++;
+    const paid = flyOverTwo(top, first, second);
+    if (paid.length < 2 || paid[1] !== paid[0] * 2) continue;
+    both.add([door, second.id].sort().join(' and '));
+    landmarks.add(top);
+  }
+}
+const isGood = both.size >= 8;
+if (!isGood) wrong++;
+console.log(`${isGood ? 'ok  ' : 'FAIL'} two letters in one flight: ${both.size} pairs of doors, from ${[...landmarks].join(', ')} (${tried} flights tried); the second pays double`);
 process.exitCode = wrong ? 1 : 0;

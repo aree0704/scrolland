@@ -9,8 +9,17 @@ export const PICKED_UP = 24;
 /** The word is given a little earlier than that, so that a slow finger is in time. */
 const SURE = 17;
 /** What a letter pays more when it comes out of the sky. */
-export const AIR_MAIL = 4;
+const AIR_MAIL = 4;
 const LONGEST = 45;
+
+/** The second letter of one flight pays twice as much more, the third three times: plan the flight over several doors. */
+export const airMailPays = (nth) => AIR_MAIL * nth;
+
+/** Of the letters in the satchel the one whose door is below, the one in your hand first; or null. */
+export function letterForTheDoorBelow(post, letters, isBelow) {
+  const inOrder = [post.inHand, ...post.satchel.filter((id) => id !== post.inHand)];
+  return inOrder.map((id) => letters[id]).find((letter) => letter && isBelow(letter)) ?? null;
+}
 
 /** Lets go of a letter: it keeps your speed and is on its own from here. */
 export function letTheLetterGo(letterId, rider) {

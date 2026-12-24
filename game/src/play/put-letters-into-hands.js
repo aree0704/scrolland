@@ -1,7 +1,7 @@
 // How letters arrive: handed over at the door, or let go in the air; then the change begins and new letters come along.
 import { wayRound } from '../rules/the-map-is-the-world-unrolled.js';
 import { changeTheMap } from '../rules/a-delivery-changes-the-map-for-good.js';
-import { AIR_MAIL, fallToItsSide, letTheLetterGo, metresFrom, PICKED_UP, wouldReachTheDoor } from '../rules/a-letter-let-go-falls-to-its-side.js';
+import { airMailPays, fallToItsSide, letTheLetterGo, letterForTheDoorBelow, metresFrom, PICKED_UP, wouldReachTheDoor } from '../rules/a-letter-let-go-falls-to-its-side.js';
 import { deliveryPay, MOST_LETTERS } from '../rules/a-full-satchel-is-heavier.js';
 import { payForABetterWay } from '../rules/beat-the-road-and-be-paid-for-it.js';
 import { everyoneWritesBack } from '../rules/everyone-writes-back.js';
@@ -34,19 +34,22 @@ export function handOverAtTheDoor(game, tell) {
   theyHaveIt(game, done, tell);
 }
 
-/** In the air or on a rope: is the door of the letter in hand below? Then it can be let go, and falls there by itself. */
+/** In the air or on a rope: is the door of one of your letters below? Then it can be let go, and falls there by itself. */
 export function sendItByAir(game, controls, tell, seconds) {
   const { rider, post, falling } = game;
-  const letter = LETTERS[post.inHand];
+  const isUp = ['air', 'rope'].includes(rider.mode);
+  if (!isUp) game.mailed = 0;
   game.askTheWind = (game.askTheWind ?? 0) - seconds;
-  if (falling || !letter || !['air', 'rope'].includes(rider.mode) || rider.height < 14) game.canLetGo = false;
+  if (falling || !isUp || rider.height < 14) game.canLetGo = null;
   else if (game.askTheWind <= 0) {
     game.askTheWind = 0.2;
-    game.canLetGo = flat(rider, letter) < 170 && isOpenFor(game)(letter) && wouldReachTheDoor(rider, letter, groundHeight);
+    game.canLetGo = letterForTheDoorBelow(post, LETTERS, (letter) => flat(rider, letter) < 170 && isOpenFor(game)(letter) && wouldReachTheDoor(rider, letter, groundHeight));
   }
   if (controls.use && game.canLetGo) {
-    game.falling = letTheLetterGo(letter.id, rider);
-    game.canLetGo = false;
+    const letter = game.canLetGo;
+    game.mailed = (game.mailed ?? 0) + 1;
+    game.falling = { ...letTheLetterGo(letter.id, rider), nth: game.mailed };
+    game.canLetGo = null;
     tell({ kind: 'letter-let-go', letter });
   }
   if (game.falling && fallToItsSide(game.falling, groundHeight, seconds)) itLiesOnTheLand(game, tell);
@@ -58,19 +61,27 @@ function itLiesOnTheLand(game, tell) {
   game.falling = null;
   const done = handOverTheLetter(post, LETTERS, ({ id }) => id === falling.id && metresFrom(falling, LETTERS[id]) < PICKED_UP, isOpenFor(game), deliveryPay);
   if (done && !done.shut) {
-    post.stamps += AIR_MAIL;
-    theyHaveIt(game, { ...done, byAir: AIR_MAIL }, tell);
-  } else if (post.satchel.includes(falling.id)) tell({ kind: 'letter-came-back', letter: LETTERS[falling.id] });
+    const byAir = airMailPays(falling.nth);
+    post.stamps += byAir;
+    theyHaveIt(game, { ...done, byAir, nth: falling.nth }, tell);
+    // still up: the letter for the nearest door comes to hand, for there may be time for one more
+    if (game.rider.mode === 'air') post.inHand = nearestDoor(post, game.rider) ?? post.inHand;
+  } else if (post.satchel.includes(falling.id)) {
+    game.mailed = Math.max(0, game.mailed - 1);
+    tell({ kind: 'letter-came-back', letter: LETTERS[falling.id] });
+  }
 }
 
+const nearestDoor = (post, rider) => [...post.satchel].sort((a, b) => flat(LETTERS[a], rider) - flat(LETTERS[b], rider))[0];
+
 /** A letter has arrived: the change begins, a better way is paid for, and whatever the people there want sent on comes along. */
-function theyHaveIt(game, { letter, stamps, byAir, change }, tell) {
+function theyHaveIt(game, { letter, stamps, byAir, nth, change }, tell) {
   const { post, land } = game;
   const isNews = changeTheMap(land, change);
   const better = payForABetterWay(post, letter.id);
   if (isNews) {
     const fresh = lettersWaiting(post, LETTERS).filter(({ id }) => takeTheLetter(post, id, MOST_LETTERS));
-    tell({ kind: 'delivered', letter, stamps, byAir, better, change: changeById[change], fresh });
-  } else tell({ kind: 'answered', letter, stamps, byAir, better, fresh: everyoneWritesBack(post, Object.keys(LETTERS)) });
+    tell({ kind: 'delivered', letter, stamps, byAir, nth, better, change: changeById[change], fresh });
+  } else tell({ kind: 'answered', letter, stamps, byAir, nth, better, fresh: everyoneWritesBack(post, Object.keys(LETTERS)) });
   game.askAgain = 0;
 }

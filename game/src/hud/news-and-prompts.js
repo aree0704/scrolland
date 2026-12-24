@@ -18,9 +18,9 @@ const TRAVEL = {
 
 const flat = (a, b) => Math.hypot(wayRound(a.around, b.around), a.along - b.along);
 /** What was paid beside the letter's own stamps, and for what. */
-function betterWay({ better, byAir }) {
+function betterWay({ better, byAir, nth }) {
   const quicker = better?.saved ? `${better.saved}\u00a0s better than the road: ${better.extra}\u00a0stamp${better.extra > 1 ? 's' : ''} more` : '';
-  return byAir ? `Air mail: ${byAir}\u00a0stamps more${quicker ? ` · ${quicker}` : ''}` : quicker;
+  return byAir ? `${nth > 1 ? `Letter ${nth} of one flight` : 'Air mail'}: ${byAir}\u00a0stamps more${quicker ? ` · ${quicker}` : ''}` : quicker;
 }
 
 /** The answer to the bell, in the words of whoever stood nearest. */
@@ -109,7 +109,7 @@ export class NewsAndPrompts {
   advice(game) {
     const { rider } = game;
     if (game.waiting) return ['W', 'THE LAMP GOES BY · RIDE ON'];
-    if (game.canLetGo) return ['E', 'LET THE LETTER FALL: THE DOOR IS BELOW'];
+    if (game.canLetGo) return ['E', game.canLetGo.id === game.post.inHand ? 'LET THE LETTER FALL: THE DOOR IS BELOW' : `LET IT FALL: THE LETTER TO ${game.canLetGo.to}`];
     const leap = game.options.find((option) => option.kind === 'leap');
     if (leap?.high && rider.mode !== 'air' && rider.crouch < 0.9 && leap.cost.endsWith('LEAP')) return ['SPACE', `HOLD, LET GO, LEAP ACROSS${game.near ? ' · E CLIMB DOWN' : ''}`];
     if (rider.isOnTop && rider.isAtRailing) return ['SPACE', `HOP OVER THE RAILING${game.near ? ` · E ${game.near.label}` : ''}`];
