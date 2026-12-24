@@ -59,7 +59,7 @@ export function buildHouses(pieces, houses) {
 
 /** Trees and hedges: a full shape near by and a plain one beyond. Returns the pieces of each wood, by its name. */
 export function buildTrees(pieces, plants) {
-  const paint = landPaint({ vertexColors: true, bend: 'rigid', printed: true, defines: { SOFT: 1, SWAY: 1, DUCKS: 1 } });
+  const paint = landPaint({ vertexColors: true, bend: 'rigid', printed: true, defines: { SOFT: 1, SWAY: 1, DUCKS: 1, LEAFY: 1 } });
   const far = landPaint({ vertexColors: true, bend: 'rigid', printed: true, defines: { SOFT: 1 } });
   const shapes = Object.fromEntries(Object.entries(TREE_SHAPES).map(([kind, { close, far: plain }]) => [kind, { close: close(), far: plain() }]));
   const greens = DISTRICTS.map((district) => district.tree.map((hex) => new THREE.Color(hex)));

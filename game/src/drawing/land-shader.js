@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { ALONG, AROUND, RADIUS } from '../rules/the-map-is-the-world-unrolled.js';
 
 /** Values shared by every painted thing. The lamp shines from over the left shoulder of someone who looks along. */
-export const SUN_SLANT = { around: -0.52, along: -0.36 };
+export const SUN_SLANT = { around: -0.86, along: 0.3 };
 const blank = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
 blank.needsUpdate = true;
 export const shared = {
@@ -11,7 +11,7 @@ export const shared = {
   uBend: { value: 1 / RADIUS },
   uTime: { value: 0 },
   uSun: { value: new THREE.Vector3(SUN_SLANT.around, 1, -SUN_SLANT.along).normalize() },
-  uSunColor: { value: new THREE.Color(1.0, 0.92, 0.75).multiplyScalar(1.5) },
+  uSunColor: { value: new THREE.Color(1.0, 0.92, 0.75).multiplyScalar(1.72) },
   uSkyColor: { value: new THREE.Color(0.7, 0.84, 1.0).multiplyScalar(0.46) },
   uBounce: { value: new THREE.Color(0.95, 0.84, 0.64).multiplyScalar(0.36) },
   uAir: { value: new THREE.Color(0.6, 0.77, 0.84) },
@@ -41,12 +41,18 @@ uniform vec3 uOrigin, uActorAt; uniform float uActorTurn;
 attribute vec3 aSide;
 #endif
 varying vec3 vFlat; varying vec3 vNormal; varying vec3 vPaint; varying float vGlow; varying vec3 vBent; varying float vTurn; varying vec2 vUv;
+#ifdef LEAFY
+varying vec3 vLeaf;
+#endif
 vec3 bendPoint(vec3 p) {
   float t = (p.x - uMid) * uBend; float h = sin(t * .5);
   return vec3(sin(t) / uBend - p.y * sin(t), 2. * h * h / uBend + p.y * cos(t), p.z);
 }
 void main() {
   vec4 at = vec4(position, 1.); vec3 n = normal; vec3 origin = vec3(0.);
+  #if defined(LEAFY) && defined(USE_INSTANCING)
+    vLeaf = position * length(instanceMatrix[1].xyz) + floor(fract(instanceMatrix[3].xyz * .37) * 40.);
+  #endif
   #ifdef SWAY
     float bendy = at.y * at.y * .0035;
     vec4 seed = vec4(0.);
@@ -111,6 +117,19 @@ uniform sampler2D uShadeWide, uShadeNear, uPrint, uGrain; uniform vec4 uNearWind
 uniform sampler2D uLandPaint;
 #endif
 varying vec3 vFlat; varying vec3 vNormal; varying vec3 vPaint; varying float vGlow; varying vec3 vBent; varying float vTurn; varying vec2 vUv;
+#ifdef LEAFY
+varying vec3 vLeaf;
+vec3 scatter(vec3 c) { return fract(sin(vec3(dot(c, vec3(12.7, 31.1, 7.4)), dot(c, vec3(26.9, 18.3, 24.6)), dot(c, vec3(11.3, 27.1, 12.4)))) * 437.585); }
+/** Bunches of leaves on a crown: which bunch a point lies in, how far from its rim (w), and the way it bulges there (xyz). */
+vec4 bunch(vec3 p, out float own) {
+  vec3 q = p - .5, cell = floor(q), bulge = vec3(0.); float first = 9., second = 9.; own = .5;
+  for (int i = 0; i < 8; i++) {
+    vec3 c = cell + vec3(float(i & 1), float((i >> 1) & 1), float(i >> 2)), s = scatter(c), v = p - c - .5 - (s - .5) * .8; float m = dot(v, v);
+    if (m < first) { second = first; first = m; bulge = v; own = s.x; } else second = min(second, m);
+  }
+  return vec4(bulge, sqrt(second) - sqrt(first));
+}
+#endif
 const vec2 SIZE = vec2(${AROUND.toFixed(1)}, ${ALONG.toFixed(1)});
 float shadeTap(sampler2D map, vec2 uv, float h, float size) {
   vec2 p = uv * size - .5; vec2 f = fract(p); vec2 b = (floor(p) + .5) / size; float e = 1. / size;
@@ -150,6 +169,24 @@ void main() {
   #ifdef GRAINY
     vec3 g = texture2D(uGrain, vec2(vFlat.x + vFlat.y * .7, vFlat.y - vFlat.z) * .21).rgb;
     paint *= 1. + (g.r - .5) * .22 * exp(-away * .012) + (g.g - .5) * .16;
+  #endif
+  #ifdef LEAFY
+    if (away < 140.) {
+      float leafy = smoothstep(140., 50., away), own, tiny; vec4 big = bunch(vLeaf * 1.5, own), small = bunch(vLeaf * 4.2, tiny);
+      float by = leafy * smoothstep(60., 20., away); n = normalize(n + big.xyz * 1.2 * leafy + small.xyz * 1.1 * by);
+      paint *= mix(1., mix(.7, 1.1, smoothstep(-.35, .4, big.y + big.w * .5)) * (.9 + own * .24), leafy);
+      paint *= mix(vec3(1.), mix(vec3(.84, .86, .92), vec3(1.16, 1.12, .94), smoothstep(-.35, .45, small.y + small.w * .3)) * (.88 + tiny * .26), by);
+    }
+  #endif
+  #ifdef ROAD
+    // seen from the saddle: two ruts, loose stones and a green crown; from overhead it stays a clean cream line
+    float saddle = exp(-away * .022); vec3 r1 = texture2D(uGrain, here * .83).rgb, r2 = texture2D(uGrain, here * .13).rgb, r3 = texture2D(uGrain, here * 2.3).rgb;
+    float off = abs(vUv.x) + (r2.g - .5) * .2, rut = smoothstep(.17, .03, abs(off - .46));
+    float crown = smoothstep(.2, .04, abs(vUv.x + (r2.r - .5) * .25)) * smoothstep(.46, .62, r1.b + (r2.b - .5) * .8);
+    paint *= 1. - .13 * saddle; paint = mix(paint, paint * vec3(.7, .6, .47), rut * .75 * saddle);
+    paint = mix(paint, vec3(.3, .4, .12) * (.7 + r3.g * .6), crown * .8 * saddle);
+    float stone = smoothstep(.62, .7, r3.r) * (1. - crown); paint *= 1. - stone * .3 * saddle;
+    paint *= 1. + (r1.r - .5) * .5 * saddle; n = normalize(n + vec3(r3.g - .5, 0., r3.b - .5) * .7 * saddle + vec3(r1.g - .5, 0., r1.b - .5) * .4 * saddle);
   #endif
   float lampAway = abs(here.y - uLamp) / uLampReach; float day = 1. - smoothstep(.62, 1.12, lampAway);
   #ifdef WATER

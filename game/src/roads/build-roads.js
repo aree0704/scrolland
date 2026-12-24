@@ -25,6 +25,7 @@ function strip(road, from, to) {
   const position = [];
   const color = [];
   const index = [];
+  const across = [];
   const tint = new THREE.Color();
   for (let n = from; n <= to; n++) {
     const [a, l] = road.line[n];
@@ -36,6 +37,7 @@ function strip(road, from, to) {
       position.push(x, Math.max(road.heights[n], road.lift ? -9 : groundHeight(x, y) - 0.02) + up, -y);
       tint.set(paint);
       color.push(tint.r, tint.g, tint.b, 1);
+      across.push(share, n);
     }
   }
   const wide = PROFILE.length;
@@ -48,7 +50,7 @@ function strip(road, from, to) {
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
   geometry.setAttribute('color', new THREE.Float32BufferAttribute(color, 4));
-  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((position.length / 3) * 2), 2));
+  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(across, 2));
   geometry.setIndex(index);
   geometry.computeVertexNormals();
   return geometry;
@@ -88,7 +90,7 @@ function arches(deck) {
 
 /** Builds every road; closed ones stay hidden until their letter opens them. Returns { roadId: pieces }. */
 export function buildRoads(pieces) {
-  const paint = landPaint({ vertexColors: true, printed: true, grainy: true, lift: 2 });
+  const paint = landPaint({ vertexColors: true, printed: true, grainy: true, lift: 2, defines: { ROAD: 1 } });
   const stonePaint = landPaint({ vertexColors: true, grainy: true });
   const built = {};
   for (const road of ROAD_LINES) {

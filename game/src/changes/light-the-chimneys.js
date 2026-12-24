@@ -21,21 +21,28 @@ const chimneyShape = () => shape((kit) => {
   kit.pillar(1.45, 1.65, 1, { at: [-3.4, 16.6, 0], paint: '#8f5b50', sides: 14 });
 });
 
-/** Soft round puffs, lighter on the side of the lamp. */
+/** Puffs like cauliflowers: seven lobes each, no two alike, lighter on the side of the lamp. */
 const smokePaint = () => new THREE.ShaderMaterial({
   transparent: true, depthWrite: false,
   uniforms: { uHigh: { value: 800 }, uAir: shared.uAir },
   vertexShader: /* glsl */ `
-    attribute vec2 aPuff; uniform float uHigh; varying float vThick; varying float vAway;
+    attribute vec2 aPuff; attribute float aSeed; uniform float uHigh; varying float vThick; varying float vAway; varying float vSeed;
     void main() {
-      vec4 at = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * at; vThick = aPuff.y; vAway = -at.z;
-      gl_PointSize = min(900., aPuff.x * 2. * projectionMatrix[1][1] * uHigh * .5 / max(.5, -at.z));
+      vec4 at = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * at; vThick = aPuff.y; vAway = -at.z; vSeed = aSeed;
+      gl_PointSize = min(900., aPuff.x * 3. * projectionMatrix[1][1] * uHigh * .5 / max(.5, -at.z));
     }`,
   fragmentShader: /* glsl */ `
-    uniform vec3 uAir; varying float vThick; varying float vAway;
+    uniform vec3 uAir; varying float vThick; varying float vAway; varying float vSeed;
     void main() {
-      vec2 p = gl_PointCoord * 2. - 1.; float r = length(p); if (r > 1.) discard;
-      float body = 1. - smoothstep(.72, 1., r); vec3 c = mix(vec3(.66, .73, .79), vec3(1., .985, .94), smoothstep(.1, .62, .55 - p.y * .5 - p.x * .22 - r * r * .12));
+      vec2 p = gl_PointCoord * 2. - 1.; float high = -1., body = 0.; vec2 lean = vec2(0.);
+      for (int i = 0; i < 7; i++) {
+        float n = float(i), a = n * 2.39996 + vSeed * 6.28, own = fract(sin(n * 12.9 + vSeed * 78.2) * 43.7);
+        vec2 q = p - vec2(cos(a), sin(a) * .72) * (i == 0 ? 0. : .34 + own * .16); float wide = i == 0 ? .5 : .28 + own * .16, r = length(q) / wide;
+        body = max(body, 1. - smoothstep(.8, 1., r)); float z = r < 1. ? wide * sqrt(1. - r * r) + own * .05 : -1.;
+        if (z > high) { high = z; lean = q / wide; }
+      }
+      if (body < .01) discard;
+      vec3 c = mix(vec3(.62, .7, .77), vec3(1., .985, .94), smoothstep(-.75, .45, -lean.y * .8 - lean.x * .35 - p.y * .45));
       gl_FragColor = vec4(mix(c, uAir, .4 * (1. - exp(-vAway * .002))), body * vThick * smoothstep(3., 14., vAway));
     }`,
 });
@@ -56,6 +63,7 @@ export function lightTheChimneys(pieces, scene) {
   const puff = new THREE.BufferAttribute(new Float32Array(count * 2), 2).setUsage(THREE.DynamicDrawUsage);
   geometry.setAttribute('position', position);
   geometry.setAttribute('aPuff', puff);
+  geometry.setAttribute('aSeed', new THREE.Float32BufferAttribute(Array.from({ length: count }, (_, n) => hashPair(n, 7)), 1));
   const paint = smokePaint();
   const cloud = new THREE.Points(geometry, paint);
   cloud.frustumCulled = false;
