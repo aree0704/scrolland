@@ -55,7 +55,7 @@ export function newGame({ houses = [], roomOf = () => 6, saved = null } = {}) {
     post: { satchel: [...FIRST_LETTERS], delivered: [], inHand: FIRST_LETTERS[0], stamps: 0, gear: [] },
     land,
     lamp: { along: 520, way: 1 },
-    discovery: { read: [], found: [], climbed: [], gaze: 0, gazeAt: null },
+    discovery: { read: [], found: [], climbed: [], heard: [], told: [], gaze: 0, gazeAt: null },
     walls: new Walls(solidThings(houses, roomOf)),
     tools: wayTools(land),
     options: [],

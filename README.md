@@ -31,7 +31,7 @@ Then open http://localhost:8080. Everything is in this folder; nothing is loaded
 | E | climb a ladder, take the punt, the trolley or the rope, collect letters, buy at a market |
 | F | on or off the bicycle |
 | 1 to 4 | pick your road among the ways on offer |
-| Q, R, Shift, Esc | next letter, bell, stand on the pedals or run, pause and options |
+| Q, R, Shift, Esc | next letter, ring the bell (and ask people), stand on the pedals or run, pause and options |
 
 You are a letter carrier, a hare with a red bicycle that unfolds canvas wings. Four letters are in the satchel on the first
 morning. For the one in your hand the page shows every honest way with its real cost, worked out from the land, the
@@ -56,8 +56,10 @@ goes to the printer, who sets your name in red on the land straight over the pos
 now, and each door has something to say.
 
 **Noticing pays.** Eight woods are pictures when seen from the far side: a fox, an arrow, a key. Look up (hold V) and the
-reading glass comes out; hold a wood still in it, and the thing it points at begins to shine. A sun-lamp travels along the middle of the tube, so day is a place that moves: some doors
-open only in the light, some only after dark.
+reading glass comes out; hold a wood still in it, and the thing it points at begins to shine. Ring your bell beside anybody at a door or a stall and they tell you
+one thing worth looking for: a wood that is a picture from where they stand, or a parcel that fell off a cart. It goes on your map.
+A sun-lamp travels along the middle of the tube, so day is a place that moves: some doors open only in the light, some only
+after dark.
 
 ## The land
 

@@ -1,6 +1,7 @@
 // The people of the land: one kind to each district, standing at their doors, walking the roads and waving at you.
 import * as THREE from 'three';
 import { AROUND, wayRound } from '../rules/the-map-is-the-world-unrolled.js';
+import { HEARING, WAVING } from '../rules/ring-the-bell-and-ask.js';
 import { DISTRICTS } from '../districts/district-list.js';
 import { STALLS } from '../districts/where-the-markets-stand.js';
 import { landPaint } from '../drawing/land-shader.js';
@@ -90,6 +91,10 @@ export function bringThePeople(stage) {
   return {
     count: Object.values(crowd).reduce((sum, list) => sum + list.length, 0),
     live(game, time, centre) {
+      if (game?.rang && game.rang !== this.heardAt) {
+        this.heardAt = game.rang;
+        this.rang = time;
+      }
       for (const { list, body, arms } of meshes) {
         // only those who can be made out are handed on to be drawn
         let n = -1;
@@ -121,6 +126,8 @@ export function bringThePeople(stage) {
             if (toRider < (one.shops ? 9 : 40)) facing = Math.atan2(wayRound(one.around, game.rider.around), game.rider.along - one.along);
             wave = waits || toRider < 14 ? 1 : 0;
           }
+          // the bell: everyone within earshot waves, walkers too
+          if (game && time - (this.rang ?? -9) < WAVING && Math.hypot(wayRound(around, game.rider.around), game.rider.along - along) < HEARING * 1.8) wave = 1;
           const flat = ((around % AROUND) + AROUND) % AROUND;
           const height = groundHeight(flat, along);
           const away = stage.fromEye(flat, height, along);

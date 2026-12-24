@@ -86,6 +86,11 @@ try {
   await key('keyUp', 'KeyV');
   const read = await browser.evaluate('scrolland.day.game.discovery.read.join()');
   check('V looks up and a wood is read', read.length > 0, read);
+  // stop beside somebody and ring
+  await browser.evaluate("Object.assign(scrolland.day.game.rider, { around: 452, along: 295, mode: 'walk', speed: 0 })");
+  await press('KeyR');
+  await pause(300);
+  check('R rings, and somebody tells where to look', await browser.evaluate('scrolland.day.game.discovery.heard.length') === 1);
   await press('KeyM');
   check('M unrolls the world', await until('scrolland.day.map.open === 1', 5000));
   await picture('map');

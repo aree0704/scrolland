@@ -12,6 +12,8 @@ import { noteTheClimb } from '../rules/a-landmark-in-every-view.js';
 import { handOverTheLetter, lettersWaiting, takeTheLetter, turnToTheNextLetter } from '../rules/the-next-address-is-overhead.js';
 import { isDoorOpen, moveTheLamp } from '../rules/the-lamp-carries-the-day-along.js';
 import { noticeTrouble, setBackOnTheRoad } from '../rules/never-lost-never-stuck.js';
+import { ringTheBell } from '../rules/ring-the-bell-and-ask.js';
+import { canSee, PEOPLE, THINGS_TO_TELL } from '../discovery/what-people-know.js';
 import { buyTheGear, effectOf, lettersFelt } from '../rules/stamps-buy-better-gear.js';
 import { FINDS } from '../discovery/find-list.js';
 import { LANDMARKS } from '../landmarks/landmark-list.js';
@@ -54,6 +56,10 @@ export function stepTheGame(game, controls, seconds) {
   if (game.near?.kind === 'market' && post.gear?.includes(game.near.piece.id)) game.near = null;
   if (controls.use) useIt(game, tell);
   handOver(game, tell);
+  if (controls.bell) {
+    game.rang = game.time;
+    tell({ kind: 'bell', ...ringTheBell(game.discovery, rider, PEOPLE, THINGS_TO_TELL, flat, canSee) });
+  }
 
   const find = rider.mode !== 'air' || rider.above < 4 ? pickUpAFind(game.discovery, FINDS, rider, flat) : null;
   if (find) {

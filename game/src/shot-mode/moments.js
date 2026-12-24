@@ -48,6 +48,7 @@ export const MOMENTS = {
     playOn(() => idle(), null, wish('wait', 0.1));
     day.camera.settle(game.rider, day.look);
     quiet();
+    if (wish('ring', 0)) playOn((_, t) => ({ ...idle(), bell: t === 0 }), null, 0.4);
   },
 
   /** The whole round: rides on from letter to letter until so many are delivered. The play-test runs it to the last page. */

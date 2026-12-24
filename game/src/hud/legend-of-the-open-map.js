@@ -2,6 +2,7 @@
 import { DISTRICTS } from '../districts/district-list.js';
 import { FIGURES } from '../discovery/overhead-figures.js';
 import { FINDS } from '../discovery/find-list.js';
+import { THINGS_TO_TELL } from '../discovery/what-people-know.js';
 import { answersCarried } from '../rules/everyone-writes-back.js';
 import { GEAR } from '../rules/stamps-buy-better-gear.js';
 import { LETTERS } from '../letters/letter-list.js';
@@ -82,6 +83,12 @@ export class LegendOfTheOpenMap {
       if (!known) continue;
       put(this.pin(find.id, 'dot', ''), find);
       used.add(find.id);
+    }
+    for (const thing of THINGS_TO_TELL) {
+      const { heard, read, found } = game.discovery;
+      if (!heard.includes(thing.id) || read.includes(thing.id) || found.includes(thing.id)) continue;
+      put(this.pin(`heard-${thing.id}`, 'dot ask', '?'), thing);
+      used.add(`heard-${thing.id}`);
     }
     COUNTERS.forEach((counter, n) => {
       if (game.post.gear.includes(counter.piece.id)) return;

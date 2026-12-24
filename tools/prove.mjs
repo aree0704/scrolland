@@ -8,6 +8,7 @@ import { placeHouses } from '../game/src/districts/place-houses.js';
 import { LANDMARKS, topHeight } from '../game/src/landmarks/landmark-list.js';
 import { LETTER_COUNT, LETTERS } from '../game/src/letters/letter-list.js';
 import { answersCarried } from '../game/src/rules/everyone-writes-back.js';
+import { PEOPLE, THINGS_TO_TELL } from '../game/src/discovery/what-people-know.js';
 import { newGame } from '../game/src/play/new-game.js';
 import { stepTheGame } from '../game/src/play/step-the-game.js';
 import { flyTo, goStraightTo, idle, rideTheRoute } from '../game/src/play/autopilot.js';
@@ -134,6 +135,17 @@ function proveMarkets() {
   return notes;
 }
 
+/** Rings the bell beside everybody. Returns how much of what is hidden can be learned by asking. */
+function proveBell() {
+  const game = newGame({ houses, roomOf });
+  for (const person of PEOPLE) {
+    Object.assign(game.rider, { around: person.around, along: person.along, mode: 'walk', speed: 0, height: groundHeight(person.around, person.along) });
+    stepTheGame(game, { ...idle(), bell: true }, STEP);
+  }
+  const answers = game.events.filter((event) => event.kind === 'bell' && event.thing);
+  return { told: game.discovery.heard.length, twice: answers.length - new Set(answers.map((event) => event.thing.id)).size };
+}
+
 function leapFrom(mark, letter, load) {
   const game = newGame({});
   game.post.gear = [...gearWorn];
@@ -169,7 +181,9 @@ if (what === 'markets' || what === 'all') {
   const wrong = proveMarkets();
   console.log(`markets: ${GEAR.length - wrong.length} of ${GEAR.length} pieces of gear bought at ${COUNTERS.length} counters`);
   for (const note of wrong) console.log(`  ${note}`);
-  if (wrong.length) process.exitCode = 1;
+  const bell = proveBell();
+  console.log(`bell: ${bell.told} of ${THINGS_TO_TELL.length} hidden things are told by ${PEOPLE.length} people`);
+  if (wrong.length || bell.twice || bell.told < THINGS_TO_TELL.length) process.exitCode = 1;
 }
 if (what === 'leaps' || what === 'geared' || what === 'all') {
   const leaps = proveLeaps();

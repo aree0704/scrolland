@@ -18,6 +18,7 @@ import './rules/beat-the-road-and-be-paid-for-it.js';
 import './rules/stamps-buy-better-gear.js';
 import './rules/everyone-writes-back.js';
 import './rules/figures-only-seen-from-overhead.js';
+import './rules/ring-the-bell-and-ask.js';
 import './rules/warm-air-lifts-over-chimneys.js';
 import './rules/the-lamp-carries-the-day-along.js';
 import './rules/camera-frames-the-land-overhead.js';

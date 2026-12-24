@@ -50,7 +50,7 @@ export class KeyboardAndMouse {
     const walking = rider.mode === 'walk' || rider.mode === 'hop';
     return {
       push, turn, hard: Boolean(on('hard')), leap: Boolean(on('leap')), leapNow: this.took('leapNow'), look: walking ? cameraYaw : undefined,
-      use: this.took('use'), mount: this.took('mount'), nextLetter: this.took('nextLetter'),
+      use: this.took('use'), mount: this.took('mount'), nextLetter: this.took('nextLetter'), bell: this.took('bell'),
       choose: [1, 2, 3, 4].find((n) => this.took(`choose${n}`)),
     };
   }

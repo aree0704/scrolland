@@ -61,7 +61,7 @@ export class TheDay {
       this.owed = Math.min(0.1, this.owed + seconds);
       let first = true;
       while (this.owed >= STEP) {
-        stepTheGame(game, first ? controls : { ...controls, leapNow: false, use: false, mount: false, nextLetter: false, choose: undefined }, STEP);
+        stepTheGame(game, first ? controls : { ...controls, leapNow: false, use: false, mount: false, nextLetter: false, bell: false, choose: undefined }, STEP);
         throwDustAndWater(this.dust, game.rider, STEP);
         this.other.step(STEP);
         this.camera.step(game.rider, this.look, STEP);

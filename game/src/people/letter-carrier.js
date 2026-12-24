@@ -8,7 +8,7 @@ import { gooseHead, hareEar, hareHead } from './carrier-heads.js';
 import { BIKE, crank, frame, satchel, steering, wheel } from './red-bicycle.js';
 
 const LOOKS = {
-  hare: { coat: '#2a4a80', coatTop: '#355a98', collar: '#e0261c', fur: '#fbf3e2', trousers: '#5a5148', bike: '#e0261c', panels: ['#fdf5e0', '#efdcb2', '#fdf5e0', '#efdcb2', '#e0261c'] },
+  hare: { coat: '#2a4a80', coatTop: '#355a98', collar: '#e0261c', fur: '#fbf3e2', trousers: '#5a5148', bike: '#e0261c', panels: ['#e0261c', '#fdf5e0', '#2a4a80', '#fdf5e0', '#e0261c'] },
   goose: { coat: '#1f7f7c', coatTop: '#36a09a', collar: '#f3c23c', fur: '#ef8a24', trousers: '#4a4f5c', bike: '#1f7f7c', panels: ['#fffaf0', '#2f9a95', '#fffaf0', '#2f9a95', '#fffaf0'] },
 };
 const spot = { x: 0, y: 0, z: 0 };

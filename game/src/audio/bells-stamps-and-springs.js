@@ -72,7 +72,10 @@ export class BellsStampsAndSprings {
       this.puff({ long: 0.12, loud: 0.6, from: 220, to: 90, type: 'lowpass' });
       this.tune('gCEGX', 0.1);
     } else if (event.kind === 'change-done') this.tune('CEGXGX', 0.14, 0.1);
-    else if (event.kind === 'collected') this.tune('eg', 0.09);
+    else if (event.kind === 'bell') {
+      this.bell();
+      if (event.thing) [392, 466, 349, 440].forEach((f, n) => this.tone(f, { at: 0.55 + n * 0.09, long: 0.1, loud: 0.07, type: 'triangle', slide: 1.12 }));
+    } else if (event.kind === 'collected') this.tune('eg', 0.09);
     else if (event.kind === 'find' || event.kind === 'figure') this.tune('EGAX', 0.09);
     else if (event.kind === 'climb-noted') this.tune('ceg', 0.12);
     else if (event.kind === 'market') this.tune(event.answer === 'bought' ? 'EGXX' : 'dc', 0.08);

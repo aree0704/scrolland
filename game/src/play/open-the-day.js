@@ -72,9 +72,7 @@ export function openTheDay(day, title, surface, screen) {
     if (input.took('map')) {
       day.map.wanted = !day.map.wanted;
       Object.assign(day.mapLook, { across: 0, along: 0, near: 0 });
-    }
-    if (input.took('bell')) bells.bell();
-  };
+    }  };
 
   /** While the map lies open the mouse moves and nears it. */
   const readTheMap = () => {
