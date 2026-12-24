@@ -1,0 +1,100 @@
+// Plays the real page with real key presses and reports what went wrong: errors, missing files, a button that does nothing.
+// Software drawing is slow, so the picture is only drawn when one is taken; everything else runs as in play.
+// node tools/play-test.mjs [WxH] [out picture name]
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { openBrowser } from './headless-browser.mjs';
+import { serveFolder } from './serve-folder.mjs';
+
+const here = fileURLToPath(new URL('..', import.meta.url));
+const [size = '1280x800', name = 'play'] = process.argv.slice(2);
+const [width, height] = size.split('x').map(Number);
+const server = await serveFolder(join(here, 'game'));
+const browser = await openBrowser({ width, height });
+const failures = [];
+const check = (words, isGood, detail = '') => {
+  console.log(`${isGood ? 'ok  ' : 'FAIL'} ${words}${detail === '' ? '' : `: ${detail}`}`);
+  if (!isGood) failures.push(words);
+};
+const pause = (ms) => new Promise((done) => setTimeout(done, ms));
+const NUMBERS = { Space: 32, Escape: 27 };
+const key = (type, code) => browser.call('Input.dispatchKeyEvent', { type, code, key: code, windowsVirtualKeyCode: NUMBERS[code] ?? code.charCodeAt(code.length - 1) });
+const press = async (code, ms = 60) => {
+  await key('keyDown', code);
+  await pause(ms);
+  await key('keyUp', code);
+};
+const state = () => browser.evaluate(`(() => { const { day } = scrolland; const { rider, post } = day.game; return { mode: rider.mode, around: rider.around, along: rider.along, height: rider.height, speed: rider.speed, wings: rider.wings, inHand: post.inHand, options: day.game.options.map((o) => o.kind + (o.open ? '' : '-')), choice: day.game.choice, open: day.map.open, time: day.game.time, title: document.title }; })()`);
+const until = (test, ms) => browser.waitFor(test, ms).then(() => true, () => false);
+
+/** Draws the present moment once and saves it. */
+const picture = async (label) => {
+  await browser.evaluate('scrolland.day.stage.draw = scrolland.draw; scrolland.day.show(0.016); scrolland.day.stage.draw = () => {}');
+  writeFileSync(join(here, '.work/shots', `${name}-${label}.jpg`), await browser.picture({ quality: 80 }));
+};
+
+try {
+  await browser.goto(`${server.url}/index.html`);
+  await browser.waitFor("document.documentElement.dataset.ready === 'yes'", 60000);
+  await browser.evaluate('scrolland.draw = scrolland.day.stage.draw; scrolland.day.stage.draw = () => {}');
+  await pause(500);
+  await picture('title');
+  check('the title has counts', /\d+ districts.*\d+ ways to travel/.test((await state()).title), `${(await state()).title.length} characters`);
+  await browser.evaluate("document.querySelector('.page button').click()");
+  await pause(300);
+  await key('keyDown', 'KeyW');
+  await pause(4000);
+  const rode = await state();
+  check('W pedals', rode.speed > 5 && rode.mode === 'bike', `${rode.speed.toFixed(1)} m/s after ${rode.time.toFixed(1)} s`);
+  await picture('ride');
+  await key('keyUp', 'KeyW');
+  check('the ways are compared', rode.options.length >= 2, rode.options.join(' '));
+  await press('KeyQ');
+  await pause(300);
+  const turned = await state();
+  check('Q turns to the next letter', turned.inHand !== rode.inHand, turned.inHand);
+  await press('Digit2');
+  await pause(300);
+  check('2 picks another way', (await state()).choice !== 'road', (await state()).choice);
+  await browser.evaluate('scrolland.day.game.rider.spring = 1');
+  await press('Space', 700);
+  await pause(1100);
+  const leapt = await state();
+  check('Space leaps', leapt.mode === 'air' && leapt.height > 12, `${leapt.mode} at ${leapt.height.toFixed(0)} m`);
+  await press('Space');
+  await pause(900);
+  check('Space opens the wings', (await state()).wings > 0.8, (await state()).wings.toFixed(2));
+  await press('Space');
+  check('wings shut, it comes down again', await until("scrolland.day.game.rider.mode !== 'air'", 14000));
+  await pause(1500);
+  await press('KeyF');
+  await pause(300);
+  check('F gets off the bicycle', (await state()).mode === 'walk');
+  const before = await state();
+  await press('KeyW', 1200);
+  const after = await state();
+  check('W walks', Math.hypot(after.around - before.around, after.along - before.along) > 1.5);
+  await press('KeyM');
+  check('M unrolls the world', await until('scrolland.day.map.open === 1', 5000));
+  await picture('map');
+  await press('KeyM');
+  check('M rolls it up again', await until('scrolland.day.map.open === 0', 5000));
+  await press('Escape');
+  await pause(200);
+  check('Escape pauses', await browser.evaluate("getComputedStyle(document.querySelectorAll('.page')[1]).display !== 'none'"));
+  await picture('pause');
+  await press('Escape');
+  await browser.evaluate("window.dispatchEvent(new Event('beforeunload'))");
+  const kept = await browser.evaluate("JSON.parse(localStorage.getItem('scrolland-day-1'))?.post?.satchel.length");
+  check('the day is kept', kept > 0, `${kept} letters`);
+  const cost = await browser.evaluate(`(() => { const { day } = scrolland; const idle = { push: 1, turn: 0 }; const t = performance.now(); for (let n = 0; n < 120; n++) { day.play(idle, 1 / 60); day.show(1 / 60); } return (performance.now() - t) / 120; })()`);
+  check('the scripts leave time to draw', cost < 9, `${cost.toFixed(1)} ms a frame`);
+} finally {
+  for (const line of browser.problems.slice(0, 8)) console.log(`  problem: ${line.slice(0, 500)}`);
+  check('no error in the console', browser.problems.length === 0);
+  check('no missing file', server.missing.length === 0, server.missing.slice(0, 4).join(' '));
+  await browser.close();
+  server.close();
+}
+if (failures.length) process.exitCode = 1;

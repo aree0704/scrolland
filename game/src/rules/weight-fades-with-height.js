@@ -45,6 +45,14 @@ export function pullDown(body, seconds) {
   body.speedUp -= FULL_WEIGHT * weightAtHeight(body.height) * seconds;
 }
 
+/** A breath of wind in the middle, along the way you look, so that nobody hangs there for good. */
+export function breathOfTheMiddle(body, seconds) {
+  const weight = weightAtHeight(body.height);
+  if (weight > 0.12 || Math.hypot(body.speedAround, body.speedAlong, body.speedUp) > 3) return;
+  body.speedAround += Math.cos(body.heading) * 1.4 * seconds;
+  body.speedAlong += Math.sin(body.heading) * 0.4 * seconds;
+}
+
 /** The height you must leave from to reach the middle with a given upward speed. */
 export function heightNeededToCross(upwardSpeed) {
   const share = upwardSpeed / Math.sqrt(FULL_WEIGHT * RADIUS);

@@ -87,7 +87,8 @@ export function openTheDay(day, title, surface, screen) {
 
   const frame = (now) => {
     requestAnimationFrame(frame);
-    const seconds = Math.min(0.1, (now - last) / 1000);
+    // the first frame may carry a time from before the start
+    const seconds = Math.max(0, Math.min(0.1, (now - last) / 1000));
     last = now;
     if (document.hidden) return;
     if (isPlaying) turnThePage();

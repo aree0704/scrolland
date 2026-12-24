@@ -93,7 +93,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #cfe3ea; }
 
 /* title page and pause page */
 .page { position: absolute; inset: 0; pointer-events: auto; }
-.page .sheet { position: absolute; left: 4.6rem; top: 50%; transform: translateY(-50%); width: 31rem; padding: 2rem 2.3rem 1.8rem; }
+.page .sheet { position: absolute; left: 4.6rem; top: 50%; transform: translateY(-50%); width: 35rem; padding: 2rem 2.3rem 1.8rem; box-sizing: border-box; }
 .page h1 { font: 400 4.7rem/.95 "Alfa Slab One", serif; margin: 0; letter-spacing: .01em; color: var(--red); }
 .page h2 { font: 400 1.65rem/1.1 "Alfa Slab One", serif; margin: .6rem 0 .7rem; }
 .page p { font-size: 1.26rem; line-height: 1.25; margin: .35rem 0; }

@@ -6,7 +6,7 @@ import { leap, windTheSpring } from '../rules/freewheeling-winds-the-spring.js';
 import { crossByRope, pumpTheTrolley, puntAlongTheCanal } from '../rules/punt-trolley-and-rope.js';
 import { climbTheLadder, jump, walkOnFoot } from '../rules/walk-jump-and-climb.js';
 import { warmAirAt } from '../rules/warm-air-lifts-over-chimneys.js';
-import { driftThroughTheMiddle, FULL_WEIGHT, pullDown, weightAtHeight } from '../rules/weight-fades-with-height.js';
+import { breathOfTheMiddle, driftThroughTheMiddle, FULL_WEIGHT, pullDown, weightAtHeight } from '../rules/weight-fades-with-height.js';
 import { glideOnWings, judgeTheLanding } from '../rules/wings-glide-stall-and-flare.js';
 import { isOpenNow } from '../rules/a-delivery-changes-the-map-for-good.js';
 import { CANAL_LENGTH, CANAL_RING, RAIL_WAY } from '../routes/canal-rail-and-ropes.js';
@@ -105,6 +105,7 @@ function moveThroughAir(game, controls, seconds, events) {
   rider.wings += Math.max(-seconds * 3, Math.min(seconds * 2.2, (rider.wantsWings ? 1 : 0) - rider.wings));
   rider.warm = warmAirAt(rider, WARM_AIR, wayRound, (id) => isOpenNow(land, id), game.lamp.along);
   pullDown(rider, seconds);
+  breathOfTheMiddle(rider, seconds);
   if (rider.wings > 0.35) glideOnWings(rider, controls, rider.warm, seconds);
   else {
     const sin = Math.sin(rider.heading);

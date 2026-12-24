@@ -61,7 +61,7 @@ export function sendOutTheCarts(stage) {
         list.forEach((one, n) => {
           const { line, heights } = one.road;
           const last = line.length - 2;
-          const run = (one.at * last * 2 + time * one.pace) % (last * 2);
+          const run = (one.at * last * 2 + Math.max(0, time) * one.pace) % (last * 2);
           const back = run > last;
           const p = back ? last * 2 - run : run;
           const i = Math.min(last - 1, Math.floor(p));
