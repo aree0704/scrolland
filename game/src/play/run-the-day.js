@@ -40,6 +40,7 @@ export class TheDay {
     this.table = setTheTable(stage.scene);
     this.look = { yaw: 0, pitch: 0, turned: 0 };
     this.mapLook = { across: 0, along: 0, near: 0 };
+    this.printed = new Set();
     this.begin(null);
   }
 
@@ -96,12 +97,19 @@ export class TheDay {
       landInARing(this.dust, this.game.rider, event.drop);
     }
     if (event.kind === 'bump') this.camera.frame.shake = 0.7;
-    if (event.kind === 'delivered' && roadById[event.change.id]) {
-      paintRoad(this.world.sheet, roadById[event.change.id]);
-      this.page.map.draw(this.world.sheet);
-    }
     this.page.tell(event, this.game);
     for (const listener of this.listeners) listener(event);
+  }
+
+  /** Prints every road that a letter has opened on the small map: one just delivered, or all of a day that was kept. */
+  printTheNewRoads() {
+    const fresh = Object.keys(this.game.land.changes).filter((id) => roadById[id] && !this.printed.has(id));
+    if (!fresh.length) return;
+    for (const id of fresh) {
+      paintRoad(this.world.sheet, roadById[id]);
+      this.printed.add(id);
+    }
+    this.page.map.draw(this.world.sheet);
   }
 
   /** Lays the red line again when the way or the place on it has changed. */
@@ -170,6 +178,7 @@ export class TheDay {
     if (redraw || !this.shaded) stage.shadows.drawWholeLand();
     this.shaded = true;
 
+    this.printTheNewRoads();
     this.turnTheHead(seconds);
     poseTheRider(this.hare, rider, { over: camera.lagOf(rider), time, seconds, headTurn: this.head.turn, headUp: this.head.up, wave: this.wave ?? 0 });
     const other = this.other.game.rider;

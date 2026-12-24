@@ -1,0 +1,58 @@
+// Plays a while, closes the page, opens it again, presses CARRY ON and checks that nothing of the day was lost.
+// node tools/come-back-tomorrow.mjs
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { openBrowser } from './headless-browser.mjs';
+import { serveFolder } from './serve-folder.mjs';
+
+const here = fileURLToPath(new URL('..', import.meta.url));
+const server = await serveFolder(join(here, 'game'));
+const browser = await openBrowser({ width: 1280, height: 800 });
+let wrong = 0;
+const check = (words, isGood, detail = '') => {
+  console.log(`${isGood ? 'ok  ' : 'FAIL'} ${words}${detail === '' ? '' : `: ${detail}`}`);
+  if (!isGood) wrong++;
+};
+const pause = (ms) => new Promise((done) => setTimeout(done, ms));
+const open = async () => {
+  await browser.goto(`${server.url}/index.html`);
+  await pause(400);
+  await browser.waitFor("document.documentElement.dataset.ready === 'yes'", 60000);
+  await browser.evaluate('scrolland.day.stage.draw = () => {}');
+};
+const pressTheMainButton = async () => {
+  const words = await browser.evaluate("(() => { const button = document.querySelector('.page button.main'); const { textContent } = button; button.click(); return textContent; })()");
+  await pause(600);
+  return words;
+};
+/** What a player would miss if it were gone. */
+const look = async () => JSON.parse(await browser.evaluate(`(() => { const { day } = scrolland; const { post, discovery, land, rider, name, options } = day.game;
+  return JSON.stringify({ delivered: post.delivered, satchel: post.satchel, stamps: post.stamps, gear: post.gear, heard: discovery.heard, found: discovery.found, read: discovery.read, changes: Object.keys(land.changes).sort(), roads: [...day.printed].sort(), around: Math.round(rider.around), along: Math.round(rider.along), name, ways: options.filter((o) => o.open).map((o) => o.kind).sort(), need: options.find((o) => o.kind === 'leap')?.need }); })()`));
+
+try {
+  await open();
+  check('a first day begins', (await pressTheMainButton()) === 'TAKE THE LETTERS');
+  await browser.evaluate(`(() => { const { game } = scrolland.day; game.name = 'OLIVE';
+    Object.assign(game.post, { delivered: ['forester', 'miller', 'rope-maker'], satchel: ['bridge-keeper', 'station-master'], inHand: 'bridge-keeper', stamps: 33, gear: ['spring', 'lantern'] });
+    Object.assign(game.land.changes, { 'the-avenue': 1, 'canal-fills': 1, 'rope-crane-bridge': 1, 'west-bridge': 0.4 });
+    Object.assign(game.discovery, { heard: ['boat'], found: ['tip-fox'], read: ['fox'] });
+    Object.assign(game.rider, { around: 330, along: 240, height: 8 }); game.askAgain = 0; })()`);
+  await pause(1200);
+  const before = await look();
+  await browser.evaluate("window.dispatchEvent(new Event('beforeunload'))");
+  await open();
+  check('the title page offers to carry on', (await pressTheMainButton()) === 'CARRY ON');
+  await pause(1200);
+  const after = await look();
+  for (const name of ['delivered', 'satchel', 'stamps', 'gear', 'heard', 'found', 'read', 'changes', 'roads', 'name', 'ways', 'need']) {
+    const [one, two] = [JSON.stringify(before[name]), JSON.stringify(after[name])];
+    check(`${name} as it was`, one === two, one === two ? one : `${one} became ${two}`);
+  }
+  check('the rider stands where they stopped', Math.hypot(before.around - after.around, before.along - after.along) < 6, `${after.around}, ${after.along}`);
+  check('the new roads are printed again', after.roads.includes('the-avenue') && after.roads.includes('west-bridge'), after.roads.join(' '));
+  check('no error in the console', browser.problems.length === 0, browser.problems.slice(0, 2).join(' | ').slice(0, 300));
+} finally {
+  await browser.close();
+  server.close();
+}
+if (wrong) process.exitCode = 1;
