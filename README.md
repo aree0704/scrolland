@@ -38,6 +38,10 @@ morning. For the one in your hand the page shows every honest way with its real 
 changes so far and your load: by road, across (and how much height that needs), by canal, by rail, by rope. A fuller satchel
 pays better, but you pedal slower and need more height to cross.
 
+**The road always gets you there; a better way pays.** Each letter carries the time that a hard rider would need by road.
+Every six seconds you save by leaping, punting, pumping or sliding across are worth another stamp. From the foot of a
+landmark the leap beats the road by more than a minute where it beats it at all, so it is worth looking up first.
+
 **Every letter changes the map for good.** The miller opens the sluice and a dry canal fills all the way round the world;
 the bridge-keeper lowers a drawbridge; the rope-maker strings a rope through the middle; the forester opens an avenue
 through the wood; Inkwell lights its windows; the sheep spell a word that only the other side can read. The last letter

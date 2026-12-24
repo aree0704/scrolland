@@ -13,6 +13,7 @@ import './rules/change-how-you-travel.js';
 import './rules/punt-trolley-and-rope.js';
 import './rules/a-full-satchel-is-heavier.js';
 import './rules/compare-road-canal-rope-and-leap.js';
+import './rules/beat-the-road-and-be-paid-for-it.js';
 import './rules/figures-only-seen-from-overhead.js';
 import './rules/warm-air-lifts-over-chimneys.js';
 import './rules/the-lamp-carries-the-day-along.js';

@@ -1,5 +1,6 @@
 // For the letter in hand: every honest way to its door with its real cost, so that choosing a road is the game.
 import { heightNeededWithLetters } from './a-full-satchel-is-heavier.js';
+import { ROAD_PACE } from './beat-the-road-and-be-paid-for-it.js';
 
 /**
  * Lists the ways to an address. tools: { findWay(from, to, kinds), across(from, to), climbs, ropes, isOpen, round }.
@@ -8,7 +9,7 @@ import { heightNeededWithLetters } from './a-full-satchel-is-heavier.js';
 export function compareTheWays(from, address, letters, tools) {
   const options = [];
   const road = tools.findWay(from, address, ['road']);
-  if (road) options.push({ kind: 'road', label: 'BY ROAD', metres: road.length, cost: `${minutes(road.length / 11)} by bicycle`, points: road.points, open: true });
+  if (road) options.push({ kind: 'road', label: 'BY ROAD', metres: road.length, cost: `${minutes(road.length / ROAD_PACE)} by bicycle`, points: road.points, open: true });
 
   const need = heightNeededWithLetters(letters);
   const across = tools.across(from, address);

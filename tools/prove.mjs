@@ -10,10 +10,13 @@ import { LETTER_COUNT, LETTERS } from '../game/src/letters/letter-list.js';
 import { newGame } from '../game/src/play/new-game.js';
 import { stepTheGame } from '../game/src/play/step-the-game.js';
 import { flyTo, goStraightTo, idle, rideTheRoute } from '../game/src/play/autopilot.js';
+import { ROAD_PACE } from '../game/src/rules/beat-the-road-and-be-paid-for-it.js';
 import { heightNeededWithLetters } from '../game/src/rules/a-full-satchel-is-heavier.js';
 import { isDoorOpen } from '../game/src/rules/the-lamp-carries-the-day-along.js';
 import { wayRound } from '../game/src/rules/the-map-is-the-world-unrolled.js';
 
+/** Metres a second up a ladder, between a steady and a hurried climb. */
+const CLIMBING = 10;
 const what = process.argv[2] ?? 'all';
 const houses = placeHouses();
 const roomOf = roomOfHouse;
@@ -51,12 +54,19 @@ function proveRoads() {
       break;
     }
   }
+  // doors that keep lamp hours are left out: waiting is not riding
+  const clocks = Object.entries(game.post.clocks).filter(([id]) => !LETTERS[id].hours).map(([, clock]) => clock);
+  const beaten = clocks.filter((clock) => clock.spent < clock.par).length;
+  const pace = clocks.reduce((sum, clock) => sum + clock.par, 0) / clocks.reduce((sum, clock) => sum + clock.spent, 0);
+  notes.push(`plain riding beats the road's own time ${beaten} of ${clocks.length} times; a rider makes ${(pace * ROAD_PACE).toFixed(1)} m/s, the clock allows ${ROAD_PACE}`);
   return { delivered: game.post.delivered.length, minutes: Math.round(game.time / 60), setBacks, notes, metres: Math.round(game.counts.metres), stamps: game.post.stamps };
 }
 
 /** Leaps from every top that is high enough towards every address on the far side, with every load. */
 function proveLeaps() {
   const pairs = [];
+  const quicker = [];
+  const game0 = newGame({});
   let tried = 0;
   const failed = [];
   for (const mark of LANDMARKS) {
@@ -70,13 +80,19 @@ function proveLeaps() {
         offered++;
         tried++;
         const result = leapFrom(mark, letter, load);
+        if (result.landed && load === 3) {
+          const [around, along] = mark.ladder;
+          const road = game0.tools.findWay({ around, along }, letter, ['road']);
+          const seconds = (topHeight(mark) - 10) / CLIMBING + result.seconds + result.away / ROAD_PACE;
+          if (road) quicker.push(road.length / ROAD_PACE - seconds);
+        }
         if (result.landed) good++;
         else failed.push(`${mark.id}>${letter.id} with ${load}: ${result.why}`);
       }
       if (offered && good === offered) pairs.push([mark.id, letter.id]);
     }
   }
-  return { tried, proven: pairs.length, pairs, failed };
+  return { tried, proven: pairs.length, pairs, failed, quicker };
 }
 
 function leapFrom(mark, letter, load) {
@@ -95,7 +111,7 @@ function leapFrom(mark, letter, load) {
     const away = Math.round(flat(rider, letter));
     if (!crossed) return { landed: false, why: `fell back after ${t.toFixed(0)} s` };
     if (down.kind === 'landed' && down.manner === 'tumble') return { landed: false, why: `tumbled ${down.drop.toFixed(1)} m/s` };
-    return { landed: away < 160, why: `came down ${away} m off` };
+    return { landed: away < 160, seconds: t, away, why: `came down ${away} m off` };
   }
   return { landed: false, why: `still up at height ${rider.height.toFixed(0)}, ${rider.airSpeed.toFixed(0)} m/s` };
 }
@@ -110,6 +126,8 @@ if (what !== 'leaps') {
 if (what !== 'roads') {
   const leaps = proveLeaps();
   console.log(`leaps: ${leaps.tried} tried, ${leaps.failed.length} failed, ${leaps.proven} pairs of top and door proven`);
+  const won = leaps.quicker.filter((seconds) => seconds > 0);
+  console.log(`  from the foot of the ladder the leap beats the road ${won.length} of ${leaps.quicker.length} times, by ${Math.round(won.reduce((sum, seconds) => sum + seconds, 0) / Math.max(1, won.length))} s on average`);
   for (const note of leaps.failed.slice(0, 14)) console.log(`  ${note}`);
   if (leaps.failed.length) process.exitCode = 1;
   else {

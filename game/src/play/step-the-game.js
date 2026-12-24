@@ -3,6 +3,7 @@ import { AROUND, straightAcross, wayRound } from '../rules/the-map-is-the-world-
 import { changeTheMap, growTheChanges } from '../rules/a-delivery-changes-the-map-for-good.js';
 import { deliveryPay, MOST_LETTERS } from '../rules/a-full-satchel-is-heavier.js';
 import { mountOrDismount, nearestThingToUse } from '../rules/change-how-you-travel.js';
+import { payForABetterWay, runTheClock, setTheClock } from '../rules/beat-the-road-and-be-paid-for-it.js';
 import { compareTheWays } from '../rules/compare-road-canal-rope-and-leap.js';
 import { pickUpAFind } from '../rules/figures-only-seen-from-overhead.js';
 import { followTheRedLine } from '../rules/follow-the-red-line-over-the-top.js';
@@ -35,6 +36,7 @@ export function stepTheGame(game, controls, seconds) {
   }
   game.counts.metres += Math.abs(rider.speed) * seconds;
   moveTheLamp(game.lamp, seconds);
+  runTheClock(post, seconds);
   for (const id of growTheChanges(land, secondsToGrow, seconds)) {
     tell({ kind: 'change-done', change: changeById[id] });
     game.askAgain = 0;
@@ -81,8 +83,9 @@ function handOver(game, tell) {
     return;
   }
   changeTheMap(land, done.change);
+  const better = payForABetterWay(post, done.letter.id);
   const fresh = lettersWaiting(post, LETTERS).filter((letter) => takeTheLetter(post, letter.id, MOST_LETTERS));
-  tell({ kind: 'delivered', letter: done.letter, stamps: done.stamps, change: changeById[done.change], fresh });
+  tell({ kind: 'delivered', letter: done.letter, stamps: done.stamps, better, change: changeById[done.change], fresh });
   game.askAgain = 0;
 }
 
@@ -154,6 +157,8 @@ function chooseTheWay(game, controls, seconds) {
   if (game.askAgain <= 0) {
     game.askAgain = rider.mode === 'air' ? 2.5 : 1.6;
     game.options = compareTheWays(rider, letter, post.satchel.length, game.tools);
+    const road = game.options.find((option) => option.kind === 'road');
+    if (road) setTheClock(post, letter.id, road.metres);
     const chosen = game.options.find((option) => option.kind === game.choice && option.points) ?? game.options.find((option) => option.points);
     game.route = chosen ? { kind: chosen.kind, points: chosen.points, letter: letter.id } : null;
     game.routeChanged = true;

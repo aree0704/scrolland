@@ -23,7 +23,8 @@ try {
     const { game } = day; Object.assign(game.rider, { around: 12, along: 42, height: 5, heading: 0, speed: 0, speedAround: 0, speedAlong: 0 });
     game.lamp.along = 500; Object.assign(day.look, { yaw: 0, pitch: 0.98 }); day.camera.settle(game.rider, day.look);
     day.stage.draw = draw; day.show(1 / 60);
-    return { delivered: game.post.delivered.length, minutes: Math.round(game.time / 60), changes: Object.values(game.land.changes).filter((c) => c === 1).length, seen };
+    const clocks = Object.values(game.post.clocks);
+    return { quickerThanTheRoad: clocks.filter((c) => c.spent < c.par).length, share: +(clocks.reduce((s, c) => s + c.spent, 0) / clocks.reduce((s, c) => s + c.par, 0)).toFixed(2), delivered: game.post.delivered.length, minutes: Math.round(game.time / 60), changes: Object.values(game.land.changes).filter((c) => c === 1).length, seen };
   })()`);
   console.log(JSON.stringify(end));
   console.log(`${((Date.now() - started) / 1000).toFixed(0)} s`);

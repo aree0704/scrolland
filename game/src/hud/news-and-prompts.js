@@ -9,7 +9,7 @@ const TRAVEL = {
 /** Turns a happening into a headline and a note, or nothing. */
 function headline(event, game) {
   switch (event.kind) {
-    case 'delivered': return [event.change.title, event.change.note, 6.5];
+    case 'delivered': return [event.change.title, event.change.note, 6.5, event.better?.saved ? `${event.better.saved}\u00a0s better than the road: ${event.better.extra}\u00a0stamp${event.better.extra > 1 ? 's' : ''} more` : ''];
     case 'door-shut': {
       const wait = Math.ceil(secondsUntilOpen(event.letter.hours, game.lamp, event.letter.along) / 10) * 10;
       return ['THE DOOR IS SHUT', `This door opens ${event.letter.hours === 'dark' ? 'after dark' : 'in daylight'}. The lamp will have moved on in about ${wait} s.`, 5];
@@ -29,6 +29,7 @@ export class NewsAndPrompts {
     this.plate = part(page, 'plate news');
     this.title = part(this.plate, 'title slab');
     this.note = part(this.plate, 'note');
+    this.extra = part(this.plate, 'extra');
     this.prompt = part(page, 'prompt');
     this.button = part(this.prompt, '', 'kbd');
     this.what = part(this.prompt, '', 'span');
@@ -41,6 +42,8 @@ export class NewsAndPrompts {
     if (!news) return;
     write(this.title, news[0]);
     write(this.note, news[1]);
+    write(this.extra, news[3] ?? '');
+    show(this.extra, Boolean(news[3]));
     this.left = news[2];
     show(this.plate, true);
   }
@@ -68,7 +71,7 @@ export class NewsAndPrompts {
     if (rider.crouch > 0.9) return ['SPACE', 'LET GO TO LEAP'];
     if (game.time < 9 && !game.post.delivered.length) return ['W', rider.mode === 'bike' ? 'PEDAL · FOLLOW THE RED LINE' : 'WALK · FOLLOW THE RED LINE'];
     // once, on the way with the second letter: the land overhead has pictures in it
-    if (game.post.delivered.length === 1 && !game.discovery.read.length) return ['V', 'HOLD, AND READ THE WOODS OVERHEAD'];
+    if (this.left <= 0 && game.post.delivered.length === 1 && !game.discovery.read.length) return ['V', 'HOLD, AND READ THE WOODS OVERHEAD'];
     return ['', null];
   }
 }
