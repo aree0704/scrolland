@@ -25,7 +25,7 @@ export const CHANGES = [
   { id: 'regatta', kind: 'boats', title: 'THE REGATTA IS ON', note: 'Forty sails go round the world by water.', opens: null, seconds: 4, at: [240, 700] },
   { id: 'far-lights', kind: 'lights', title: 'THE MARGINS LIGHT UP', note: 'Lamps burn along the last road of the land.', opens: null, seconds: 5, at: [1112, 1270] },
   { id: 'pennants', kind: 'paint', title: 'THE COMPASS IS GILDED', note: 'The four great points of the stone compass shine.', opens: null, seconds: 4, at: [800, 1000] },
-  { id: 'last-page', kind: 'finale', title: 'THE MAP IS FINISHED', note: 'Your name is printed on the first page, for everyone overhead to read.', opens: null, seconds: 6, at: [300, 1392] },
+  { id: 'last-page', kind: 'finale', title: 'THE MAP IS FINISHED', note: 'Your name is printed on the first page, straight over the post office. Go home and look up.', opens: null, seconds: 6, at: [652, 92] },
 ];
 
 export const changeById = Object.fromEntries(CHANGES.map((change) => [change.id, change]));

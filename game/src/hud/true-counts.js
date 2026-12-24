@@ -22,6 +22,8 @@ export const trueCounts = () => [
   [provenLeaps, 'PROVEN LEAPS'], [FINDS.length, 'HIDDEN FINDS'], [WAYS_TO_TRAVEL.length, 'WAYS TO TRAVEL'],
 ];
 export const countsInWords = () => trueCounts().map(([n, words]) => `${n} ${words.toLowerCase()}`).join(', ');
+/** The same counts in the fewest words, for the name of the page. */
+export const countsInShort = () => trueCounts().map(([n, words]) => `${n} ${words.toLowerCase().replace(/ (to climb|that change the map)$|^(proven|hidden) /, '')}`).join(', ');
 
 export function printTheCounts(page) {
   const line = part(page, 'counts');

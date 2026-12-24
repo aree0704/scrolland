@@ -178,7 +178,7 @@ export class TheDay {
     camera.place(rider, this.map.open, time, this.mapLook);
     drawThemLargerThanLife(world.marks, (place) => camera.view(place).metres);
     stage.draw({ around: rider.around, along: rider.along, height: rider.height });
-    this.page.update(game, camera, this.map.open, seconds);
+    this.page.update(game, camera, this.map.open, seconds, this.look.pitch);
     this.weight = weightAtHeight(rider.height);
   }
 

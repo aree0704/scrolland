@@ -1,5 +1,6 @@
 // Forty small sails that go round the world on the canal once the boat-builder has been written to, and the punts at the locks.
 import * as THREE from 'three';
+import { AROUND } from '../rules/the-map-is-the-world-unrolled.js';
 import { landPaint } from '../drawing/land-shader.js';
 import { shape } from '../models/shape-kit.js';
 import { CANAL_LENGTH, CANAL_RING } from '../routes/canal-rail-and-ropes.js';
@@ -20,8 +21,10 @@ const sailShape = () => shape((kit) => {
 });
 
 /** Adds the boats. Returns { sail(time, share, wrapTo) }. */
-export function sailTheRegatta(scene) {
-  const mesh = new THREE.InstancedMesh(sailShape(), landPaint({ vertexColors: true, bend: 'rigid', side: THREE.DoubleSide }), BOATS);
+export function sailTheRegatta(stage) {
+  const { scene } = stage;
+  const scale = new THREE.Vector3();
+  const mesh = new THREE.InstancedMesh(sailShape(), landPaint({ vertexColors: true, bend: 'rigid', side: THREE.DoubleSide, glow: 0.12, defines: { SOFT: 1, THIN: 1 } }), BOATS);
   mesh.frustumCulled = false;
   mesh.visible = false;
   const tints = ['#ffffff', '#ffd98a', '#a9d3c8', '#f0b08a', '#b9cbe0'];
@@ -45,7 +48,7 @@ export function sailTheRegatta(scene) {
         const a = a0 + (a1 - a0) * (p - i);
         const l = l0 + (l1 - l0) * (p - i) + Math.sin(n * 7) * 2.4;
         turn.setFromAxisAngle(up, -Math.atan2(a1 - a0, l1 - l0));
-        matrix.compose(new THREE.Vector3(wrapTo(a), -0.7 + Math.sin(time * 1.5 + n) * 0.06, -l), turn, new THREE.Vector3(1, 1, 1));
+        matrix.compose(new THREE.Vector3(wrapTo(a), -0.7 + Math.sin(time * 1.5 + n) * 0.06, -l), turn, scale.setScalar(stage.tooClose(((a % AROUND) + AROUND) % AROUND, 1, l, 7) ? 0.001 : 1));
         mesh.setMatrixAt(n, matrix);
       }
       mesh.instanceMatrix.needsUpdate = true;

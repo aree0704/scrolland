@@ -1,5 +1,5 @@
 // Plays the real rules without drawing and proves two promises: every letter can be delivered by road, in an order the
-// game allows, and every leap that is offered really comes down on the other side. Writes game/src/routes/proven.js.
+// game allows, and every leap that is offered really comes down on the other side. Writes proven-leaps.json.
 // node tools/prove.mjs [roads|leaps|all]
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';

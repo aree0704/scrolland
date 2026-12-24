@@ -47,7 +47,7 @@ export class NewsAndPrompts {
 
   update(game, seconds, isMapOpen) {
     this.left -= seconds;
-    if (this.left <= 0) show(this.plate, false);
+    show(this.plate, this.left > 0 && !isMapOpen);
     const [button, words] = this.advice(game);
     show(this.prompt, Boolean(words) && !isMapOpen);
     write(this.button, button);

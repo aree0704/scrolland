@@ -45,6 +45,7 @@ export function openTheDay(day, title, surface, screen) {
   const start = () => {
     sound.wake();
     isPlaying = true;
+    day.look.aside = undefined;
     day.page.show(true);
     input.pressed.clear();
   };
@@ -56,7 +57,7 @@ export function openTheDay(day, title, surface, screen) {
   const kept = yesterday();
   title.ready({
     hasDay: Boolean(kept?.post?.delivered.length),
-    onStart: () => { forgetTheDay(); day.begin(null); start(); },
+    onStart: (name) => { forgetTheDay(); day.begin(null); day.game.name = name; start(); },
     onContinue: () => { day.begin(kept); start(); },
   });
   apply();
@@ -109,8 +110,9 @@ export function openTheDay(day, title, surface, screen) {
       }
     } else {
       // behind the title page the land goes about its business and the camera looks slowly round
-      day.look.yaw = Math.sin(now * 0.00012) * 0.5 - 0.35;
-      day.look.pitch = 0.18;
+      day.look.yaw = Math.sin(now * 0.00012) * 0.4 - 0.55;
+      day.look.pitch = 0.2;
+      day.look.aside = -1.9;
       day.play(idle(), seconds);
     }
     wind.hear(rider, day.weight ?? 1, seconds, isQuiet);

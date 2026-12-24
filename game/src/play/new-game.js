@@ -45,6 +45,7 @@ export function newGame({ houses = [], roomOf = () => 6, saved = null } = {}) {
   const land = { changes: {} };
   const game = {
     time: 0,
+    name: 'HARE',
     rider: newRider({ ...start, height: groundHeight(start.around, start.along), heading: 0.06 }),
     post: { satchel: [...FIRST_LETTERS], delivered: [], inHand: FIRST_LETTERS[0], stamps: 0 },
     land,
@@ -66,6 +67,7 @@ export function newGame({ houses = [], roomOf = () => 6, saved = null } = {}) {
     Object.assign(game.discovery, saved.discovery);
     Object.assign(game.counts, saved.counts);
     game.time = saved.time ?? 0;
+    game.name = saved.name ?? game.name;
   }
   return game;
 }
@@ -76,7 +78,7 @@ export function whatToSave(game) {
   const onFoot = ['bike', 'walk'].includes(game.rider.mode);
   const changes = Object.fromEntries(Object.keys(game.land.changes).map((id) => [id, 1]));
   return {
-    rider: onFoot ? { around, along, height, heading } : game.lastRoad, post: game.post, changes, lamp: game.lamp, discovery: { ...game.discovery, gaze: 0, gazeAt: null }, counts: game.counts, time: game.time,
+    rider: onFoot ? { around, along, height, heading } : game.lastRoad, post: game.post, changes, lamp: game.lamp, discovery: { ...game.discovery, gaze: 0, gazeAt: null }, counts: game.counts, time: game.time, name: game.name,
   };
 }
 export { AROUND };

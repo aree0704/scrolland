@@ -9,6 +9,7 @@ import { layTheRailway } from './lay-the-railway.js';
 import { lightTheChimneys } from './light-the-chimneys.js';
 import { lightTheTowns } from './light-the-towns.js';
 import { paintTheFields } from './paint-the-fields.js';
+import { printYourName } from './print-your-name.js';
 import { sailTheRegatta } from './sail-the-regatta.js';
 import { spellWithSheep } from './spell-with-sheep.js';
 import { stringTheRopes } from './string-the-ropes.js';
@@ -25,7 +26,7 @@ export function showEveryChange(stage, roads, plants) {
   const chimneys = lightTheChimneys(pieces, scene);
   const lamps = lightTheTowns(pieces);
   const pictures = paintTheFields(pieces);
-  const regatta = sailTheRegatta(scene);
+  const regatta = sailTheRegatta(stage);
   const flock = spellWithSheep(pieces);
   const ropes = stringTheRopes(scene);
   const shown = {};
@@ -75,6 +76,7 @@ export function showEveryChange(stage, roads, plants) {
 
   return {
     ropes,
+    printed: null,
     bridgeDown: () => bridgeDown,
     /** Shows the present state. Returns true when something large moved, so that the wide shadows are drawn again. */
     update(game, time, wrapTo) {
@@ -87,6 +89,12 @@ export function showEveryChange(stage, roads, plants) {
         shown[id] = share;
       }
       const lit = (id) => howFar(game.land, id);
+      const printed = lit('last-page') > 0.3 ? game.name : null;
+      if (printed !== this.printed) {
+        if (this.name) pieces.remove(this.name);
+        this.name = printed === null ? null : printYourName(pieces, printed);
+        this.printed = printed;
+      }
       chimneys.smoke(time, lit, wrapTo);
       regatta.sail(time, Math.min(lit('regatta'), lit('canal-fills') >= 1 ? 1 : 0), wrapTo);
       flock.walk(lit('sheep-spell'), time);

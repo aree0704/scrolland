@@ -1,6 +1,7 @@
 // Puts all printed parts over the picture and keeps them up to date.
 import { LegendOfTheOpenMap } from './legend-of-the-open-map.js';
 import { LetterInHand } from './letter-in-hand.js';
+import { NamesOfTheLandmarks } from './names-of-the-landmarks.js';
 import { NewsAndPrompts } from './news-and-prompts.js';
 import { PlateOverTheAddress } from './plate-over-the-address.js';
 import { part, show } from './printed-parts.js';
@@ -17,6 +18,7 @@ export class PrintedPage {
     this.hook = part(this.root, 'hook slab');
     this.hook.append(HOOK[0]);
     part(this.hook, '', 'em', HOOK[1]);
+    this.landmarks = new NamesOfTheLandmarks(this.root);
     this.address = new PlateOverTheAddress(this.root);
     this.letter = new LetterInHand(this.root);
     this.map = new SmallMap(this.root, world.sheet);
@@ -32,12 +34,13 @@ export class PrintedPage {
     this.news.tell(event, game);
   }
 
-  update(game, camera, open, seconds) {
+  update(game, camera, open, seconds, lookUp = 0) {
     const isMapOpen = open > 0.02;
     this.hookLeft -= seconds;
     show(this.hook, this.hookLeft > 0 || isMapOpen);
     for (const one of [this.letter, this.map, this.feel, this.ways]) show(one.plate, !isMapOpen);
     this.address.update(game, camera, isMapOpen);
+    this.landmarks.update(game, camera, lookUp, isMapOpen);
     if (!isMapOpen) {
       this.letter.update(game);
       this.map.update(game, seconds);

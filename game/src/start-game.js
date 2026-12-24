@@ -24,7 +24,7 @@ import { TheDay } from './play/run-the-day.js';
 import { openTheDay } from './play/open-the-day.js';
 import { openTheStage } from './drawing/open-the-stage.js';
 import { PrintedPage } from './hud/print-the-page.js';
-import { countsInWords, countTheLeaps } from './hud/true-counts.js';
+import { countsInShort, countTheLeaps } from './hud/true-counts.js';
 import { playToTheMoment } from './shot-mode/play-to-the-moment.js';
 import { TitlePage } from './title/title-page.js';
 import { buildTheWorld } from './world/build-the-world.js';
@@ -38,7 +38,7 @@ async function startTheGame() {
   const surface = document.getElementById('land');
   const screen = document.getElementById('screen');
   await Promise.all([document.fonts.load('40px "Alfa Slab One"'), document.fonts.load('700 20px "Barlow Condensed"'), document.fonts.load('500 20px "Barlow Condensed"'), countTheLeaps()]);
-  document.title = `${TITLE} | ${countsInWords()}`;
+  document.title = `${TITLE} | ${countsInShort()}`;
   const title = new TitlePage(screen);
   const stage = openTheStage(surface, { still: Boolean(shot) });
   stage.resize();

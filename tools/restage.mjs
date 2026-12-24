@@ -28,7 +28,7 @@ await Promise.all(Array.from({ length: Math.min(3, queue.length) }, async () => 
       const wishes = Object.fromEntries(pairs.map((pair) => pair.split('=')));
       if (!isOpen) {
         await browser.goto(`${server.url}/index.html?shot=${name}&${new URLSearchParams(wishes)}`);
-        await browser.waitFor("document.documentElement.dataset.ready === 'yes'", 200000).catch((error) => console.log(String(error).slice(0, 900)));
+        await browser.waitFor("document.documentElement.dataset.ready === 'yes'", 45000).catch((error) => console.log(String(error).slice(0, 900)));
         isOpen = true;
       } else await browser.evaluate(`void scrolland.restage(${JSON.stringify(name)}, ${JSON.stringify(wishes)})`);
       if (code) {

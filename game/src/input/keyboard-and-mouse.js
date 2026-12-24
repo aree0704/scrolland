@@ -14,6 +14,7 @@ export class KeyboardAndMouse {
     this.look = { yaw: 0, pitch: 0, idle: 9 };
     this.drag = { x: 0, y: 0, wheel: 0, down: false };
     window.addEventListener('keydown', (event) => {
+      if (event.target instanceof HTMLInputElement && event.target.type === 'text') return;
       const name = HELD[event.code];
       if (name) this.held.add(name);
       if (!event.repeat && name === 'leap') this.pressed.add('leapNow');

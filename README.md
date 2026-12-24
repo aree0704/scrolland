@@ -1,4 +1,4 @@
-# SCROLLAND: the world is a rolled-up map, look up and pick your road | 8 districts, 8 landmarks to climb, 24 letters that change the map, 47 roads, 46 proven leaps, 16 hidden finds, 7 ways to travel
+# SCROLLAND: the world is a rolled-up map, look up and pick your road | 8 districts, 8 landmarks, 24 letters, 47 roads, 46 leaps, 16 finds, 7 ways to travel
 
 An open world game for a desktop browser. **The one rule: the land is a map rolled into a tube, and you live on the
 inside.** Fields, rivers, towns and roads climb both walls and close over your head, upside down to you and right side up
@@ -40,7 +40,8 @@ pays better, but you pedal slower and need more height to cross.
 
 **Every letter changes the map for good.** The miller opens the sluice and a dry canal fills all the way round the world;
 the bridge-keeper lowers a drawbridge; the rope-maker strings a rope through the middle; the forester opens an avenue
-through the wood; Inkwell lights its windows; the sheep spell a word that only the other side can read.
+through the wood; Inkwell lights its windows; the sheep spell a word that only the other side can read. The last letter
+goes to the printer, who sets your name in red on the land straight over the post office.
 
 **Noticing pays.** Eight woods are pictures when seen from the far side: a fox, an arrow, a key. Hold one in view and the
 thing it points at begins to shine. A sun-lamp travels along the middle of the tube, so day is a place that moves: some doors
@@ -71,6 +72,9 @@ number that goes from 1 (a closed tube) to 0 (a flat sheet). Light and shadow ar
 - `game/src/drawing/`, `lighting/`, `camera/`, `map/`, `hud/`, `audio/`, `input/`, `saving/`, `title/`, `play/`, `shot-mode/`.
 - `node tools/prove.mjs` plays without drawing: it delivers all 24 letters by road and flies every leap from a landmark top to
   a door on the far side with one, three and six letters. The count of proven leaps on the page is its result.
+- `node tools/cross-everywhere.mjs` sends riders off in every direction, over the seam and through the middle, and checks that
+  nobody falls out of the world or stays hanging. `tools/play-test.mjs` presses the real buttons in the real page, and
+  `tools/play-the-round.mjs` delivers all 24 letters in it.
 - `node tools/shoot.mjs` draws the four pictures again (`CHROME=<path to a headless Chrome>`). The numbers in them are the
   game's own state.
 

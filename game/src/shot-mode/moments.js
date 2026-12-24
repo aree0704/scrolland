@@ -1,7 +1,9 @@
 // The four moments shown in the screenshots, each reached by playing: the road overhead, the map, the leap, the canal.
 import { idle, flyTo, goStraightTo } from '../play/autopilot.js';
 import { AROUND, RADIUS, wayRound } from '../rules/the-map-is-the-world-unrolled.js';
+import { isDoorOpen } from '../rules/the-lamp-carries-the-day-along.js';
 import { landmarkById, topHeight } from '../landmarks/landmark-list.js';
+import { CANAL_LENGTH, RAIL_WAY } from '../routes/canal-rail-and-ropes.js';
 import { groundHeight } from '../world/ground.js';
 
 /** Puts the goose beside the rider in the middle of a leap. */
@@ -31,11 +33,28 @@ export const MOMENTS = {
     game.lamp.along = wish('lamp', along + 100);
     const height = wish('h', -1);
     Object.assign(game.rider, { around, along, height: height < 0 ? groundHeight(around, along) : height, heading: wish('face', 0), mode: wishes.mode ?? 'bike', wings: wish('wings', 0), wantsWings: wish('wings', 0) > 0 });
-    Object.assign(day.look, { yaw: wish('yaw', 0), pitch: wish('pitch', 0), aside: wish('aside', 0), near: wish('near', 0) });
+    if (wishes.mode === 'punt') game.rider.ride = { at: CANAL_LENGTH * (around / AROUND), length: Infinity, speed: 2 };
+    if (wishes.mode === 'trolley') game.rider.ride = { at: wish('at', 40), length: RAIL_WAY.length, speed: 6 };
+    Object.assign(day.look, { yaw: wish('yaw', 0), pitch: wish('pitch', 0), aside: wishes.aside === undefined ? undefined : Number(wishes.aside), near: wish('near', 0) });
     day.camera.settle(game.rider, day.look);
     playOn(() => idle(), null, wish('wait', 0.1));
     day.camera.settle(game.rider, day.look);
     quiet();
+  },
+
+  /** The whole round: rides on from letter to letter until so many are delivered. The play-test runs it to the last page. */
+  round({ day, wish, playOn, rideOn, letter }) {
+    const { game } = day;
+    const wanted = wish('letters', 24);
+    playOn(() => {
+      const next = letter(game.post.inHand);
+      if (!next) return idle();
+      const away = day.distanceTo(next);
+      if (away > 34) return rideOn(game);
+      const waits = away < 6 && !isDoorOpen(next.hours, game.lamp.along, next.along);
+      return waits ? { ...idle(), push: game.rider.speed > 0.5 ? -1 : 0 } : goStraightTo(game.rider, next, 5);
+    }, () => game.post.delivered.length >= wanted, wish('limit', 3600));
+    playOn(() => idle(), null, 7);
   },
 
   /** Riding the ring road out of Three Ways: the red line climbs the wall and goes over the top to the mill. */

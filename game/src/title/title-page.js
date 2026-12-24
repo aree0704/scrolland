@@ -13,6 +13,11 @@ export class TitlePage {
     part(this.sheet, '', 'p', 'The land is a map rolled into a tube, and everyone lives on the inside. Carry the letters. Most of them go to people over your head, and every one you deliver changes the map for good.');
     this.tally = part(this.sheet, 'tally');
     this.working = part(this.sheet, 'working', 'div', 'Unpacking the paper');
+    const label = part(this.sheet, 'signature', 'label', 'Letters carried by');
+    this.signature = part(label, 'slab', 'input');
+    Object.assign(this.signature, { type: 'text', maxLength: 10, value: 'HARE', spellcheck: false, autocomplete: 'off' });
+    show(label, false);
+    this.label = label;
     this.buttons = part(this.sheet, '');
     this.keys = part(this.sheet, 'keys');
     for (const [button, words] of BUTTONS.slice(0, 6)) {
@@ -29,6 +34,7 @@ export class TitlePage {
   ready({ hasDay, onStart, onContinue }) {
     write(this.tally, `${countsInWords()}.`);
     show(this.working, false);
+    show(this.label, true);
     const button = (words, isMain, work) => {
       const element = part(this.buttons, isMain ? 'main' : '', 'button', words);
       element.addEventListener('click', () => {
@@ -38,7 +44,7 @@ export class TitlePage {
       return element;
     };
     if (hasDay) button('CARRY ON', true, onContinue).focus();
-    const start = button(hasDay ? 'NEW MAP' : 'TAKE THE LETTERS', !hasDay, onStart);
+    const start = button(hasDay ? 'NEW MAP' : 'TAKE THE LETTERS', !hasDay, () => onStart(this.signature.value.trim() || 'HARE'));
     if (!hasDay) start.focus();
   }
 
