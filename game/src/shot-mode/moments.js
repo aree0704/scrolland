@@ -1,5 +1,5 @@
 // The four moments shown in the screenshots, each reached by playing: the road overhead, the map, the leap, the canal.
-import { idle, flyTo, goStraightTo } from '../play/autopilot.js';
+import { goStraightTo, idle } from '../play/autopilot.js';
 import { AROUND, RADIUS, straightAcross, wayRound } from '../rules/the-map-is-the-world-unrolled.js';
 import { isDoorOpen } from '../rules/the-lamp-carries-the-day-along.js';
 import { landmarkById, topHeight } from '../landmarks/landmark-list.js';

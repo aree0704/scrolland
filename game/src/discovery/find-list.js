@@ -1,6 +1,5 @@
 // Things hidden on the land: one at the tip of every figure, and one on a spot of each district that only a look up gives away.
 import { AROUND } from '../rules/the-map-is-the-world-unrolled.js';
-import { DISTRICTS } from '../districts/district-list.js';
 import { FIGURES, onTheLand } from './overhead-figures.js';
 
 const tidy = (around) => ((around % AROUND) + AROUND) % AROUND;
@@ -25,4 +24,3 @@ export const FINDS = [
   ...atTips,
   ...PARCELS.map(([district, around, along, what]) => ({ id: `parcel-${district}`, around, along, what, district })),
 ];
-export const DISTRICT_COUNT = DISTRICTS.length;

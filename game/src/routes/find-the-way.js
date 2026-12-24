@@ -1,6 +1,5 @@
 // Finds the shortest open way between two places along roads, and along canal, rail and rope where those are open.
 import { AROUND, wayRound } from '../rules/the-map-is-the-world-unrolled.js';
-import { CROSSINGS } from '../roads/road-network.js';
 import { ROAD_LINES } from '../roads/road-curves.js';
 
 const tidy = (around) => ((around % AROUND) + AROUND) % AROUND;
@@ -94,14 +93,4 @@ function joinTheLegs(first, last, end, best) {
     }
   }
   return { length: length + first.away + last.away, points, ids };
-}
-
-/** The crossing nearest to a place, for signposts and for getting lost travellers back on a road. */
-export function nearestCrossing(place) {
-  let best = null;
-  for (const [id, [around, along, name]] of Object.entries(CROSSINGS)) {
-    const away = Math.hypot(wayRound(around, place.around), place.along - along);
-    if (!best || away < best.away) best = { id, name, around, along, away };
-  }
-  return best;
 }

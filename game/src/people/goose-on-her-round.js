@@ -14,9 +14,14 @@ const LEAPS = LANDMARKS.filter((mark) => topHeight(mark) >= heightNeededWithLett
   .filter((door) => liesAcross({ around: mark.top[0], along: mark.top[1] }, door, wayRound)).map((door) => ({ mark, door })));
 const flat = (a, b) => Math.hypot(wayRound(a.around, b.around), a.along - b.along);
 
+/** From how many metres on she is too small for anybody to see her leave. */
+const UNSEEN_FROM = 75;
+
 /** The leap you would see best from where you are: from a top close by, or down to a door close by; never the last one again. */
 export function leapWorthWatching(watcher, lately) {
-  const rate = ({ mark, door }) => Math.min(flat(watcher, mark), flat(watcher, door) + 60) + (lately.includes(door.id) ? 900 : 0) + (lately.at(-1) === mark.id ? 80 : 0);
+  // she does not appear out of nothing beside somebody who stands on the same top
+  const isUpThere = (mark) => watcher.height > 30 && flat(watcher, mark) < 40;
+  const rate = ({ mark, door }) => Math.min(flat(watcher, mark), flat(watcher, door) + 60) + (lately.includes(door.id) ? 900 : 0) + (lately.at(-1) === mark.id ? 80 : 0) + (isUpThere(mark) ? 2000 : 0);
   return LEAPS.reduce((best, leap) => (rate(leap) < rate(best) ? leap : best));
 }
 
@@ -60,7 +65,10 @@ export class OtherCarrier {
     } else {
       controls = rideTheRoute(rider, this.wayToDoor(), true);
       if (Math.hypot(wayRound(rider.around, this.door.around), this.door.along - rider.along) < 9 || rider.tumble > 0) this.rest = (this.rest ?? 0) + seconds;
-      if ((this.rest ?? 0) > 6 || (this.riding = (this.riding ?? 0) + seconds) > 40) {
+      this.riding = (this.riding ?? 0) + seconds;
+      // nobody sees her set out again: as long as you stand near, she has a rest beside the letterbox
+      const isUnseen = !this.watcher || flat(rider, this.watcher) > UNSEEN_FROM;
+      if (isUnseen && ((this.rest ?? 0) > 6 || this.riding > 40)) {
         this.rest = this.riding = 0;
         this.climbUp();
       }

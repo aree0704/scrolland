@@ -1,5 +1,4 @@
 // Four changes that are pictures on the ground: the chalk hare, the poppy star, the sunflower sun and the gilded compass.
-import { groundSlope } from '../world/ground.js';
 import { PLAZA } from '../world/land-features.js';
 import { hashPair } from '../world/seeded-random.js';
 import { layAShape } from './lay-a-shape-on-the-land.js';
@@ -37,9 +36,3 @@ export function paintTheFields(pieces) {
     pennants: [layAShape(pieces, points, { color: '#e9b13c', grain: 1.1, gloss: 0.5, up: 0.16 })],
   };
 }
-
-/** Is a place level enough for a picture? Used by the checks. */
-export const isLevel = (a, l) => {
-  const slope = groundSlope(a, l);
-  return Math.hypot(slope.around, slope.along) < 0.4;
-};
