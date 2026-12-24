@@ -168,7 +168,18 @@ void main() {
   vec3 paint = uPaint * max(vPaint, vec3(.04)); float gloss = uGloss; float away = length(vBent - cameraPosition);
   vec2 here = vec2(vFlat.x, -vFlat.z);
   #ifdef LAND
-    vec3 land = texture2D(uLandPaint, here / SIZE).rgb; paint *= land;
+    vec3 land = texture2D(uLandPaint, here / SIZE).rgb;
+    // a cliff shows its layers: the flat print would only be drawn out into streaks on it
+    float steep = smoothstep(.8, .52, n.y);
+    if (steep > 0.) {
+      vec3 rough = texture2D(uGrain, vec2((here.x + here.y) * .045, vFlat.y * .11)).rgb, crumbs = texture2D(uGrain, vec2((here.x - here.y) * .31, vFlat.y * .5)).rgb;
+      float rise = vFlat.y * .42 + (rough.r - .5) * 1.1, part = fract(rise);
+      // each layer has its own tone, a pale lip above and a dark gap below
+      float tone = .84 + .3 * fract(floor(rise) * .618) + .16 * smoothstep(.72, .95, part) - .34 * smoothstep(.14, .02, part);
+      vec3 rock = texture2D(uLandPaint, here / SIZE, 4.5).rgb * mix(vec3(.9, .74, .64), vec3(1.), smoothstep(.55, .95, tone)) * tone * (.92 + crumbs.r * .16);
+      land = mix(land, rock, steep * exp(-away * .0025));
+    }
+    paint *= land;
     vec3 g1 = texture2D(uGrain, here * .43).rgb, g2 = texture2D(uGrain, here * .061).rgb;
     float close = exp(-away * .018), middle = exp(-away * .0035);
     paint *= 1. + (g1.r - .5) * .55 * close + (g2.g - .5) * .3 * middle;

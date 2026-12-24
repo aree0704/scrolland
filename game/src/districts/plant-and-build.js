@@ -9,6 +9,8 @@ import { TREE_SHAPES } from './tree-shapes.js';
 const SQUARE = 160;
 const CLOSE_TREES = 190;
 const TRIMS_SEEN = 165;
+/** Neighbours do not paint alike: as the district paints, warm, pale, weathered, ochre and cool. */
+const WASHES = [[1, 1, 1], [1.02, 0.8, 0.7], [1.12, 1.1, 1.04], [0.76, 0.74, 0.76], [1.04, 0.98, 0.68], [0.84, 0.92, 0.98]];
 const matrix = new THREE.Matrix4();
 const place = new THREE.Vector3();
 const turn = new THREE.Quaternion();
@@ -46,7 +48,11 @@ export function buildHouses(pieces, houses) {
   for (const [name, list] of bySquare(houses, (house) => house.kind)) {
     const [i, j, kind] = name.split(',').map(Number);
     const mesh = new THREE.InstancedMesh(shapes[kind], paint, list.length);
-    const wash = (house) => tint.setRGB(0.86 + house.tint * 0.2, 0.87 + ((house.tint * 7) % 1) * 0.16, 0.86 + ((house.tint * 13) % 1) * 0.16);
+    const wash = (house) => {
+      const [r, g, b] = WASHES[Math.floor(((house.tint * 17) % 1) * WASHES.length)];
+      const worn = 0.93 + house.tint * 0.12;
+      return tint.setRGB(r * worn, g * worn, b * worn);
+    };
     fillInstances(mesh, list, wash);
     const high = list.reduce((most, house) => Math.max(most, house.height), 0);
     pieces.add(mesh, (i + 0.5) * SQUARE, (j + 0.5) * SQUARE, 124 + high * 0.6, { height: high * 0.6 });
