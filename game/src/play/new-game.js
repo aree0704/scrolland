@@ -1,6 +1,7 @@
 // Sets out a new day on the land: the rider at the post office, the first letters, the lamp, and nothing changed yet.
 import { AROUND, straightAcross, wayRound } from '../rules/the-map-is-the-world-unrolled.js';
 import { howFar, isOpenNow } from '../rules/a-delivery-changes-the-map-for-good.js';
+import { STALLS } from '../districts/where-the-markets-stand.js';
 import { LANDMARKS, topHeight } from '../landmarks/landmark-list.js';
 import { FIRST_LETTERS } from '../letters/letter-list.js';
 import { DOORS } from '../letters/where-the-doors-face.js';
@@ -19,6 +20,7 @@ function solidThings(houses, roomOf) {
   for (const around of [1120, 480]) for (const x of [-24, -8, 8, 24]) solids.push({ around: around + x, along: 1180, reach: 4.6, top: 150 });
   for (const x of [-22, 22]) for (const z of [-9, 9]) solids.push({ around: 958 + x, along: 330 + z, reach: 3.6, top: 60 });
   for (const { lodge } of DOORS) if (lodge) solids.push({ around: lodge.around, along: lodge.along, reach: 1.7, top: groundHeight(lodge.around, lodge.along) + 4 });
+  for (const { around, along } of STALLS) solids.push({ around, along, reach: 1.5, top: groundHeight(around, along) + 3 });
   solids.push({ around: 10, along: 27, reach: 7.5, top: 14 });
   return solids;
 }

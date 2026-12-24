@@ -8,6 +8,7 @@ import { HELTER_HILL, PLAZA, QUARRY } from '../world/land-features.js';
 import { seededRandom } from '../world/seeded-random.js';
 import { DISTRICTS } from './district-list.js';
 import { HOUSE_ROOM } from './house-room.js';
+import { stallNear } from './where-the-markets-stand.js';
 import { districtAt } from './which-district.js';
 
 const LETTER_DOORS = Object.values(LETTERS);
@@ -89,5 +90,8 @@ export function placeHouses() {
       }
     }
   }
-  return houses.filter((house) => !lodgeNear(house.around, house.along, HOUSE_ROOM[DISTRICTS[house.kind].id] * house.scale + LODGE_ROOM));
+  return houses.filter((house) => {
+    const room = HOUSE_ROOM[DISTRICTS[house.kind].id] * house.scale;
+    return !lodgeNear(house.around, house.along, room + LODGE_ROOM) && !stallNear(house.around, house.along, room + 2);
+  });
 }

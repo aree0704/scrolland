@@ -8,6 +8,7 @@ import { bankDistance, groundHeight, plannedRoadDistance } from '../world/ground
 import { hashPair } from '../world/seeded-random.js';
 import { CROP_SHAPES } from './crop-shapes.js';
 import { pullIn } from './lay-out-fields.js';
+import { stallNear } from './where-the-markets-stand.js';
 
 const REACH = 66;
 const MOST = { corn: 1500, kale: 700, vine: 600, flax: 1300, pumpkin: 420, sheaf: 60 };
@@ -51,7 +52,7 @@ function plantField(field, houses) {
         const y = field.middle[1] + u * sin - v * cos;
         if (!insideField(corners, x, y)) continue;
         const flat = ((x % AROUND) + AROUND) % AROUND;
-        if (plannedRoadDistance(flat, y) < 1.6 || rails.some(([a, l]) => Math.hypot(a - flat, l - y) < 4) || bankDistance(flat, y).best > -4 || lodgeNear(flat, y)) continue;
+        if (plannedRoadDistance(flat, y) < 1.6 || rails.some(([a, l]) => Math.hypot(a - flat, l - y) < 4) || bankDistance(flat, y).best > -4 || lodgeNear(flat, y, 5) || stallNear(flat, y, 4)) continue;
         if (near.some((house) => Math.hypot(house.around - x, house.along - y) < 8 * house.scale)) continue;
         plants.push({ kind, color, around: flat, along: y, height: groundHeight(flat, y), size: 0.85 + chance * 0.4, turn: kind === 'vine' ? -field.turn : chance * 40 });
       }

@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { AROUND, wayRound } from '../rules/the-map-is-the-world-unrolled.js';
 import { DISTRICTS } from '../districts/district-list.js';
+import { STALLS } from '../districts/where-the-markets-stand.js';
 import { landPaint } from '../drawing/land-shader.js';
 import { DOORS } from '../letters/where-the-doors-face.js';
 import { shape } from '../models/shape-kit.js';
@@ -14,7 +15,7 @@ import { FOLK_HEADS } from './folk-heads.js';
 
 const COATS = {
   ram: ['#4f7a4a', '#f4e3b8'], badger: ['#b04a2c', '#f6dcb0'], hare: ['#d49a2e', '#fff3d4'], otter: ['#2f7f88', '#f4e6c6'],
-  magpie: ['#3f5f86', '#ffffff'], pig: ['#7da05c', '#fff0d8'], heron: ['#8b7f9c', '#f6efdc'], mole: ['#8f5b50', '#f3d9a8'],
+  magpie: ['#3f5f86', '#ffffff'], pig: ['#7da05c', '#fff0d8'], heron: ['#7c93a3', '#f6efdc'], mole: ['#8f5b50', '#f3d9a8'],
 };
 const STANDS = { heron: '#e9a23a', magpie: '#3a3f4a' };
 const WALKERS = 11;
@@ -55,6 +56,13 @@ export function bringThePeople(stage) {
   for (const { id, people, around, along, turn } of DOORS) crowd[people].push({ letter: id, around, along, turn, size: 1.25, phase: random() * 6 });
   // some stand on the banks of the canal and cheer when the water comes
   for (const [kind, around, bank] of BANKS) crowd[kind].push({ banks: true, around, along: canalAlong(around) + bank * 10.5, turn: bank > 0 ? Math.PI : 0, size: 1.1 + random() * 0.15, phase: random() * 6 });
+  // behind every stall stands its keeper, and before it somebody who cannot decide
+  for (const { around, along, turn, district } of STALLS) {
+    const [sin, cos] = [Math.sin(turn), Math.cos(turn)];
+    const at = (ahead, aside) => ({ around: around + sin * ahead + cos * aside, along: along + cos * ahead - sin * aside });
+    crowd[DISTRICTS[district].people].push({ ...at(-0.35, 0.2), turn, size: 1.12, phase: random() * 6 });
+    if (random() < 0.8) crowd[DISTRICTS[district].people].push({ ...at(2.15, random() * 1.6 - 1.2), turn: turn + Math.PI, shops: true, size: 0.95 + random() * 0.2, phase: random() * 6 });
+  }
   // the rest walk up and down the open roads of their own district
   DISTRICTS.forEach((district) => {
     const near = ROAD_LINES.filter((road) => !road.needs && road.id !== 'helter-spiral').map((road) => ({ road, away: Math.min(...road.line.map(([a, l]) => Math.hypot(wayRound(((a % AROUND) + AROUND) % AROUND, district.around), l - district.along))) })).sort((a, b) => a.away - b.away).slice(0, 5);
@@ -109,8 +117,8 @@ export function bringThePeople(stage) {
             wave = (water > 0 && water < 1) || toRider < 12 ? 1 : 0;
           } else if (game) {
             const toRider = Math.hypot(wayRound(one.around, game.rider.around), game.rider.along - one.along);
-            const waits = game.post.satchel.includes(one.letter) || game.post.inHand === one.letter;
-            if (toRider < 40) facing = Math.atan2(wayRound(one.around, game.rider.around), game.rider.along - one.along);
+            const waits = Boolean(one.letter) && (game.post.satchel.includes(one.letter) || game.post.inHand === one.letter);
+            if (toRider < (one.shops ? 9 : 40)) facing = Math.atan2(wayRound(one.around, game.rider.around), game.rider.along - one.along);
             wave = waits || toRider < 14 ? 1 : 0;
           }
           const flat = ((around % AROUND) + AROUND) % AROUND;

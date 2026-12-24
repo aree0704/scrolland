@@ -7,6 +7,7 @@ import { placeTrees } from '../districts/place-trees.js';
 import { buildHouses, buildTrees } from '../districts/plant-and-build.js';
 import { standTheLadders } from '../landmarks/ladders-up-the-landmarks.js';
 import { raiseTheLandmarks } from '../landmarks/raise-the-landmarks.js';
+import { setUpTheMarkets } from '../districts/market-stalls.js';
 import { standTheLodges } from '../letters/lodges-at-the-doors.js';
 import { hangTheLamp } from '../lighting/hang-the-lamp.js';
 import { makeGrain, paintContact, paintTheMap } from '../map/paint-the-map.js';
@@ -47,6 +48,7 @@ export async function buildTheWorld(stage, tell) {
       buildHouses(stage.pieces, world.houses);
       buildTrees(stage.pieces, world.plants);
       standTheLodges(stage.pieces);
+      setUpTheMarkets(stage.pieces);
     }],
     ['Rolling it into a tube', () => {
       buildTheLand(stage.pieces, sheetTexture(world.sheet, true));
