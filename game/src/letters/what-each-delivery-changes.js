@@ -20,7 +20,7 @@ export const CHANGES = [
   { id: 'cut-chimney', kind: 'chimney', title: 'THE BRICK KILN SMOKES', note: 'Warm air over the Cutting.', opens: 'warm air', seconds: 6, at: [1150, 936], high: 22 },
   { id: 'ink-chimney', kind: 'chimney', title: 'THE INK VATS BOIL', note: 'Warm air over Margin West.', opens: 'warm air', seconds: 6, at: [182, 1236], high: 22 },
   { id: 'quay-chimney', kind: 'chimney', title: 'THE SMOKEHOUSE IS LIT', note: 'Warm air over East Quay.', opens: 'warm air', seconds: 6, at: [1076, 372], high: 22 },
-  { id: 'chalk-hare', kind: 'paint', title: 'A HARE OF CHALK', note: 'The turf is cut away: a white hare runs up the wall of the world.', opens: null, seconds: 4, at: [430, 432], reach: 46 },
+  { id: 'chalk-hare', kind: 'paint', title: 'A HARE OF CHALK', note: 'The turf is cut away: a white hare runs up the wall of the world.', opens: null, seconds: 4, at: [408, 470], reach: 46 },
   { id: 'flower-star', kind: 'paint', title: 'A FIELD OF FLOWERS', note: 'A star of poppies opens beside Margin East.', opens: null, seconds: 4, at: [720, 1186], reach: 46 },
   { id: 'sun-field', kind: 'paint', title: 'THE SUNFLOWERS ARE OUT', note: 'Long Barns grows a sun you can see from the far side.', opens: null, seconds: 4, at: [812, 236], reach: 44 },
   { id: 'sheep-spell', kind: 'sheep', title: 'THE SHEEP SPELL A WORD', note: 'Look up from the other side: the flock says HELLO.', opens: null, seconds: 9, at: [1226, 150], reach: 15 },

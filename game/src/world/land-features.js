@@ -34,6 +34,13 @@ export const YARDS = [
 /** The pasture where the flock of Helter spells its word: the middle, and half the size of the word. */
 export const PASTURE = { around: 1226, along: 150, half: [55, 14] };
 
+/** The three fields that letters turn into pictures; nothing tall grows on them, so that they read from the far side. */
+export const PICTURES = {
+  hare: { around: 408, along: 470, size: 44 },
+  star: { around: 720, along: 1186, size: 46 },
+  sun: { around: 812, along: 236, size: 44 },
+};
+
 /** Small round waters: around, along, radius. Some of them are the dot of a letter seen from overhead. */
 export const PONDS = [
   [96, 330, 15],
