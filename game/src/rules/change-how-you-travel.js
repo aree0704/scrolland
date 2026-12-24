@@ -12,9 +12,24 @@ export function nearestThingToUse(rider, spots, wayRound, isOpen) {
     if (spot.needs && !isOpen(spot.needs)) continue;
     if (Math.abs((spot.height ?? rider.height) - rider.height) > 4) continue;
     const away = Math.hypot(wayRound(spot.around, rider.around), spot.along - rider.along);
-    if (away < (spot.reach ?? 5) && (!best || away < best.away)) best = { spot, away };
+    if (away > (spot.reach ?? 5)) continue;
+    // whoever has just climbed up to a rope wants the rope, not the ladder down
+    const rank = spot.kind === 'rope' ? away - 6 : away;
+    if (!best || rank < best.rank) best = { spot, rank };
   }
   return best?.spot ?? null;
+}
+
+/** Water of the canal lies at this height on the red line; where the line rises from it, it goes ashore. */
+export const WATER_LINE = 0.5;
+
+/** In a punt or on the trolley: is this where the red line goes on by road? */
+export function timeToStepOff({ rider, line }) {
+  if (rider.mode === 'trolley') return rider.ride.way > 0 ? rider.ride.at > rider.ride.length - 12 : rider.ride.at < 12;
+  if (rider.mode !== 'punt') return false;
+  const next = line?.points?.slice(0, 5) ?? [];
+  // some doors stand on the towpath itself: there the line simply ends
+  return next.length > 0 && (next.length < 5 || next.some(([, , height]) => height !== WATER_LINE));
 }
 
 /** Gets on or off the bicycle; it folds on to your back, so it is always with you. */

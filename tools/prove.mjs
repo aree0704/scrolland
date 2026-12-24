@@ -14,6 +14,7 @@ import { stepTheGame } from '../game/src/play/step-the-game.js';
 import { flyTo, goStraightTo, idle, rideTheRoute } from '../game/src/play/autopilot.js';
 import { ROAD_PACE } from '../game/src/rules/beat-the-road-and-be-paid-for-it.js';
 import { heightNeededWithLetters } from '../game/src/rules/a-full-satchel-is-heavier.js';
+import { liesAcross } from '../game/src/rules/compare-road-canal-rope-and-leap.js';
 import { SKEINS, whereTheGeeseAre } from '../game/src/rules/geese-carry-you-in-their-wake.js';
 import { effectOf, GEAR, lettersFelt } from '../game/src/rules/stamps-buy-better-gear.js';
 import { COUNTERS } from '../game/src/travel/things-to-use.js';
@@ -89,8 +90,7 @@ function proveLeaps() {
   const failed = [];
   for (const mark of LANDMARKS) {
     for (const letter of Object.values(LETTERS)) {
-      if (Math.abs(wayRound(mark.top[0], letter.around)) < 300) continue;
-      if (Math.abs(mark.top[1] - letter.along) > 520) continue;
+      if (!liesAcross({ around: mark.top[0], along: mark.top[1] }, letter, wayRound)) continue;
       let good = 0;
       let offered = 0;
       for (const load of [1, 3, 6]) {

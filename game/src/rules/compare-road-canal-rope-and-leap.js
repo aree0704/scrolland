@@ -14,13 +14,15 @@ export function compareTheWays(from, address, letters, tools, stronger = 1) {
 
   const need = heightNeededWithLetters(letters, stronger);
   const across = tools.across(from, address);
-  const opposite = Math.abs(tools.round(from.around, address.around)) > 300;
-  if (opposite) {
-    const high = from.height >= need;
-    const climb = high ? null : nearestClimb(from, need, tools);
+  const inTheAir = from.mode === 'air' && Math.abs(tools.round(from.around, address.around)) > 300;
+  const high = from.height >= need && (inTheAir || liesAcross(from, address, tools.round));
+  const climb = high ? null : nearestClimb(from, address, need, tools);
+  if (high || climb) {
+    // height alone is not enough: a slack spring falls back, and the card says so before you find out
+    const isSlack = high && from.mode !== 'air' && from.height < heightNeededWithLetters(letters, stronger, from.spring ?? 1);
     options.push({
       kind: 'leap', label: 'ACROSS', metres: across, need, high, climb, open: true,
-      cost: high ? 'HIGH ENOUGH: LEAP' : `NEED ${need} m OF HEIGHT`, points: climb?.way?.points ?? null,
+      cost: isSlack ? 'HIGH ENOUGH: WIND THE SPRING' : high ? 'HIGH ENOUGH: LEAP' : `NEED ${need} m OF HEIGHT`, points: high ? [] : climb.way.points,
     });
   }
   for (const [kind, label, dry] of [['canal', 'BY CANAL', 'dry: the miller holds the sluice'], ['rail', 'BY RAIL', 'line shut: see the station master']]) {
@@ -37,22 +39,33 @@ export function compareTheWays(from, address, letters, tools, stronger = 1) {
   for (const rope of tools.ropes) {
     if (!tools.isOpen(rope.needs)) continue;
     const ends = tools.across(rope.a, from) < tools.across(rope.b, from) ? [rope.a, rope.b] : [rope.b, rope.a];
-    const first = tools.findWay(from, ends[0], ['road']);
+    const climb = tools.climbs.find(({ id }) => id === ends[0].mark);
+    // once on the top the line runs over the boards to the rope itself
+    const isUp = Math.abs(from.height - ends[0].height) < 4 && tools.across(from, ends[0]) < 30;
+    const first = isUp ? { length: tools.across(from, ends[0]), points: [[from.around, from.along, from.height], [from.around + tools.round(from.around, ends[0].around), ends[0].along, ends[0].height]] } : tools.findLadder(from, climb);
     const last = tools.findWay(ends[1], address, ['road']);
     if (!first || !last) continue;
     const metres = first.length + tools.across(...ends) + last.length;
-    if (metres < (road?.length ?? Infinity) * 1.1) options.push({ kind: 'rope', label: 'BY ROPE', metres, cost: `climb ${rope.name}`, points: first.points, open: true });
+    if (metres < (road?.length ?? Infinity) * 1.1) options.push({ kind: 'rope', label: 'BY ROPE', metres, cost: isUp ? 'here it hangs: E' : `climb ${climb.name.replace(/^The /, 'the ')}`, points: first.points, open: true });
   }
   return options.sort((a, b) => b.open - a.open);
 }
 
-/** The nearest place that is high enough to leap from, with the road to its foot. */
-export function nearestClimb(from, need, tools) {
+/**
+ * Does a door lie where a leap from here comes down? It must be on the far side of the tube and not too far along it.
+ * tools/prove.mjs flies every pair of top and door that this lets through, so whatever is offered really lands.
+ */
+export function liesAcross(top, address, round) {
+  return Math.abs(round(top.around, address.around)) >= 300 && Math.abs(top.along - address.along) <= 520;
+}
+
+/** The nearest top that is high enough and has the door across from it, with the road to its foot. */
+export function nearestClimb(from, address, need, tools) {
   let best = null;
   for (const climb of tools.climbs) {
-    if (climb.height < need) continue;
-    const way = tools.findWay(from, climb, ['road']);
-    if (way && (!best || way.length < best.way.length)) best = { ...climb, way };
+    if (climb.height < need || !liesAcross({ around: climb.top[0], along: climb.top[1] }, address, tools.round)) continue;
+    const way = tools.findLadder(from, climb);
+    if (way &&(!best || way.length < best.way.length)) best = { ...climb, way };
   }
   return best;
 }

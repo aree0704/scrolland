@@ -12,7 +12,7 @@ export function deliveryPay(stamps, lettersLeft) {
   return Math.round(stamps * (1 + lettersLeft * 0.2));
 }
 
-/** The height you must stand on to leap across the middle with this many letters and a full spring. */
-export function heightNeededWithLetters(letters, stronger = 1) {
-  return Math.ceil(heightNeededToCross(leapSpeed(1, letters, stronger)) + 1);
+/** The height you must stand on to leap across the middle with this many letters, and a spring wound so far (1 = full). */
+export function heightNeededWithLetters(letters, stronger = 1, spring = 1) {
+  return Math.ceil(heightNeededToCross(leapSpeed(spring, letters, stronger)) + 1);
 }

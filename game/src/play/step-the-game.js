@@ -12,6 +12,7 @@ import { noteTheClimb } from '../rules/a-landmark-in-every-view.js';
 import { handOverTheLetter, lettersWaiting, takeTheLetter, turnToTheNextLetter } from '../rules/the-next-address-is-overhead.js';
 import { isDoorOpen, moveTheLamp } from '../rules/the-lamp-carries-the-day-along.js';
 import { noticeTrouble, setBackOnTheRoad } from '../rules/never-lost-never-stuck.js';
+import { aheadOnTheLine } from '../rules/punt-trolley-and-rope.js';
 import { ringTheBell } from '../rules/ring-the-bell-and-ask.js';
 import { canSee, PEOPLE, THINGS_TO_TELL } from '../discovery/what-people-know.js';
 import { buyTheGear, effectOf, lettersFelt } from '../rules/stamps-buy-better-gear.js';
@@ -132,11 +133,12 @@ function useIt(game, tell) {
   if (thing.kind === 'punt') {
     const { at } = nearestWay(rider, [{ line: CANAL_RING }]);
     rider.mode = 'punt';
-    rider.ride = { at: CANAL_LENGTH * 1000 + (at / (CANAL_RING.length - 1)) * CANAL_LENGTH, length: Infinity, speed: 0 };
+    const way = aheadOnTheLine(rider, CANAL_RING, game.line?.points, wayRound);
+    rider.ride = { at: CANAL_LENGTH * 1000 + (at / (CANAL_RING.length - 1)) * CANAL_LENGTH, length: Infinity, speed: 0, way };
   }
   if (thing.kind === 'trolley') {
     rider.mode = 'trolley';
-    rider.ride = { at: thing.end ? RAIL_WAY.length : 0, length: RAIL_WAY.length, speed: 0 };
+    rider.ride = { at: thing.end ? RAIL_WAY.length : 0, length: RAIL_WAY.length, speed: 0, way: thing.end ? -1 : 1 };
   }
   if (thing.kind === 'rope') {
     rider.mode = 'rope';

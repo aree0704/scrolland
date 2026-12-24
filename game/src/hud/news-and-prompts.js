@@ -1,5 +1,6 @@
 // News of what has just happened, and the one button that does something here.
 import { secondsUntilOpen } from '../rules/the-lamp-carries-the-day-along.js';
+import { timeToStepOff } from '../rules/change-how-you-travel.js';
 import { geeseNearby } from '../rules/geese-carry-you-in-their-wake.js';
 import { whoHears } from '../rules/ring-the-bell-and-ask.js';
 import { wayRound } from '../rules/the-map-is-the-world-unrolled.js';
@@ -93,7 +94,10 @@ export class NewsAndPrompts {
   /** The most useful button here. */
   advice(game) {
     const { rider } = game;
+    const leap = game.options.find((option) => option.kind === 'leap');
+    if (leap?.high && rider.mode !== 'air' && rider.crouch < 0.9 && leap.cost.endsWith('LEAP')) return ['SPACE', `HOLD, LET GO, LEAP ACROSS${game.near ? ' · E CLIMB DOWN' : ''}`];
     if (game.near) return ['E', game.near.label];
+    if (timeToStepOff(game)) return ['E', rider.mode === 'punt' ? 'STEP ASHORE: THE RED LINE LEAVES THE WATER' : 'STEP OFF: THE LINE ENDS HERE'];
     if (TRAVEL[rider.mode]) return ['W', TRAVEL[rider.mode]];
     if (rider.mode === 'air') {
       if (rider.wings < 0.3 && rider.speedUp < -2 && rider.above > 10) return ['SPACE', 'OPEN THE WINGS'];
@@ -104,6 +108,7 @@ export class NewsAndPrompts {
       return ['', null];
     }
     if (rider.crouch > 0.9) return ['SPACE', 'LET GO TO LEAP'];
+    if (rider.mode === 'bike' && rider.wedged > 0.5 && rider.grade > 0.5) return ['F', 'TOO STEEP FOR WHEELS: GO ON FOOT'];
     if (rider.mode === 'bike' && rider.grade > 0.14 && rider.speed < 6 && rider.pedalling > 0 && !rider.isStanding) return ['SHIFT', 'STAND ON THE PEDALS'];
     if (game.time < 9 && !game.post.delivered.length) return ['W', rider.mode === 'bike' ? 'PEDAL · FOLLOW THE RED LINE' : 'WALK · FOLLOW THE RED LINE'];
     // once, on the way with the second letter: the land overhead has pictures in it

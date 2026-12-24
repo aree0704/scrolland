@@ -92,6 +92,8 @@ export function placeHouses() {
   }
   return houses.filter((house) => {
     const room = HOUSE_ROOM[DISTRICTS[house.kind].id] * house.scale;
+    // the seats of the quarry were set out before the steep street was cut through them
+    if (roadDistance(house.around, house.along) < room * 0.6) return false;
     return !lodgeNear(house.around, house.along, room + LODGE_ROOM) && !stallNear(house.around, house.along, room + 2);
   });
 }

@@ -25,16 +25,33 @@ function solidThings(houses, roomOf) {
   return solids;
 }
 
+/** The last stretch from the end of the road to the thing itself, over open ground, so that the red line leaves nobody short. */
+function onToTheVeryPlace(way, { around, along }) {
+  const [a, l] = way.points.at(-1);
+  const across = wayRound(((a % AROUND) + AROUND) % AROUND, around);
+  const metres = Math.hypot(across, along - l);
+  const steps = Math.floor(metres / 4);
+  for (let n = 1; n <= steps; n++) {
+    const at = [a + (across * n) / steps, l + ((along - l) * n) / steps];
+    way.points.push([...at, groundHeight(((at[0] % AROUND) + AROUND) % AROUND, at[1])]);
+  }
+  return way;
+}
+
 /** The questions that comparing the ways needs answered, bound to the present state of the land. */
 export function wayTools(land) {
   const isOpen = (name) => isOpenNow(land, wayNeeds[name] ?? name);
-  return {
+  const tools = {
     isOpen,
     howFar: (name) => howFar(land, wayNeeds[name] ?? name),
     round: wayRound,
     across: straightAcross,
     ropes: ROPES,
     climbs: LANDMARKS.map((mark) => ({ id: mark.id, name: mark.name, around: mark.ladder[0], along: mark.ladder[1], height: topHeight(mark), top: mark.top })),
+    findLadder: (from, climb) => {
+      const way = tools.findWay(from, climb, ['road']);
+      return way && climb.id !== 'bridge' ? onToTheVeryPlace(way, climb) : way;
+    },
     findWay(from, to, kinds) {
       const ways = openRoads((id) => isOpenNow(land, id));
       if (kinds.includes('canal') && isOpen('canal')) ways.push(...CANAL_WAYS);
@@ -42,6 +59,7 @@ export function wayTools(land) {
       return findTheWay(from, to, ways, (way) => (way.kind === 'canal' ? 0.8 : way.kind === 'rail' ? 0.6 : 1));
     },
   };
+  return tools;
 }
 
 /** A fresh game. saved: what an earlier visit left behind. */

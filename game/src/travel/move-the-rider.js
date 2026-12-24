@@ -147,7 +147,7 @@ function moveThroughAir(game, controls, seconds, events) {
       rider.speedAlong *= 0.3;
     }
     const from = rider.leapFrom;
-    events.push({ kind: 'landed', manner, drop, from, across: from ? Math.abs(wayRound(from.around, rider.around)) > AROUND * 0.32 : false });
+    events.push({ kind: 'landed', manner, drop, from, across: from ? Math.abs(wayRound(from.around, rider.around)) > AROUND * 0.2 : false });
   }
   rider.leapFrom = null;
   rider.speedUp = 0;
@@ -164,11 +164,11 @@ function moveOnALine({ rider, post }, controls, seconds, events) {
   if (rider.mode === 'punt') {
     puntAlongTheCanal(ride, controls, seconds, effectOf(post, 'pole'));
     const at = ((ride.at % CANAL_LENGTH) + CANAL_LENGTH) % CANAL_LENGTH;
-    alongALine(rider, CANAL_RING, null, at / CANAL_LENGTH, ride.speed);
+    alongALine(rider, CANAL_RING, null, at / CANAL_LENGTH, ride);
     rider.height = 0.35;
   } else if (rider.mode === 'trolley') {
     done = pumpTheTrolley(ride, controls, rider.grade, seconds, effectOf(post, 'oil'));
-    alongALine(rider, RAIL_WAY.line, RAIL_WAY.heights, ride.at / RAIL_WAY.length, ride.speed);
+    alongALine(rider, RAIL_WAY.line, RAIL_WAY.heights, ride.at / RAIL_WAY.length, ride);
     rider.height += 0.6;
   } else {
     done = crossByRope(ride, controls, rider.height, seconds, effectOf(post, 'hook'));
@@ -185,7 +185,7 @@ function moveOnALine({ rider, post }, controls, seconds, events) {
   }
 }
 
-function alongALine(rider, line, heights, share, speed) {
+function alongALine(rider, line, heights, share, { speed, way = 1 }) {
   const n = Math.max(0, Math.min(line.length - 1.001, share * (line.length - 1)));
   const i = Math.floor(n);
   const t = n - i;
@@ -193,7 +193,8 @@ function alongALine(rider, line, heights, share, speed) {
   const [a1, l1] = line[i + 1];
   rider.around = a0 + (a1 - a0) * t;
   rider.along = l0 + (l1 - l0) * t;
-  rider.heading = Math.atan2(a1 - a0, l1 - l0) + (speed < -0.2 ? Math.PI : 0);
+  // the one who pushes looks where they are going, and at rest where they mean to go
+  rider.heading = Math.atan2(a1 - a0, l1 - l0) + ((Math.abs(speed) > 0.2 ? speed : way) < 0 ? Math.PI : 0);
   if (heights) {
     rider.height = heights[i] + (heights[i + 1] - heights[i]) * t;
     rider.grade = (heights[i + 1] - heights[i]) / Math.hypot(a1 - a0, l1 - l0);

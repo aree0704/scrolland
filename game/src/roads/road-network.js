@@ -7,6 +7,7 @@ export const CROSSINGS = {
   gate: [200, 262, 'Quarry Gate'],
   tiers: [330, 222, 'Tierwick Steps'],
   seats: [330, 338, 'Tierwick Floor'],
+  crane: [330, 424, 'Crane Foot'],
   chalk: [446, 292, 'Chalk Corner'],
   halt: [556, 336, 'Windrow Halt'],
   mill: [636, 372, 'Mill Yard'],
@@ -39,7 +40,7 @@ export const CROSSINGS = {
 
 /**
  * Every road: from, to, the bends between them (around may run past the seam), its width, and the change it waits for.
- * lift raises a road onto a bridge deck in its middle by that many metres.
+ * lift raises a road onto a bridge deck in its middle by that many metres. even: climbs at one grade, whatever lies below.
  */
 export const ROADS = [
   { id: 'start-lane', from: 'post', to: 'fork', via: [[16, 100], [40, 150]], width: 7 },
@@ -90,4 +91,6 @@ export const ROADS = [
   { id: 'stone-causeway', from: 'needle', to: 'cut', via: [[900, 960], [1010, 950]], width: 6, needs: 'stone-causeway' },
   { id: 'orchard-ride', from: 'press', to: 'pearEnd', via: [[528, 1050], [536, 1180]], width: 6, needs: 'orchard-ride' },
   { id: 'west-bridge', from: 'quayW', to: 'lockC', via: [[868, 440], [820, 560]], width: 6, needs: 'west-bridge' },
+  // the steep street of Tierwick, straight up through the seats of the quarry to the foot of the crane
+  { id: 'crane-street', from: 'seats', to: 'crane', via: [[330, 380]], width: 5, even: true },
 ];

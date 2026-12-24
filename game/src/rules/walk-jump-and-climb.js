@@ -42,10 +42,15 @@ export function ladderRound(ladder, height, radius = 1280 / (Math.PI * 2)) {
   return ladder.wall ? ladder.wall[0] - (ladder.wall[1] * radius) / (radius - height) : ladder.around;
 }
 
+/** Metres of ladder that wind an empty spring: every rung clicks it on, so that whoever has climbed can also leap. */
+const RUNGS_TO_WIND = 38;
+
 /** Climbs a ladder: { around, along, from, to, way, end }. Returns true when the top or the ground is reached. */
 export function climbTheLadder(rider, ladder, controls, seconds) {
   const speed = controls.hard ? 13 : 8.5;
-  rider.height += (controls.push || 0) * speed * seconds;
+  const up = (controls.push || 0) * speed * seconds;
+  rider.height += up;
+  rider.spring = Math.min(1, rider.spring + Math.max(0, up) / RUNGS_TO_WIND);
   rider.speedUp = 0;
   rider.speed = 0;
   rider.around = ladderRound(ladder, rider.height);

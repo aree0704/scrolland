@@ -34,7 +34,7 @@ export const THINGS_TO_USE = [
     { kind: 'ladder', label: `CLIMB ${ladder.name.toUpperCase()}`, around: ladder.around, along: ladder.along, height: ladder.from, reach: 6, ladder },
     { kind: 'ladder', label: 'CLIMB DOWN', around: ladder.end[0], along: ladder.end[1], height: ladder.to, reach: 3.2, ladder, down: true },
   ]),
-  ...locks.map(([around]) => ({ kind: 'punt', label: 'TAKE THE PUNT', around: (around + 14) % AROUND, along: canalAlong(around + 14) - 9, reach: 10, needs: wayNeeds.canal })),
+  ...locks.map(([around]) => ({ kind: 'punt', label: 'TAKE THE PUNT', around: (around + 14) % AROUND, along: canalAlong(around + 14) - 9, reach: 20, needs: wayNeeds.canal })),
   ...[0, RAIL_WAY.line.length - 1].map((n) => ({ kind: 'trolley', label: 'TAKE THE TROLLEY', around: RAIL_WAY.line[n][0], along: RAIL_WAY.line[n][1], reach: 8, needs: wayNeeds.rail, end: n > 0 })),
   ...ROPES.flatMap((rope) => [['a', 'b'], ['b', 'a']].map(([from, to]) => ({ kind: 'rope', label: 'RIDE THE ROPE ACROSS', around: rope[from].around, along: rope[from].along, height: rope[from].height, reach: 7, needs: rope.needs, from: rope[from], to: rope[to] }))),
 ];

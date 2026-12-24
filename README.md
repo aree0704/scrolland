@@ -1,4 +1,4 @@
-# SCROLLAND: the world is a rolled-up map, look up and pick your road | 8 districts, 8 landmarks, 24 letters, 47 roads, 46 leaps, 8 upgrades, 16 finds, 8 ways to travel
+# SCROLLAND: the world is a rolled-up map, look up and pick your road | 8 districts, 8 landmarks, 24 letters, 48 roads, 46 leaps, 8 upgrades, 16 finds, 8 ways to travel
 
 An open world game for a desktop browser. **The one rule: the land is a map rolled into a tube, and you live on the
 inside.** Fields, rivers, towns and roads climb both walls and close over your head, upside down to you and right side up
@@ -36,7 +36,8 @@ Then open http://localhost:8080. Everything is in this folder; nothing is loaded
 You are a letter carrier, a hare with a red bicycle that unfolds canvas wings. Four letters are in the satchel on the first
 morning. For the one in your hand the page shows every honest way with its real cost, worked out from the land, the
 changes so far and your load: by road, across (and how much height that needs), by canal, by rail, by rope. A fuller satchel
-pays better, but you pedal slower and need more height to cross.
+pays better, but you pedal slower and need more height to cross. Across is offered only from a landmark that really has the
+door on its far side, the red line runs right to the foot of its ladder, and climbing winds the spring for the leap.
 
 **The road always gets you there; a better way pays.** Each letter carries the time that a hard rider would need by road.
 Every six seconds you save by leaping, punting, pumping or sliding across are worth another stamp. From the foot of a
@@ -92,7 +93,8 @@ number that goes from 1 (a closed tube) to 0 (a flat sheet). Light and shadow ar
 - `node tools/cross-everywhere.mjs` sends riders off in every direction, over the seam and through the middle, and checks that
   nobody falls out of the world or stays hanging; `node tools/press-anything.mjs` presses random buttons for hours of play, and
   `node tools/hear-the-sounds.mjs` measures every sound. `node tools/clumsy-player.mjs` rides and flies with slow hands and
-  whole buttons only, W held down nearly all the time, and checks that the first letter still arrives within a minute. `tools/play-test.mjs` presses the real buttons in the real page, and
+  whole buttons only, W held down nearly all the time: the first letter must still arrive within a minute, and every journey
+  the page offers by canal, rail, rope or across must reach its door by following the red line and the prompts. `tools/play-test.mjs` presses the real buttons in the real page, and
   `tools/play-the-round.mjs` delivers all 24 letters in it. `tools/come-back-tomorrow.mjs` closes the page, opens it again and
   checks that the day is as it was, that a new map is really new, and that every page answers to the keyboard.
 - `node tools/shoot.mjs` draws the four pictures again (`CHROME=<path to a headless Chrome>`). The numbers in them are the

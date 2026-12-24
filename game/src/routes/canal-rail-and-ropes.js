@@ -1,5 +1,6 @@
 // The ways that are not roads, as data: four reaches of canal, the railway line and three ropes through the middle.
 import { AROUND, wayRound } from '../rules/the-map-is-the-world-unrolled.js';
+import { WATER_LINE } from '../rules/change-how-you-travel.js';
 import { landmarkById, topHeight } from '../landmarks/landmark-list.js';
 import { evenSteps } from '../roads/road-curves.js';
 import { CROSSINGS } from '../roads/road-network.js';
@@ -20,7 +21,7 @@ export const CANAL_WAYS = LOCKS.map((from, n) => {
   for (let a = first; a <= last; a += 4) line.push([a, canalAlong(a)]);
   line.push([start[0] + ((wayRound(start[0], end[0]) + AROUND) % AROUND), end[1]]);
   const even = evenSteps(line, 4);
-  return { id: `canal-${n + 1}`, kind: 'canal', from, to, line: even, heights: even.map(() => 0.5), length: measure(even), width: 9 };
+  return { id: `canal-${n + 1}`, kind: 'canal', from, to, line: even, heights: even.map(([a, l]) => (Math.abs(l - canalAlong(a)) < 3.5 ? WATER_LINE : groundHeight(((a % AROUND) + AROUND) % AROUND, l))), length: measure(even), width: 9 };
 });
 
 /** The whole ring of the canal for punting: metres along it, and back to a place. */

@@ -9,7 +9,9 @@ import { landmarkById, topHeight } from '../game/src/landmarks/landmark-list.js'
 import { flyTo, idle } from '../game/src/play/autopilot.js';
 import { newGame } from '../game/src/play/new-game.js';
 import { stepTheGame } from '../game/src/play/step-the-game.js';
+import { timeToStepOff } from '../game/src/rules/change-how-you-travel.js';
 import { wayRound } from '../game/src/rules/the-map-is-the-world-unrolled.js';
+import { groundHeight } from '../game/src/world/ground.js';
 import { seededRandom } from '../game/src/world/seeded-random.js';
 
 const leaps = JSON.parse(readFileSync(new URL('../game/src/routes/proven-leaps.json', import.meta.url), 'utf8'));
@@ -92,7 +94,118 @@ function fly([markId, letterId], { late, glance, seed }) {
   return { manner: 'still up', away: 999 };
 }
 
+/** The whole of the other way: rides to the landmark, climbs its ladder, leaps with the spring as it is, and lands. */
+function goAcross(letterId, [around, along]) {
+  const game = newGame({ houses, roomOf: roomOfHouse });
+  const { rider, post } = game;
+  Object.assign(rider, { around, along, height: groundHeight(around, along) });
+  post.inHand = letterId;
+  game.choice = 'leap';
+  const letter = LETTERS[letterId];
+  const steps = [];
+  let held = 0;
+  for (let t = 0; t < 400; t += STEP) {
+    let wish = idle();
+    if (rider.mode === 'air') wish = rider.leapFrom ? flyTo(rider, letter) : idle();
+    else if (steps.includes('landed')) return { steps, away: Math.hypot(wayRound(rider.around, letter.around), rider.along - letter.along), seconds: t };
+    else if (rider.mode === 'climb') wish.push = 1;
+    else if (steps.includes('climbed')) {
+      // on the top: hold Space for most of a second and let go
+      held += STEP;
+      wish.leap = held > 0.5 && held < 1.4;
+    } else if (game.near?.kind === 'ladder') wish.use = true;
+    else {
+      const points = game.line?.points ?? [];
+      const [around, along] = points.find(([a, l]) => Math.hypot(wayRound(rider.around, a), l - rider.along) > 8) ?? points.at(-1) ?? [rider.around, rider.along];
+      const gap = Math.atan2(wayRound(rider.around, around), along - rider.along) - rider.heading;
+      const turn = Math.atan2(Math.sin(gap), Math.cos(gap));
+      Object.assign(wish, { push: Math.abs(turn) > 1 && rider.speed > 4 ? -1 : 1, turn: Math.abs(turn) < 0.1 ? 0 : Math.sign(turn) });
+    }
+    stepTheGame(game, wish, STEP);
+    for (const event of game.events.splice(0)) if (['climbed', 'leap', 'crossed', 'landed', 'set-back'].includes(event.kind) && (event.kind !== 'landed' || steps.includes('leap'))) steps.push(event.kind === 'landed' ? (event.across ? 'landed' : 'fell back') : event.kind);
+    if (steps.includes('fell back')) break;
+  }
+  steps.push(`${rider.mode} at ${rider.around.toFixed(0)},${rider.along.toFixed(0)}`, `by ${game.route?.kind}`);
+  return { steps, away: 999, seconds: 0 };
+}
+
+const WAYS = { canal: 'punt', rail: 'trolley', rope: 'rope' };
+
+/** By canal, rail or rope from a place to a door, doing no more than the red line, the prompts and W ask for. */
+function goBy(kind, letterId, [around, along]) {
+  const game = newGame({ houses, roomOf: roomOfHouse });
+  const { rider, post, land } = game;
+  for (const letter of Object.values(LETTERS)) land.changes[letter.change] = 1;
+  Object.assign(rider, { around, along, height: groundHeight(around, along) });
+  Object.assign(post, { inHand: letterId, satchel: [letterId], gear: ['lantern'] });
+  game.choice = kind;
+  stepTheGame(game, idle(), STEP);
+  if (!game.options.some((option) => option.kind === kind)) return null;
+  const steps = [];
+  for (let t = 0; t < 500; t += STEP) {
+    let wish = idle();
+    const thing = game.near;
+    if (post.delivered.length) return { steps, seconds: t };
+    if (rider.mode === 'air' || rider.mode === 'hop') wish = idle();
+    else if (timeToStepOff(game)) wish.use = true;
+    else if (['climb', 'punt', 'trolley', 'rope'].includes(rider.mode)) wish.push = rider.mode === 'climb' && steps.includes('rope') ? -1 : 1;
+    else if (thing && (thing.kind === WAYS[kind] || (kind === 'rope' && thing.kind === 'ladder' && !thing.down)) && !steps.includes(WAYS[kind])) wish.use = true;
+    else if (thing?.kind === 'ladder' && thing.down && steps.includes('rope')) wish.use = true;
+    else {
+      const door = LETTERS[letterId];
+      const points = game.line?.points ?? [];
+      const isNear = Math.hypot(wayRound(rider.around, door.around), door.along - rider.along) < 16;
+      const [a, l] = isNear ? [door.around, door.along] : points.find(([a, l]) => Math.hypot(wayRound(rider.around, a), l - rider.along) > (rider.mode === 'walk' ? 3 : 8)) ?? points.at(-1) ?? [rider.around, rider.along];
+      const way = Math.atan2(wayRound(rider.around, a), l - rider.along);
+      const turn = Math.atan2(Math.sin(way - rider.heading), Math.cos(way - rider.heading));
+      // too steep for wheels: on foot to the ladder, and back in the saddle on the other side
+      const isSteep = rider.mode === 'bike' && rider.wedged > 0.5 && rider.grade > 0.5;
+      const isPast = rider.mode === 'walk' && steps.includes('rope-end') && rider.height - groundHeight(rider.around, rider.along) < 3;
+      if (isSteep || isPast) wish.mount = true;
+      Object.assign(wish, rider.mode === 'walk' ? { push: 1, look: way } : { push: (Math.abs(turn) > 1 && rider.speed > 4) || (isNear && rider.speed > 6) ? -1 : 1, turn: Math.abs(turn) < 0.1 ? 0 : Math.sign(turn) });
+    }
+    stepTheGame(game, wish, STEP);
+    for (const event of game.events.splice(0)) if (['climbed', 'rope-end', 'step-off', 'set-back', 'use'].includes(event.kind)) steps.push(event.kind === 'use' ? event.thing.kind : event.kind);
+    // the chosen way is behind once it has been used
+    if (steps.includes('step-off') || steps.includes('rope-end')) game.choice = 'road';
+  }
+  steps.push(`${rider.mode} at ${rider.around.toFixed(0)},${rider.along.toFixed(0)} high ${rider.height.toFixed(0)} by ${game.route?.kind}`);
+  return { steps };
+}
+
 let wrong = 0;
+for (const kind of Object.keys(WAYS)) {
+  const tried = [];
+  for (const start of [[12, 52], [330, 240], [866, 330], [800, 954], [477, 940], [1127, 1128], [149, 960], [636, 372]]) {
+    for (const letterId of Object.keys(LETTERS)) {
+      const journey = goBy(kind, letterId, start);
+      if (journey) tried.push({ ...journey, words: `${letterId} from ${start}` });
+    }
+  }
+  const lost = tried.filter((one) => !one.seconds || !one.steps.includes(WAYS[kind]));
+  if (lost.length) wrong++;
+  console.log(`${lost.length ? 'FAIL' : 'ok  '} by ${kind}: ${tried.length - lost.length} of ${tried.length} journeys that way bring the letter`);
+  for (const { words, steps } of lost.slice(0, 7)) console.log(`  ${words}: ${steps.slice(-7).join(', ')}`);
+}
+// every pair of landmark and door that the card offers from one of these places, once
+const done = new Set();
+const bad = [];
+for (const start of [[12, 52], [330, 240], [866, 330], [800, 954], [477, 940], [1127, 1128], [149, 960], [636, 372]]) {
+  for (const letterId of Object.keys(LETTERS)) {
+    const game = newGame({});
+    Object.assign(game.rider, { around: start[0], along: start[1] });
+    game.post.inHand = letterId;
+    stepTheGame(game, idle(), STEP);
+    const climb = game.options.find((option) => option.kind === 'leap')?.climb;
+    if (!climb || done.has(`${climb.id}>${letterId}`)) continue;
+    done.add(`${climb.id}>${letterId}`);
+    const { steps, away } = goAcross(letterId, start);
+    if (away >= 200) bad.push(`  ${climb.id} to ${letterId} from ${start}: ${steps.slice(-7).join(', ')}`);
+  }
+}
+console.log(`${bad.length ? 'FAIL' : 'ok  '} up a landmark and across: ${done.size - bad.length} of ${done.size} journeys come down near the door`);
+for (const note of bad.slice(0, 12)) console.log(note);
+wrong += bad.length;
 for (const [who, late, glance] of [['quick', 0.12, 0.1], ['usual', 0.25, 0.2], ['slow', 0.4, 0.35]]) {
   const flights = leaps.map((pair, n) => ({ pair, ...fly(pair, { late, glance, seed: n + 1 }) }));
   const good = flights.filter(({ manner, away }) => away < 200 && !['tumble', 'wet', 'still up'].includes(manner));
