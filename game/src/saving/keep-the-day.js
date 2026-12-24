@@ -30,5 +30,9 @@ export function forgetTheDay() {
 }
 
 const USUAL = { sound: 0.7, tune: 0.8, mouse: 1, flipMouse: false, lockMouse: true, picture: 'full' };
-export const readOptions = () => ({ ...USUAL, ...(read(optionsName) ?? {}) });
+/** The options as they were left; anything of another kind than usual is passed over. */
+export function readOptions() {
+  const left = read(optionsName) ?? {};
+  return Object.fromEntries(Object.entries(USUAL).map(([name, usual]) => [name, typeof left[name] === typeof usual ? left[name] : usual]));
+}
 export const keepOptions = (options) => write(optionsName, options);

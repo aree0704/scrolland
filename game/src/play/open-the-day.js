@@ -6,6 +6,7 @@ import { WindAndWheels } from '../audio/wind-and-wheels.js';
 import { KeepItSmooth } from '../drawing/keep-it-smooth.js';
 import { KeyboardAndMouse } from '../input/keyboard-and-mouse.js';
 import { forgetTheDay, keepOptions, keepTheDay, readOptions, yesterday } from '../saving/keep-the-day.js';
+import { mendAKeptDay } from '../saving/mend-a-kept-day.js';
 import { PausePage } from '../title/pause-page.js';
 import { idle } from './autopilot.js';
 import { whatToSave } from './new-game.js';
@@ -65,9 +66,9 @@ export function openTheDay(day, title, surface, screen) {
     if (['delivered', 'answered', 'written-back', 'printed'].includes(event.kind)) save();
   });
   day.page.show(false);
-  const kept = yesterday();
+  const kept = mendAKeptDay(yesterday());
   title.ready({
-    hasDay: Boolean(kept?.post?.delivered.length),
+    hasDay: Boolean(kept?.post.delivered.length),
     onStart: (name) => { forgetTheDay(); day.begin(null); day.game.name = name; start(); },
     onContinue: (name) => { day.begin(kept); day.game.name = name; start(); },
     name: kept?.name,

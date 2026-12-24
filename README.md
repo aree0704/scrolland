@@ -116,6 +116,7 @@ number that goes from 1 (a closed tube) to 0 (a flat sheet). Light and shadow ar
 | `doors-with-lamp-hours`, `watch-the-goose` | No door keeps you waiting for long, and the other carrier crosses your picture. |
 | `play-test`, `press-in-the-page`, `play-for-long` | The real page, with real keys: every button works, nothing goes wrong, nothing piles up in memory. |
 | `come-back-tomorrow` | A kept day comes back as it was, and a new map is really new. |
+| `torn-days` | 1,500 kept days, each torn somewhere, still open and play on. |
 | `fast-screens`, `no-hitches`, `what-flickers` | From 30 to 360 frames a second no press is lost, no picture halts for a shader, and nothing far away flickers. |
 | `bare-browser`, `other-keyboards` | It plays inside a frame of another page, without storage or sound, and names the letters printed on your own keys. |
 | `worst-views`, `count-triangles`, `where-the-time-goes` | Every road both ways: where something fills or darkens the picture, and what a frame costs. |

@@ -13,7 +13,7 @@ const atTips = FIGURES.map((figure) => {
 /** In every district one lost parcel, on high or quiet ground away from the roads. */
 const PARCELS = [
   ['helter', 1262, 420, 'a lost parcel: wool, seven colours'],
-  ['tierwick', 262, 398, 'a lost parcel: chalk, slightly used'],
+  ['tierwick', 252, 403, 'a lost parcel: chalk, slightly used'],
   ['windrow', 598, 262, 'a lost parcel: a very long loaf'],
   ['longspan', 1010, 640, 'a lost parcel: one left boot'],
   ['inkwell', 222, 1072, 'a lost parcel: blotting paper'],
