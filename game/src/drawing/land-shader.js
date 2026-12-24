@@ -112,7 +112,7 @@ const FRAGMENT = /* glsl */ `
 uniform vec3 uSun, uSunColor, uSkyColor, uBounce, uAir, uPaint, uPrintInk, uGlowColor;
 uniform float uMid, uSheetHalf;
 uniform float uTime, uAirThick, uLamp, uLampReach, uShadeOn, uPrintStrength, uGloss, uGlow, uTownLights, uClear, uFill;
-uniform sampler2D uShadeWide, uShadeNear, uPrint, uGrain; uniform vec4 uNearWindow; uniform vec2 uTownLit;
+uniform sampler2D uShadeWide, uShadeNear, uPrint, uGrain; uniform vec4 uNearWindow, uRider; uniform vec2 uTownLit;
 #ifdef LAND
 uniform sampler2D uLandPaint;
 #endif
@@ -153,6 +153,13 @@ float landShade(vec3 p, vec3 n) {
 }
 void main() {
   if (abs(vFlat.x - uMid) > uSheetHalf) discard; // the edge of the paper, when the map is open
+  #if defined(RIGID) || defined(GRAINY)
+    // a wall between the eye and the rider has a round window cut in it
+    if (uRider.w > .5) {
+      vec3 sight = uRider.xyz - cameraPosition, from = vBent - cameraPosition; float whole = length(sight); sight /= whole;
+      float on = dot(from, sight); if (on < whole - 1.1 && length(from - sight * on) < 1.5 + .7 * (1. - on / whole)) discard;
+    }
+  #endif
   vec3 n = normalize(vNormal);
   #ifdef TWO_SIDED
     if (!gl_FrontFacing) n = -n;
