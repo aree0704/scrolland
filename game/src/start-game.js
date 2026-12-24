@@ -22,6 +22,7 @@ import './rules/notice-everything-and-be-printed.js';
 import './rules/ring-the-bell-and-ask.js';
 import './rules/warm-air-lifts-over-chimneys.js';
 import './rules/geese-carry-you-in-their-wake.js';
+import './rules/what-falls-up-floats-in-the-middle.js';
 import './rules/the-lamp-carries-the-day-along.js';
 import './rules/camera-frames-the-land-overhead.js';
 import './rules/up-turns-over-in-the-middle.js';

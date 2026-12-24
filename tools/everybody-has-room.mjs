@@ -3,7 +3,7 @@
 // node tools/everybody-has-room.mjs
 import { DISTRICTS } from '../game/src/districts/district-list.js';
 import { STALLS } from '../game/src/districts/where-the-markets-stand.js';
-import { FINDS } from '../game/src/discovery/find-list.js';
+import { ON_THE_GROUND } from '../game/src/discovery/find-list.js';
 import { DOORS } from '../game/src/letters/where-the-doors-face.js';
 import { TO_THE_POST, whereTheWashingHangs } from '../game/src/life/where-the-washing-hangs.js';
 import { newGame } from '../game/src/play/new-game.js';
@@ -43,7 +43,7 @@ for (const { id, stand, box } of DOORS) {
   hasRoom(`the letterbox of ${id}`, box, { offRoad: true });
 }
 STALLS.forEach(({ around, along, district }, n) => hasRoom(`market ${n} of ${DISTRICTS[district].name}`, { around, along }, { room: -1.4, offRoad: true }));
-for (const find of FINDS) hasRoom(find.id, find, { room: 0.2 });
+for (const find of ON_THE_GROUND) hasRoom(find.id, find, { room: 0.2 });
 for (const road of ROAD_LINES) if (!road.needs) road.line.forEach(([around, along], n) => {
   const [x, y] = sideOf(road.line, n);
   for (const side of [-1, 1]) hasRoom(`a walker on ${road.id}`, { around: around + x * side * (road.width / 2), along: along + y * side * (road.width / 2) }, { room: 0.2, height: road.heights[n], dry: false });
@@ -57,5 +57,5 @@ for (const { around, along, height, turn } of lines) {
   }
 }
 for (const words of wrong.slice(0, 20)) console.log(`  ${words}`);
-console.log(`${wrong.length ? 'FAIL' : 'PASS'}: ${asked} places asked for ${DOORS.length} doors, ${STALLS.length} markets, ${FINDS.length} finds, ${lines.length} washing lines and all who walk the roads; ${wrong.length} without room`);
+console.log(`${wrong.length ? 'FAIL' : 'PASS'}: ${asked} places asked for ${DOORS.length} doors, ${STALLS.length} markets, ${ON_THE_GROUND.length} finds, ${lines.length} washing lines and all who walk the roads; ${wrong.length} without room`);
 process.exit(wrong.length ? 1 : 0);

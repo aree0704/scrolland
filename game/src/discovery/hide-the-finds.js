@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { landPaint } from '../drawing/land-shader.js';
 import { shape } from '../models/shape-kit.js';
 import { groundHeight } from '../world/ground.js';
-import { FINDS } from './find-list.js';
+import { ON_THE_GROUND } from './find-list.js';
 
 const parcel = () => shape((kit) => {
   kit.box(1.1, 0.75, 0.9, { paint: '#c99a5e', top: '#e0b67c' });
@@ -19,7 +19,7 @@ export function hideTheFinds(stage) {
   const beam = landPaint({ color: '#ffd76a', bend: 'rigid', glow: 1.4, clear: 0.6, transparent: true, defines: { GLASSY: '0.4' } });
   const model = parcel();
   const shaft = new THREE.CylinderGeometry(0.5, 0.9, 46, 10, 1, true).translate(0, 23, 0);
-  const placed = FINDS.map((find) => {
+  const placed = ON_THE_GROUND.map((find) => {
     const height = groundHeight(find.around, find.along);
     const mesh = new THREE.Mesh(model, paint);
     mesh.position.set(find.around, height, -find.along);

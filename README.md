@@ -1,4 +1,4 @@
-# SCROLLAND: the world is a rolled-up map, look up and pick your road | 8 districts, 8 landmarks, 24 letters, 48 roads, 46 leaps, 8 upgrades, 16 finds, 8 ways to travel
+# SCROLLAND: the world is a rolled-up map, look up and pick your road | 8 districts, 8 landmarks, 24 letters, 48 roads, 46 leaps, 8 upgrades, 24 finds, 8 ways to travel
 
 An open world game for a desktop browser. **The one rule: the land is a map rolled into a tube, and you live on the
 inside.** Fields, rivers, towns and roads climb both walls and close over your head, upside down to you and right side up
@@ -66,7 +66,8 @@ now, and each door has something to say.
 
 **Noticing pays.** Eight woods are pictures when seen from the far side: a fox, an arrow, a key. Look up (hold V) and the
 reading glass comes out; hold a wood still in it, and the thing it points at begins to shine. Ring your bell beside anybody at a door or a stall and they tell you
-one thing worth looking for: a wood that is a picture from where they stand, or a parcel that fell off a cart. It goes on your map.
+one thing worth looking for: a wood that is a picture from where they stand, a parcel that fell off a cart, or one that fell *up*: eight parcels got away on balloons and hang in the middle of the tube, where
+nothing weighs anything. Leap, open your wings and fly through them. What you are told goes on your map.
 A sun-lamp travels along the middle of the tube, so day is a place that moves: some doors open only in the light, some only
 after dark. Sit down on the step of a shut door (E) and the lamp slides over the land until it opens.
 Read every wood, find every hidden thing and climb every landmark, and the land prints you on its fields: a postage stamp
@@ -104,7 +105,7 @@ number that goes from 1 (a closed tube) to 0 (a flat sheet). Light and shadow ar
 
 | Tool | What it makes sure of |
 | --- | --- |
-| `prove` | All 24 letters arrive by road, and every leap on offer lands with one, three and six letters. The proven leaps are the count on the page. |
+| `prove` | All 24 letters arrive by road, all 8 balloons can be caught, and every leap on offer lands with one, three and six letters. The proven leaps are the count on the page. |
 | `clumsy-player` | Slow hands and whole buttons only: the first letter arrives within a minute, and every journey on offer reaches its door. |
 | `play-the-round` | The whole round of 24 letters is played with what each delivery opens. |
 | `cross-everywhere`, `press-anything` | Nobody falls out of the world or stays hanging, over the seam, through the middle, or with buttons pressed at random for hours. |
@@ -113,7 +114,7 @@ number that goes from 1 (a closed tube) to 0 (a flat sheet). Light and shadow ar
 | `nothing-floats` | Lists what stands on the land with air under its foot or a corner hanging over a slope. |
 | `everybody-has-room` | Nobody stands in a wall, in the water or in the middle of a road, and no washing line runs through a house. |
 | `nobody-jumps` | Walkers and carts turn round at the end of every road instead of leaping to the other side. |
-| `look-and-find` | All 16 hidden things can be reached, and each wood can be read from the roads. |
+| `look-and-find` | All 16 things hidden on the ground can be reached (`prove` catches the 8 balloons), and each wood can be read from the roads. |
 | `see-the-changes`, `eyes-follow-the-change` | Each of the 24 changes can be seen from nearby and from the far side, and the view finds it. |
 | `doors-with-lamp-hours`, `watch-the-goose` | No door keeps you waiting for long, and the other carrier crosses your picture. |
 | `play-test`, `press-in-the-page`, `play-for-long` | The real page, with real keys: every button works, nothing goes wrong, nothing piles up in memory. |

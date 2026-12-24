@@ -2,8 +2,10 @@
 import { secondsUntilOpen } from '../rules/the-lamp-carries-the-day-along.js';
 import { timeToStepOff } from '../rules/change-how-you-travel.js';
 import { geeseNearby } from '../rules/geese-carry-you-in-their-wake.js';
+import { isOneAhead } from '../rules/what-falls-up-floats-in-the-middle.js';
 import { whoHears } from '../rules/ring-the-bell-and-ask.js';
 import { wayRound } from '../rules/the-map-is-the-world-unrolled.js';
+import { AFLOAT } from '../discovery/find-list.js';
 import { PEOPLE } from '../discovery/what-people-know.js';
 import { ANSWERS } from '../letters/answers-they-write.js';
 import { onYourKeys } from '../input/letters-on-your-keys.js';
@@ -22,6 +24,7 @@ function whatTheySay({ person, thing }) {
   if (!thing) return [`${person.kind.toUpperCase()}: GOOD MORNING!`, 'Nothing new here. Ring at another door, or at a market.', 3];
   const where = thing.where[0] + thing.where.slice(1).toLowerCase();
   if (thing.kind === 'wood') return [`LOOK UP AT ${thing.where}`, `${who} says one of the woods there is a picture, seen from here. Hold V and keep it in the glass.`, 6];
+  if (thing.kind === 'balloon') return ['SOMETHING FELL UP', `${who} lost a balloon over ${where}. It hangs in the middle, where nothing falls: leap, open your wings and fly through it.`, 6.5];
   return [`SOMETHING FELL OFF A CART`, `${who} says it lies on quiet ground in ${where}. The place is marked on your map.`, 6];
 }
 
@@ -35,7 +38,7 @@ function headline(event, game) {
       const wait = Math.ceil(secondsUntilOpen(event.letter.hours, game.lamp, event.letter.along) / 60);
       return ['THE DOOR IS SHUT', `This door opens ${event.letter.hours === 'dark' ? 'after dark' : 'in daylight'}. Take another letter for ${wait}\u00a0minute${wait > 1 ? 's' : ''}, or sit down and let the lamp go by.`, 6];
     }
-    case 'find': return ['FOUND', `${event.find.what[0].toUpperCase()}${event.find.what.slice(1)}. Five stamps.`, 4.5];
+    case 'find': return [event.find.afloat ? 'CAUGHT' : 'FOUND', `${event.find.what[0].toUpperCase()}${event.find.what.slice(1)}. Five stamps.`, 4.5];
     case 'figure': return [`THE WOOD IS ${event.figure.reads}`, 'You can only see it from over here. Something is hidden where it points.', 5.5, 'Three stamps for good eyes'];
     case 'climb-noted': return [event.mark.name.toUpperCase(), `${Math.round(game.rider.height)} m up. Hold Space, let go, and leap.`, 4.5, 'Three stamps for the climb'];
     case 'printed': return [event.change.title, event.change.note, 8];
@@ -108,6 +111,7 @@ export class NewsAndPrompts {
       if (rider.wings < 0.3 && rider.speedUp < -2 && rider.above > 10) return ['SPACE', 'OPEN THE WINGS'];
       if (rider.wake) return ['A D', 'STEER OUT OF THE WAKE'];
       if (rider.wings > 0.5 && rider.above > 40 && geeseNearby(rider, game.time, 95)) return ['', 'GET BEHIND THE GEESE: THEIR WAKE CARRIES YOU'];
+      if (rider.height > 90 && isOneAhead(game.discovery, AFLOAT, rider, game.time)) return ['', rider.wings > 0.5 ? 'A LOST BALLOON: FLY THROUGH IT' : 'A LOST BALLOON: OPEN THE WINGS AND CATCH IT'];
       if (rider.stalling) return ['W', 'NOSE DOWN FOR SPEED'];
       if (rider.above < 26 && rider.speedUp < -4 && rider.wings > 0.5) return ['S', 'FLARE TO LAND SOFTLY'];
       return ['', null];

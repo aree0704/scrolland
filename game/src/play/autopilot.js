@@ -64,6 +64,24 @@ export function goStraightTo(rider, place, pace = 6) {
 /** No landmark is taller: only above this height is it safe to fold the wings and drop. */
 const OVER_THE_ROOFS = 112;
 
+/** Steers a leap at something that floats near the middle: folded on the way up, wings out as soon as the climb fades. */
+export function flyThrough(rider, place) {
+  const controls = idle();
+  const way = straightTo(rider, place);
+  const bearing = turnTowards(rider, Math.atan2(way.right, way.ahead));
+  if (rider.wings < 0.35) {
+    controls.turn = Math.max(-1, Math.min(1, Math.sin(bearing) * 1.5));
+    controls.push = Math.max(-1, Math.min(1, Math.cos(bearing) * 1.5));
+    if (!rider.wantsWings && rider.height > 110 && (rider.speedUp < 7 || way.up < 6)) controls.leapNow = true;
+    return controls;
+  }
+  controls.turn = Math.max(-1, Math.min(1, bearing * 1.8));
+  const flat = Math.max(6, Math.hypot(way.right, way.ahead));
+  const wantsUp = Math.max(-6, Math.min(6, (way.up / flat) * rider.speed));
+  controls.push = Math.max(-0.9, Math.min(0.9, (rider.speedUp - wantsUp) * 0.3 + (rider.airSpeed < 6 ? 0.5 : 0)));
+  return controls;
+}
+
 /** Steers a leap and the glide after it: folded to the middle, then wings out and round towards the door. */
 export function flyTo(rider, place) {
   const controls = idle();

@@ -1,5 +1,5 @@
-// Things hidden on the land: one at the tip of every figure, and one on a spot of each district that only a look up gives away.
-import { AROUND } from '../rules/the-map-is-the-world-unrolled.js';
+// Things hidden on the land: one at the tip of every figure, one on a quiet spot of each district, and one afloat over each.
+import { AROUND, RADIUS } from '../rules/the-map-is-the-world-unrolled.js';
 import { FIGURES, onTheLand } from './overhead-figures.js';
 
 const tidy = (around) => ((around % AROUND) + AROUND) % AROUND;
@@ -20,7 +20,23 @@ const PARCELS = [
   ['quarters', 716, 962, 'a lost parcel: a spare north'],
   ['midmeet', 1190, 1010, 'a lost parcel: spectacles for a mole'],
 ];
+
+/** Parcels on balloons that got away and stopped where nothing falls: the district below, and metres from the very middle. */
+const BALLOONS = [
+  ['helter', 1226, 342, 30, 'air mail: a kite with nobody on it'],
+  ['longspan', 960, 448, 28, 'air mail: a cloud in a jar'],
+  ['tierwick', 330, 536, 30, 'air mail: a brick, very surprised'],
+  ['windrow', 640, 640, 28, 'air mail: feathers, no longer needed'],
+  ['ringlet', 480, 768, 28, 'air mail: a pie that rose too far'],
+  ['inkwell', 150, 896, 30, 'air mail: a full stop looking for its line'],
+  ['quarters', 800, 1040, 28, 'air mail: a compass that only says up'],
+  ['midmeet', 1118, 1098, 30, 'air mail: a ladder, no ends'],
+];
+
 export const FINDS = [
   ...atTips,
+  ...BALLOONS.map(([district, around, along, off, what]) => ({ id: `afloat-${district}`, around, along, height: RADIUS - off, what, district, afloat: true })),
   ...PARCELS.map(([district, around, along, what]) => ({ id: `parcel-${district}`, around, along, what, district })),
 ];
+export const ON_THE_GROUND = FINDS.filter((find) => !find.afloat);
+export const AFLOAT = FINDS.filter((find) => find.afloat);

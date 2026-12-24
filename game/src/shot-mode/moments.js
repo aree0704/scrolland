@@ -106,6 +106,8 @@ export const MOMENTS = {
     const mark = landmarkById.hill;
     game.post.inHand = 'miller';
     game.choice = 'leap';
+    // two of the lost balloons were caught on an earlier flight
+    game.discovery.found.push('afloat-longspan', 'afloat-tierwick');
     Object.assign(game.rider, { around: mark.top[0], along: mark.top[1] + 1, height: topHeight(mark), spring: 1, heading: 0, speed: 0 });
     day.camera.settle(game.rider, day.look);
     playOn(() => ({ ...idle(), leap: true }), null, 0.6);
@@ -165,5 +167,5 @@ function morning(game) {
   game.post.stamps = 41;
   game.post.gear = ['spring', 'pole'];
   for (const id of ['the-avenue', 'canal-fills', 'rope-crane-bridge', 'bridge-street', 'rail-open', 'pear-chimney']) game.land.changes[id] = 1;
-  Object.assign(game.discovery, { read: ['fox', 'arrow'], found: ['tip-fox', 'parcel-helter', 'parcel-tierwick'], climbed: ['mill', 'needle', 'hill'], heard: ['boat', 'parcel-midmeet'], told: ['door-cider-maker', 'stall-9'] });
+  Object.assign(game.discovery, { read: ['fox', 'arrow'], found: ['tip-fox', 'parcel-helter', 'parcel-tierwick', 'afloat-longspan'], climbed: ['mill', 'needle', 'hill'], heard: ['boat', 'parcel-midmeet'], told: ['door-cider-maker', 'stall-9'] });
 }

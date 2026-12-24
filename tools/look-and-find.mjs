@@ -1,8 +1,9 @@
-// Can everything hidden be had? Walks from the nearest road to each of the finds, and looks for the places on the roads
+// Can everything hidden on the ground be had? Walks from the nearest road to each of the finds (prove.mjs catches the
+// balloons), and looks for the places on the roads
 // from which each wood can be read by holding V. node tools/look-and-find.mjs
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FINDS } from '../game/src/discovery/find-list.js';
+import { FINDS, ON_THE_GROUND } from '../game/src/discovery/find-list.js';
 import { idle } from '../game/src/play/autopilot.js';
 import { nearestRoadPlace, stepTheGame } from '../game/src/play/step-the-game.js';
 import { FIGURES } from '../game/src/discovery/overhead-figures.js';
@@ -41,13 +42,13 @@ function walkTo(find) {
 
 const missed = [];
 let longest = 0;
-for (const find of FINDS) {
+for (const find of ON_THE_GROUND) {
   const { from, seconds, setBacks } = walkTo(find);
   if (seconds) longest = Math.max(longest, seconds);
   else missed.push(`${find.id} at ${find.around.toFixed(0)},${find.along.toFixed(0)}, ${from.toFixed(0)} m from a road, ${setBacks} set back`);
 }
 wrong += missed.length;
-console.log(`${missed.length ? 'FAIL' : 'ok  '} ${FINDS.length - missed.length} of ${FINDS.length} hidden things are reached on foot from the nearest road, the longest walk ${longest.toFixed(0)} s`);
+console.log(`${missed.length ? 'FAIL' : 'ok  '} ${ON_THE_GROUND.length - missed.length} of ${ON_THE_GROUND.length} hidden things are reached on foot from the nearest road, the longest walk ${longest.toFixed(0)} s`);
 for (const words of missed) console.log(`  ${words}`);
 
 // the last thing noticed prints the stamp, once and never again

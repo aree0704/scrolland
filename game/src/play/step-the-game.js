@@ -15,9 +15,10 @@ import { noticeTrouble, setBackOnTheRoad } from '../rules/never-lost-never-stuck
 import { nothingIsLeftToNotice } from '../rules/notice-everything-and-be-printed.js';
 import { aheadOnTheLine } from '../rules/punt-trolley-and-rope.js';
 import { ringTheBell } from '../rules/ring-the-bell-and-ask.js';
+import { catchWhatFloats } from '../rules/what-falls-up-floats-in-the-middle.js';
 import { canSee, PEOPLE, THINGS_TO_TELL } from '../discovery/what-people-know.js';
 import { buyTheGear, effectOf, lettersFelt } from '../rules/stamps-buy-better-gear.js';
-import { FINDS } from '../discovery/find-list.js';
+import { AFLOAT, FINDS, ON_THE_GROUND } from '../discovery/find-list.js';
 import { FIGURES } from '../discovery/overhead-figures.js';
 import { LANDMARKS } from '../landmarks/landmark-list.js';
 import { LETTERS } from '../letters/letter-list.js';
@@ -68,7 +69,7 @@ export function stepTheGame(game, controls, seconds) {
     tell({ kind: 'bell', ...ringTheBell(game.discovery, rider, PEOPLE, THINGS_TO_TELL, flat, canSee) });
   }
 
-  const find = rider.mode !== 'air' || rider.above < 4 ? pickUpAFind(game.discovery, FINDS, rider, flat) : null;
+  const find = catchWhatFloats(game.discovery, AFLOAT, rider, game.time) ?? (rider.mode !== 'air' || rider.above < 4 ? pickUpAFind(game.discovery, ON_THE_GROUND, rider, flat) : null);
   if (find) {
     post.stamps += 5;
     tell({ kind: 'find', find });

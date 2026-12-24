@@ -1,6 +1,6 @@
 // Plays the real rules without drawing and proves two promises: every letter can be delivered by road, in an order the
 // game allows, and every leap that is offered really comes down on the other side. Writes proven-leaps.json.
-// node tools/prove.mjs [roads|leaps|markets|geared|all]     geared: the leaps again, with everything the markets sell
+// node tools/prove.mjs [roads|leaps|markets|balloons|geared|all]    geared: the leaps again, with everything the markets sell
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { LANDMARKS, topHeight } from '../game/src/landmarks/landmark-list.js';
@@ -9,7 +9,9 @@ import { answersCarried } from '../game/src/rules/everyone-writes-back.js';
 import { PEOPLE, THINGS_TO_TELL } from '../game/src/discovery/what-people-know.js';
 import { newGame } from '../game/src/play/new-game.js';
 import { stepTheGame } from '../game/src/play/step-the-game.js';
-import { flyTo, goStraightTo, idle, rideTheRoute } from '../game/src/play/autopilot.js';
+import { AFLOAT } from '../game/src/discovery/find-list.js';
+import { flyThrough, flyTo, goStraightTo, idle, rideTheRoute } from '../game/src/play/autopilot.js';
+import { whereItFloats } from '../game/src/rules/what-falls-up-floats-in-the-middle.js';
 import { ROAD_PACE } from '../game/src/rules/beat-the-road-and-be-paid-for-it.js';
 import { heightNeededWithLetters } from '../game/src/rules/a-full-satchel-is-heavier.js';
 import { liesAcross } from '../game/src/rules/compare-road-canal-rope-and-leap.js';
@@ -18,7 +20,7 @@ import { effectOf, GEAR, lettersFelt } from '../game/src/rules/stamps-buy-better
 import { COUNTERS } from '../game/src/travel/things-to-use.js';
 import { groundHeight } from '../game/src/world/ground.js';
 import { isDoorOpen } from '../game/src/rules/the-lamp-carries-the-day-along.js';
-import { wayRound } from '../game/src/rules/the-map-is-the-world-unrolled.js';
+import { straightAcross, wayRound } from '../game/src/rules/the-map-is-the-world-unrolled.js';
 import { houses, plants } from './the-whole-land.mjs';
 
 /** Metres a second up a ladder, between a steady and a hurried climb. */
@@ -156,6 +158,31 @@ function proveWake() {
   });
 }
 
+/** Leaps after every balloon from the tops, the nearest first, until one flight catches it. Returns what was caught and how. */
+function proveBalloons() {
+  return AFLOAT.map((thing) => {
+    const tops = LANDMARKS.filter((mark) => topHeight(mark) >= heightNeededWithLetters(1, 1)).sort((a, b) => Math.abs(a.top[1] - thing.along) - Math.abs(b.top[1] - thing.along));
+    let nearest = Infinity;
+    for (const mark of tops) {
+      const game = newGame({ houses, plants });
+      game.post.satchel = game.post.satchel.slice(0, 1);
+      game.post.inHand = null;
+      const { rider } = game;
+      Object.assign(rider, { around: mark.standAt[0], along: mark.standAt[1], height: topHeight(mark), mode: 'bike', spring: 1, speed: 0, heading: thing.along > mark.top[1] ? 0 : Math.PI });
+      for (let n = 0; n < 16; n++) stepTheGame(game, { ...idle(), leap: true }, STEP);
+      for (let t = 0; t < 90; t += STEP) {
+        const place = whereItFloats(thing, game.time);
+        stepTheGame(game, rider.mode === 'air' ? flyThrough(rider, place) : idle(), STEP);
+        nearest = Math.min(nearest, straightAcross(rider, place));
+        const events = game.events.splice(0);
+        if (events.some((event) => event.kind === 'find' && event.find.id === thing.id)) return { id: thing.id, from: mark.id, seconds: t };
+        if (events.some((event) => event.kind === 'landed' || event.kind === 'set-back')) break;
+      }
+    }
+    return { id: thing.id, from: null, nearest };
+  });
+}
+
 function leapFrom(mark, letter, load) {
   const game = newGame({ houses, plants });
   game.post.gear = [...gearWorn];
@@ -197,6 +224,13 @@ if (what === 'markets' || what === 'all') {
   console.log(`geese: carried ${wake.map((one) => `${one.carried} m`).join(', ')} in half a minute with no hand on the bars`);
   if (wake.some((one) => !one.held || one.carried < 380)) process.exitCode = 1;
   if (wrong.length || bell.twice || bell.told < THINGS_TO_TELL.length) process.exitCode = 1;
+}
+if (what === 'balloons' || what === 'all') {
+  const flights = proveBalloons();
+  const caught = flights.filter((flight) => flight.from);
+  console.log(`balloons: ${caught.length} of ${AFLOAT.length} caught in the middle, ${caught.map((flight) => `${flight.id.slice(7)} from the ${flight.from} in ${flight.seconds.toFixed(0)} s`).join(', ')}`);
+  for (const flight of flights) if (!flight.from) console.log(`  FAILED ${flight.id}: never nearer than ${flight.nearest.toFixed(0)} m`);
+  if (caught.length < AFLOAT.length) process.exitCode = 1;
 }
 if (what === 'leaps' || what === 'geared' || what === 'all') {
   const leaps = proveLeaps();
