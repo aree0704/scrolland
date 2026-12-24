@@ -38,7 +38,7 @@ function squareName(around, along) {
 }
 
 /**
- * The deck under a place: its height and road, or null. isOpen(road, share) says whether that part of the road can
+ * The deck under a place: its height, its road and the way it runs, or null. isOpen(road, share) says whether that part of the road can
  * carry anyone yet (a raised drawbridge cannot).
  */
 export function deckUnder(around, along, isOpen = () => true) {
@@ -58,7 +58,7 @@ export function deckUnder(around, along, isOpen = () => true) {
       if (away > road.width / 2 + 0.4) continue;
       if (!isOpen(road, (n + t) / (road.line.length - 1))) continue;
       const height = road.heights[n] + (road.heights[n + 1] - road.heights[n]) * t;
-      if (!best || height > best.height) best = { height, road };
+      if (!best || height > best.height) best = { height, road, way: Math.atan2(dx, dl) };
     }
   }
   return best;

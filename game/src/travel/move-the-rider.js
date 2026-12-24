@@ -12,6 +12,7 @@ import { joinTheWake } from '../rules/geese-carry-you-in-their-wake.js';
 import { glideOnWings, judgeTheLanding } from '../rules/wings-glide-stall-and-flare.js';
 import { isOpenNow } from '../rules/a-delivery-changes-the-map-for-good.js';
 import { CANAL_LENGTH, CANAL_RING, RAIL_WAY } from '../routes/canal-rail-and-ropes.js';
+import { slideAlongTheKerb } from './bridges-have-kerbs.js';
 import { WARM_AIR } from './warm-air-places.js';
 import { whatIsUnderfoot } from './what-is-underfoot.js';
 
@@ -72,9 +73,10 @@ function moveOnGround(game, controls, seconds, events) {
     rider.height += 0.1;
     return;
   }
+  const before = { around: rider.around, along: rider.along, height: rider.height };
   rider.around += rider.speedAround * seconds;
   rider.along += rider.speedAlong * seconds;
-  const bump = game.walls.pushOut(rider);
+  const bump = Math.max(rider.surface === 'deck' ? slideAlongTheKerb(rider, before, seconds) : 0, game.walls.pushOut(rider));
   if (bump > 3) events.push({ kind: 'bump', hard: bump });
   whatIsUnderfoot(land, rider.around, rider.along, rider.height + 0.9, under);
   const fall = rider.height + rider.rise * seconds - FULL_WEIGHT * weightAtHeight(rider.height) * seconds * seconds;

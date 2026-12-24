@@ -22,6 +22,7 @@ import { changeById, secondsToGrow } from '../letters/what-each-delivery-changes
 import { nearestWay, openRoads } from '../routes/find-the-way.js';
 import { CANAL_LENGTH, CANAL_RING, RAIL_WAY } from '../routes/canal-rail-and-ropes.js';
 import { moveTheRider, placeOnTheRope } from '../travel/move-the-rider.js';
+import { turnOfTheRut } from '../travel/the-road-steers-a-little.js';
 import { THINGS_TO_USE } from '../travel/things-to-use.js';
 import { groundHeight } from '../world/ground.js';
 
@@ -33,7 +34,8 @@ export function stepTheGame(game, controls, seconds) {
   const { rider, land, post } = game;
   game.time += seconds;
   const tell = (event) => game.events.push(event);
-  for (const event of moveTheRider(game, controls, seconds)) {
+  const rut = turnOfTheRut(rider, controls, game.line?.points);
+  for (const event of moveTheRider(game, rut ? { ...controls, turn: rut } : controls, seconds)) {
     if (event.kind === 'leap') game.counts.leaps++;
     if (event.kind === 'landed' && event.across) game.counts.crossings++;
     tell(event);

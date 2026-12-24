@@ -2,6 +2,9 @@
 import { FULL_WEIGHT, weightAtHeight } from './weight-fades-with-height.js';
 
 const ROLLING = { road: 0.32, deck: 0.32, field: 1.25, grass: 0.95, sand: 1.7, stone: 0.4 };
+/** Metres a second in the lowest gear, and the pull of the steepest hill it climbs. */
+const LOWEST_GEAR = 2.8;
+const STEEPEST = 6.4;
 
 /**
  * One step on two wheels. controls: push (-1 brake to 1 pedal), turn (-1 left to 1 right), hard (stand on the pedals).
@@ -23,6 +26,8 @@ export function rideTheBicycle(rider, controls, ground, seconds, drag = 1) {
   let change = pedal - down - Math.sign(speed) * (rolling + 0.0145 * speed * speed) * (0.3 + 0.7 * weight);
   if (braking) change -= 7.5 * weight;
   if (controls.push < 0 && speed <= 0.4) change -= 1.6;
+  // the lowest gear creeps up any road in the land: nobody is left standing on a hill for want of a button
+  if (effort > 0 && down < STEEPEST && speed < LOWEST_GEAR) change = Math.max(change, 3 * effort);
   const next = speed + change * seconds;
   speed = effort === 0 && Math.abs(speed) < 0.35 && Math.abs(down) < rolling ? 0 : Math.max(-2.2, next);
 
@@ -45,6 +50,7 @@ export function rideTheBicycle(rider, controls, ground, seconds, drag = 1) {
   rider.speedAlong = speed * c - slip * s;
   rider.speed = speed;
   rider.grade = grade;
+  rider.isStanding = effort > 1;
   rider.pedalling = effort > 0 ? 3 + Math.min(9, speed * 0.75) : 0;
   return rider;
 }

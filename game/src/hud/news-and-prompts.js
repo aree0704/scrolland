@@ -104,6 +104,7 @@ export class NewsAndPrompts {
       return ['', null];
     }
     if (rider.crouch > 0.9) return ['SPACE', 'LET GO TO LEAP'];
+    if (rider.mode === 'bike' && rider.grade > 0.14 && rider.speed < 6 && rider.pedalling > 0 && !rider.isStanding) return ['SHIFT', 'STAND ON THE PEDALS'];
     if (game.time < 9 && !game.post.delivered.length) return ['W', rider.mode === 'bike' ? 'PEDAL · FOLLOW THE RED LINE' : 'WALK · FOLLOW THE RED LINE'];
     // once, on the way with the second letter: the land overhead has pictures in it
     if (this.left <= 0 && game.post.delivered.length === 1 && !game.discovery.read.length) return ['V', 'HOLD, AND READ THE WOODS OVERHEAD'];
