@@ -100,7 +100,8 @@ number that goes from 1 (a closed tube) to 0 (a flat sheet). Light and shadow ar
   `tools/play-test.mjs` presses the real buttons in the real page, and `tools/play-the-round.mjs` delivers all 24 letters in it. `tools/come-back-tomorrow.mjs` closes the page, opens it again and
   checks that the day is as it was, that a new map is really new, and that every page answers to the keyboard.
   `tools/walls-and-roofs.mjs` runs at every house and drops on every roof, and `tools/eye-and-walls.mjs` checks that the camera
-  never settles inside a wall.
+  never settles inside a wall. `tools/press-in-the-page.mjs` presses random real keys in the real page, and
+  `tools/play-for-long.mjs` watches that a long day leaves nothing piling up in memory.
 - `node tools/shoot.mjs` draws the four pictures again (`CHROME=<path to a headless Chrome>`). The numbers in them are the
   game's own state.
 

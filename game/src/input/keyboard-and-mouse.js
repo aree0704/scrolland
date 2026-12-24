@@ -14,6 +14,8 @@ export class KeyboardAndMouse {
     this.look = { yaw: 0, pitch: 0, idle: 9 };
     this.drag = { x: 0, y: 0, wheel: 0, down: false };
     window.addEventListener('keydown', (event) => {
+      // reloading, searching and closing stay with the browser
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
       // on a page of buttons Enter, Space, Tab and the arrows belong to the page
       const { target } = event;
       if (target instanceof HTMLInputElement && target.type === 'text') return;
