@@ -117,6 +117,7 @@ export function openTheDay(day, title, surface, screen) {
     const { rider } = day.game;
     if (pause.isOpen) {
       wind.hear(rider, 0, seconds, isQuiet);
+      if (day.stage.isBlank) day.show(0);
       return;
     }
     if (isPlaying) {

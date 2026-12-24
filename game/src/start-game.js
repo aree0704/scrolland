@@ -66,7 +66,7 @@ async function startTheGame() {
   } else {
     title.tell('Grinding the ink');
     await grindTheInkFirst(stage);
-    openTheDay(day, title, surface, screen);
+    window.scrolland.input = openTheDay(day, title, surface, screen).input;
   }
   document.documentElement.dataset.ready = 'yes';
 }

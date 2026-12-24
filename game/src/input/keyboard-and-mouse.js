@@ -9,6 +9,7 @@ const PRESSED = { KeyE: 'use', Enter: 'use', KeyF: 'mount', KeyQ: 'nextLetter', 
 export class KeyboardAndMouse {
   constructor(surface, options) {
     this.options = options;
+    /** The buttons that are down, by their own codes: with W and the arrow both down, letting one go still pedals. */
     this.held = new Set();
     this.pressed = new Set();
     this.look = { yaw: 0, pitch: 0, idle: 9 };
@@ -25,12 +26,12 @@ export class KeyboardAndMouse {
       if (target instanceof HTMLInputElement && target.type === 'text') return;
       if ((target instanceof HTMLInputElement || target instanceof HTMLButtonElement) && PRESSED[event.code] !== 'pause') return;
       const name = HELD[event.code];
-      if (name) this.held.add(name);
+      if (name) this.held.add(event.code);
       if (!event.repeat && name === 'leap') this.pressed.add('leapNow');
       if (!event.repeat && PRESSED[event.code]) this.pressed.add(PRESSED[event.code]);
       if (name || PRESSED[event.code]) event.preventDefault();
     });
-    window.addEventListener('keyup', (event) => this.held.delete(HELD[event.code]));
+    window.addEventListener('keyup', (event) => this.held.delete(event.code));
     window.addEventListener('blur', () => this.held.clear());
     this.surface = surface;
     this.finger = null;
@@ -86,9 +87,14 @@ export class KeyboardAndMouse {
     return this.pressed.delete(name);
   }
 
+  isHeld(name) {
+    for (const code of this.held) if (HELD[code] === name) return true;
+    return false;
+  }
+
   /** The controls for this frame. On foot the rider walks where the camera looks. */
   read(rider, cameraYaw, seconds) {
-    const on = (name) => (this.held.has(name) ? 1 : 0);
+    const on = (name) => (this.isHeld(name) ? 1 : 0);
     const turn = on('right') - on('left');
     const push = on('ahead') - on('back');
     this.turnTheHead(rider, seconds);
@@ -120,12 +126,12 @@ export class KeyboardAndMouse {
     }
     look.yaw = Math.max(-2.8, Math.min(2.8, look.yaw));
     look.pitch = Math.max(-0.7, Math.min(1.25, look.pitch));
-    const wantUp = this.held.has('lookUp') ? 0.82 : 0;
+    const wantUp = this.isHeld('lookUp') ? 0.82 : 0;
     look.up = (look.up ?? 0) + (wantUp - (look.up ?? 0)) * (1 - Math.exp(-seconds * 5));
   }
 
   /** What the camera should add to its own frame. */
   cameraLook() {
-    return { yaw: this.look.yaw, pitch: this.look.pitch + (this.look.up ?? 0), turned: this.look.turned, asked: this.held.has('lookUp') };
+    return { yaw: this.look.yaw, pitch: this.look.pitch + (this.look.up ?? 0), turned: this.look.turned, asked: this.isHeld('lookUp') };
   }
 }

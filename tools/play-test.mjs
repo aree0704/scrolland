@@ -116,7 +116,23 @@ try {
   await pause(200);
   check('Escape pauses', await browser.evaluate("getComputedStyle(document.querySelectorAll('.page')[1]).display !== 'none'"));
   await picture('pause');
+  // a window made larger behind the pause page must not leave an empty canvas there
+  await browser.evaluate('scrolland.day.stage.isBlank = false; scrolland.day.stage.draw = (focus) => { scrolland.drawnPaused = (scrolland.drawnPaused ?? 0) + 1; scrolland.draw(focus); }');
+  await browser.call('Emulation.setDeviceMetricsOverride', { width: 1100, height: 700, deviceScaleFactor: 1, mobile: false });
+  const isDrawn = await until('scrolland.day.stage.renderer.domElement.width === Math.round(1100 * scrolland.day.stage.scale) && scrolland.drawnPaused > 0 && !scrolland.day.stage.isBlank', 8000);
+  await pause(1500);
+  const times = await browser.evaluate('scrolland.drawnPaused ?? 0');
+  check('a new size of window is drawn behind the pause page, and then the page rests', isDrawn && times < 4, `drawn ${times} times`);
+  await browser.evaluate('scrolland.day.stage.draw = () => {}');
+  await browser.call('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+  await pause(300);
   await press('Escape');
+  await key('keyDown', 'KeyW');
+  await key('keyDown', 'ArrowUp');
+  await key('keyUp', 'ArrowUp');
+  check('with two buttons for pedalling down, one may be let go', await browser.evaluate('scrolland.input.isHeld("ahead")'));
+  await key('keyUp', 'KeyW');
+  check('and with both let go it stops', !(await browser.evaluate('scrolland.input.isHeld("ahead")')));
   await browser.evaluate("window.dispatchEvent(new Event('beforeunload'))");
   const kept = await browser.evaluate("JSON.parse(localStorage.getItem('scrolland-day-1'))?.post?.satchel.length");
   check('the day is kept', kept > 0, `${kept} letters`);

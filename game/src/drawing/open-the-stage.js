@@ -33,6 +33,8 @@ export function openTheStage(canvas, { still = false } = {}) {
     shared.uPixelsHigh.value = window.innerHeight * ratio;
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
+    // a canvas of a new size is empty until the next frame, and behind the pause page there is none
+    stage.isBlank = true;
   };
 
   /** Sets how far the map is rolled: 1 is the closed tube, 0 the flat sheet, opened about `middle`. */
@@ -68,6 +70,7 @@ export function openTheStage(canvas, { still = false } = {}) {
     pieces.arrange(focus.around, camera, stage.roll, stage.middle);
     shadows.drawNear(focus.around, focus.along, focus.height, focus.half);
     picture.draw(scene, camera);
+    stage.isBlank = false;
   };
   return stage;
 }
