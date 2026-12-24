@@ -97,7 +97,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #cfe3ea; }
 .mapside li.done { opacity: .75; }
 .mapside p { margin: .5rem 0 0; font-size: 1.04rem; }
 .mapmark { position: absolute; transform: translate(-50%, -100%); white-space: nowrap; font-weight: 700; font-size: 1.05rem; background: var(--paper); border: .12rem solid var(--ink); padding: .1rem .42rem .16rem; }
-.mapmark::after { content: ""; position: absolute; left: 50%; top: 100%; width: .16rem; margin-left: -.08rem; height: .8rem; background: var(--ink); }
+.mapmark::after { content: ""; position: absolute; left: 50%; top: 100%; width: .16rem; margin-left: -.08rem; height: var(--stem, .8rem); background: var(--ink); }
 .mapmark.you { background: var(--red); color: #fff; border-color: #fffaf0; font: 400 1.36rem/1 "Alfa Slab One", serif; padding: .3rem .6rem .36rem; z-index: 3; }
 .mapmark.done { background: var(--teal); color: #fff; }
 .mapmark.dot { width: .9rem; height: .9rem; padding: 0; border-radius: 50%; transform: translate(-50%, -50%); background: #ffd24a; }

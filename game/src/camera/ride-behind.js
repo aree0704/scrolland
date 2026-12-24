@@ -99,8 +99,10 @@ export class RideBehind {
     const tall = Math.max(1, 1.52 / camera.aspect);
     // half way it looks in at the end of the opening roll, at last almost straight down
     const pitch = -0.5 - 0.68 * open;
-    const high = (1420 * tall) * (1 - mapLook.near * 0.62);
-    const along = ALONG / 2 + (rider.along - ALONG / 2) * mapLook.near + mapLook.along;
+    // when it lies flat the whole sheet is on the table, from edge to edge
+    const flat = Math.max(0, open * 2 - 1) * (1 - mapLook.near);
+    const high = (1420 * tall) * (1 - mapLook.near * 0.62) * (1 + flat * 0.13);
+    const along = ALONG / 2 + (rider.along - ALONG / 2) * mapLook.near + mapLook.along + flat * 45;
     eyeAt.set(mapLook.across, high * Math.sin(-pitch), -along - high * Math.cos(pitch));
     flatEye.copy(camera.quaternion);
     const from = camera.position.clone();

@@ -40,13 +40,33 @@ export class LegendOfTheOpenMap {
     for (const one of [this.left, this.right]) one.style.opacity = Math.min(1, open * 2.2).toFixed(2);
     this.list(game);
     const used = new Set();
+    const rem = Math.min(window.innerWidth * 0.0125, window.innerHeight * 0.02);
+    const taken = [];
     const put = (element, place, high = 3) => {
       const seen = camera.view(place, high);
       show(element, seen.shown);
-      if (seen.shown) element.style.cssText = `left:${seen.x.toFixed(1)}px;top:${(seen.y - (element.classList.contains('dot') ? 0 : window.innerHeight * 0.016)).toFixed(1)}px`;
+      if (!seen.shown) return;
+      if (element.classList.contains('dot')) {
+        element.style.cssText = `left:${seen.x.toFixed(1)}px;top:${seen.y.toFixed(1)}px`;
+        return;
+      }
+      // a name that would lie on another one stands on a longer stem
+      const big = element.classList.contains('you') ? 1.5 : 1;
+      const half = (element.textContent.length * 0.29 + 0.6) * rem * big;
+      const tall = 1.75 * rem * big;
+      let stem = 0.8 * rem;
+      for (let n = 0; n < 5; n++) {
+        const y = seen.y - stem;
+        const other = taken.find((one) => Math.abs(one.x - seen.x) < one.half + half && y - tall < one.y && y > one.y - one.tall);
+        if (!other) break;
+        stem = seen.y - (other.y - other.tall) + 0.25 * rem;
+      }
+      taken.push({ x: seen.x, y: seen.y - stem, half, tall });
+      element.style.cssText = `left:${seen.x.toFixed(1)}px;top:${(seen.y - stem).toFixed(1)}px;--stem:${stem.toFixed(1)}px`;
     };
     put(this.you, game.rider, 2);
-    for (const id of [...game.post.satchel, ...game.post.delivered]) {
+    const { inHand, satchel, delivered } = game.post;
+    for (const id of new Set([...(inHand ? [inHand] : []), ...satchel, ...delivered])) {
       const letter = LETTERS[id];
       const isDone = game.post.delivered.includes(id);
       put(this.pin(id, isDone ? 'done' : id === game.post.inHand ? 'you' : '', letter.to.replace(/^THE /, '')), letter);
