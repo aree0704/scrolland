@@ -55,7 +55,7 @@ const windrowBarn = () => shape((kit) => {
 });
 /** Longspan: boathouses on posts with round-backed roofs. */
 const longspanBoathouse = () => shape((kit) => {
-  for (const x of [-2.9, 2.9]) for (const z of [-3.4, 0, 3.4]) kit.pillar(0.24, 0.24, 1.8, { at: [x, -0.4, z], paint: '#7d6a55', sides: 7 });
+  for (const x of [-2.9, 2.9]) for (const z of [-3.4, 0, 3.4]) kit.pillar(0.24, 0.24, 3.8, { at: [x, -2.4, z], paint: '#7d6a55', sides: 7 });
   kit.box(7, 3.6, 8.4, { at: [0, 1.2, 0], paint: longspan.wall, foot: 0.2 });
   kit.box(7.8, 0.25, 11, { at: [0, 1.05, 0.9], paint: '#a98d6b' });
   const arc = Array.from({ length: 11 }, (_, n) => [Math.cos((n / 10) * Math.PI) * 4.1, Math.sin((n / 10) * Math.PI) * 3]);

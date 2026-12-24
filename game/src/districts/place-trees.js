@@ -30,6 +30,13 @@ export function nearFigure(around, along, margin = 1.12) {
 /** Would its crown hang over the railway? */
 const onTheRails = ({ kind, around, along, scale }) => RAIL_WAY.line.some(([a, l]) => Math.abs(l - along) < 7 && Math.hypot(a - around, l - along) < (kind === 'hedge' ? 3.4 : 2.2 + 3 * scale));
 
+/** A length of hedge is straight: where the ground drops under one end of it, none grows. */
+const hangsOverACliff = ({ kind, around, along, turn }) => {
+  if (kind !== 'hedge') return false;
+  const [a, l] = [Math.cos(turn) * 2.4, Math.sin(turn) * 2.4];
+  return Math.abs(groundHeight(tidy(around + a), along + l) - groundHeight(tidy(around - a), along - l)) > 2.2;
+};
+
 /** Every plant: { around, along, height, scale, turn, kind, district, shade, wood } in lists by kind. */
 export function placeTrees(fields, houses) {
   const random = seededRandom(77);
@@ -104,5 +111,5 @@ export function placeTrees(fields, houses) {
     const tall = index === 4 || index === 6 ? 0.6 : 0.15;
     put(random() < tall ? 'tall' : 'round', around, along, 0.75 + random() * 0.5);
   }
-  return plants.filter((plant) => !onTheRails(plant) && !lodgeNear(plant.around, plant.along, 6) && !stallNear(plant.around, plant.along, 5));
+  return plants.filter((plant) => !onTheRails(plant) && !hangsOverACliff(plant) &&!lodgeNear(plant.around, plant.along, 6) && !stallNear(plant.around, plant.along, 5));
 }

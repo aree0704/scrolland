@@ -18,7 +18,7 @@ const donkey = (kit) => {
   for (const x of [-0.1, 0.1]) kit.pill(0.055, 0.24, { at: [x, 2.05, -3.34], turn: [0.2, 0, -x * 2], paint: '#8a7f75' });
   for (const x of [-0.12, 0.12]) kit.ball(0.04, { at: [x, 1.82, -3.6], paint: '#1b1a22', sides: 6, rows: 5 });
   for (const x of [-0.2, 0.2]) for (const z of [-2.95, -2.1]) kit.pillar(0.09, 0.1, 0.85, { at: [x, 0, z], paint: '#8a7f75', sides: 7 });
-  kit.box(0.8, 0.1, 0.5, { at: [0, 1.38, -2.5], paint: '#d9281e' });
+  kit.box(0.8, 0.1, 0.5, { at: [0, 1.38, -2.5], paint: '#2f7f88' });
 };
 const LOADS = [
   (kit) => { kit.ball(1.05, { at: [0, 1.7, 0.4], scale: [0.9, 0.8, 1.2], paint: '#d9b04c', top: '#f4d98a' }); },

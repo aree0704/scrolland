@@ -4,7 +4,9 @@ import { AROUND } from '../rules/the-map-is-the-world-unrolled.js';
 import { landPaint } from '../drawing/land-shader.js';
 import { makesWay } from '../life/make-way-for-the-rider.js';
 import { shape } from '../models/shape-kit.js';
-import { CANAL_LENGTH, CANAL_RING } from '../routes/canal-rail-and-ropes.js';
+import { ROAD_LINES } from '../roads/road-curves.js';
+import { CANAL_LENGTH, CANAL_RING, RAIL_WAY } from '../routes/canal-rail-and-ropes.js';
+import { canalAlong } from '../world/land-features.js';
 
 const BOATS = 40;
 export const puntShape = () => shape((kit) => {
@@ -14,35 +16,68 @@ export const puntShape = () => shape((kit) => {
   kit.box(2.72, 0.1, 5.2, { at: [0, 0.58, 0], paint: '#2f7f88' });
   kit.box(2.2, 0.12, 4.7, { at: [0, 0.6, 0], paint: '#6d472a' });
 });
-const sailShape = () => shape((kit) => {
+const hullShape = () => shape((kit) => {
   kit.slab([[-0.9, 0], [0.9, 0], [1.2, 0.6], [-1.2, 0.6]], 4.6, { paint: '#fffaf0', top: '#efe0ba' });
-  // the wind lays mast and sails over: from overhead you look on the cloth, not on its edge
-  kit.group({ at: [0, 0.4, 0], turn: [0, 0, 0.62] }, () => {
-    kit.pillar(0.09, 0.06, 6, { paint: '#6d472a', sides: 6 });
-    kit.slab([[0, 0], [2.7, 0.1], [0, 4.8]], 0.08, { at: [0, 0.6, 0.1], turn: [0, Math.PI / 2, 0], paint: '#ffffff' });
-    kit.slab([[0, 0], [-1.6, 0.1], [0, 4]], 0.08, { at: [0, 0.6, 0], turn: [0, Math.PI / 2, 0], paint: '#f3dfae' });
-  });
 });
+/** Mast and sails, standing on the foot of the mast. */
+const rigShape = () => shape((kit) => {
+  kit.pillar(0.09, 0.06, 6, { paint: '#6d472a', sides: 6 });
+  kit.slab([[0, 0], [2.7, 0.1], [0, 4.8]], 0.08, { at: [0, 0.6, 0.1], turn: [0, Math.PI / 2, 0], paint: '#ffffff' });
+  kit.slab([[0, 0], [-1.6, 0.1], [0, 4]], 0.08, { at: [0, 0.6, 0], turn: [0, Math.PI / 2, 0], paint: '#f3dfae' });
+});
+/** The wind lays mast and sails over: from overhead you look on the cloth, not on its edge. */
+const LEAN = 0.62;
+
+/** Where bridges cross the canal, in points of its ring. */
+const BRIDGES = [...ROAD_LINES, RAIL_WAY].flatMap(({ line }) => {
+  let nearest = { gap: 6 };
+  line.forEach(([a, l]) => {
+    const around = ((a % AROUND) + AROUND) % AROUND;
+    const gap = Math.abs(l - canalAlong(around));
+    if (gap < nearest.gap) nearest = { gap, around };
+  });
+  if (nearest.around === undefined) return [];
+  return [CANAL_RING.reduce((best, [a], n) => (Math.abs(a - nearest.around) < Math.abs(CANAL_RING[best][0] - nearest.around) ? n : best), 0)];
+});
+/** How far the mast is laid down at this point of the ring: 0 under full sail, 1 below a bridge. */
+export function mastDown(point) {
+  const metres = CANAL_LENGTH / (CANAL_RING.length - 1);
+  const away = Math.min(...BRIDGES.map((n) => {
+    const gap = Math.abs(n - point);
+    return Math.min(gap, CANAL_RING.length - 1 - gap);
+  })) * metres;
+  const t = Math.max(0, Math.min(1, (26 - away) / 13));
+  return t * t * (3 - 2 * t);
+}
 
 /** Adds the boats. Returns { sail(time, share, wrapTo) }. */
 export function sailTheRegatta(stage) {
   const { scene } = stage;
   const scale = new THREE.Vector3();
-  const mesh = new THREE.InstancedMesh(sailShape(), landPaint({ vertexColors: true, bend: 'rigid', side: THREE.DoubleSide, glow: 0.12, defines: { SOFT: 1, THIN: 1 } }), BOATS);
-  mesh.frustumCulled = false;
-  mesh.visible = false;
+  const paint = landPaint({ vertexColors: true, bend: 'rigid', side: THREE.DoubleSide, glow: 0.12, defines: { SOFT: 1, THIN: 1 } });
+  const mesh = new THREE.InstancedMesh(hullShape(), paint, BOATS);
+  const rigs = new THREE.InstancedMesh(rigShape(), paint, BOATS);
   const tints = ['#ffffff', '#ffd98a', '#a9d3c8', '#f0b08a', '#b9cbe0'];
   const color = new THREE.Color();
-  for (let n = 0; n < BOATS; n++) mesh.setColorAt(n, color.set(tints[n % tints.length]));
-  scene.add(mesh);
+  for (const one of [mesh, rigs]) {
+    one.frustumCulled = false;
+    one.visible = false;
+    for (let n = 0; n < BOATS; n++) one.setColorAt(n, color.set(tints[n % tints.length]));
+    scene.add(one);
+  }
   const matrix = new THREE.Matrix4();
+  const rig = new THREE.Matrix4();
+  const lie = new THREE.Euler(0, 0, 0, 'XYZ');
+  const foot = new THREE.Vector3(0, 0.4, 0);
+  const furl = new THREE.Vector3(1, 1, 1);
+  const tilt = new THREE.Quaternion();
   const turn = new THREE.Quaternion();
   const up = new THREE.Vector3(0, 1, 0);
   return {
     sail(time, share, wrapTo, rider = null) {
-      mesh.visible = share > 0;
+      mesh.visible = rigs.visible = share > 0;
       if (!mesh.visible) return;
-      mesh.count = Math.max(1, Math.floor(share * BOATS));
+      mesh.count = rigs.count = Math.max(1, Math.floor(share * BOATS));
       for (let n = 0; n < mesh.count; n++) {
         const at = (((n / BOATS) * CANAL_LENGTH + time * (3 + (n % 5) * 0.12) + n * 3) % CANAL_LENGTH) / CANAL_LENGTH;
         const p = at * (CANAL_RING.length - 1.001);
@@ -57,8 +92,12 @@ export function sailTheRegatta(stage) {
         turn.setFromAxisAngle(up, -Math.atan2(a1 - a0, l1 - l0));
         matrix.compose(new THREE.Vector3(wrapTo(a), -0.7 + Math.sin(time * 1.5 + n) * 0.06, -l), turn, scale.setScalar(stage.tooClose(((a % AROUND) + AROUND) % AROUND, 1, l, 4) ? 0.001 : 1.6));
         mesh.setMatrixAt(n, matrix);
+        // before a bridge the sails are furled and the mast is laid down towards the stern; behind it they go up again
+        const down = mastDown(p);
+        furl.z = 1 - down * 0.92;
+        rigs.setMatrixAt(n, matrix.multiply(rig.compose(foot, tilt.setFromEuler(lie.set(down * 1.36, 0, LEAN * (1 - down))), furl)));
       }
-      mesh.instanceMatrix.needsUpdate = true;
+      mesh.instanceMatrix.needsUpdate = rigs.instanceMatrix.needsUpdate = true;
     },
   };
 }

@@ -4,6 +4,7 @@ import { landPaint } from '../drawing/land-shader.js';
 import { DISTRICTS } from './district-list.js';
 import { HOUSE_SHAPES } from './house-shapes.js';
 import { houseTrims } from './house-trims.js';
+import { standOnAPlinth } from './stand-on-a-plinth.js';
 import { TREE_SHAPES } from './tree-shapes.js';
 
 const SQUARE = 160;
@@ -43,7 +44,7 @@ function fillInstances(mesh, things, color) {
 /** Houses of eight kinds. */
 export function buildHouses(pieces, houses) {
   const paint = landPaint({ vertexColors: true, bend: 'rigid', printed: true, grainy: true });
-  const shapes = DISTRICTS.map((district) => HOUSE_SHAPES[district.id]());
+  const shapes = DISTRICTS.map((district) => standOnAPlinth(HOUSE_SHAPES[district.id]()));
   const trims = DISTRICTS.map((district) => houseTrims(district.id));
   for (const [name, list] of bySquare(houses, (house) => house.kind)) {
     const [i, j, kind] = name.split(',').map(Number);

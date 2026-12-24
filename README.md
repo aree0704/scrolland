@@ -110,6 +110,7 @@ number that goes from 1 (a closed tube) to 0 (a flat sheet). Light and shadow ar
 | `cross-everywhere`, `press-anything` | Nobody falls out of the world or stays hanging, over the seam, through the middle, or with buttons pressed at random for hours. |
 | `walls-and-roofs`, `eye-and-walls` | Every wall stops you, every roof can be landed on, the camera never settles inside a house. |
 | `nothing-on-the-road` | No triangle of any model sticks into the room a rider needs on a road, a trolley on the rails or a punt on the canal. |
+| `nothing-floats` | Lists what stands on the land with air under its foot or a corner hanging over a slope. |
 | `look-and-find` | All 16 hidden things can be reached, and each wood can be read from the roads. |
 | `see-the-changes`, `eyes-follow-the-change` | Each of the 24 changes can be seen from nearby and from the far side, and the view finds it. |
 | `doors-with-lamp-hours`, `watch-the-goose` | No door keeps you waiting for long, and the other carrier crosses your picture. |

@@ -19,10 +19,12 @@ const WATCH = `
 `;
 const server = await serveFolder(join(fileURLToPath(new URL('..', import.meta.url)), 'game'));
 const browser = await openBrowser({ width: 480, height: 300 });
+let looked = 0;
 const look = async (words, code, mayHold = false) => {
   const { programs, bytes, largest, play } = await browser.evaluate(`(async () => { const { day } = scrolland; takeSent(); const started = performance.now(); await (async () => { ${code} })(); return { ...takeSent(), play: performance.now() - started }; })()`);
   const isHitch = !mayHold && (programs > 0 || bytes > 12e6);
-  console.log(`${isHitch ? 'HITCH' : 'ok   '} ${words}: ${programs} shaders, ${(bytes / 1e6).toFixed(1)} MB sent (largest ${largest || 'nothing'}), ${play.toFixed(0)} ms`);
+  looked += 1;
+  if (isHitch || mayHold) console.log(`${isHitch ? 'HITCH' : 'ok   '} ${words}: ${programs} shaders, ${(bytes / 1e6).toFixed(1)} MB sent (largest ${largest || 'nothing'}), ${play.toFixed(0)} ms`);
   if (isHitch) process.exitCode = 1;
 };
 try {
@@ -47,6 +49,7 @@ try {
   for (const id of changes) await look(`the change ${id}`, `day.game.land.changes['${id}'] = 1; day.show(0.016); day.time += 0.016; day.show(0.016);`);
   for (const [a, l] of [[60, 200], [400, 500], [744, 330], [1000, 800], [150, 1100], [700, 1300]]) await look(`round the land at ${a}, ${l}`, `Object.assign(day.game.rider, { around: ${a}, along: ${l}, height: 40 }); day.camera.settle(day.game.rider, day.look); day.show(0.016);`);
   await look('high in the middle', 'Object.assign(day.game.rider, { height: 190, mode: "air", wings: 1 }); day.camera.settle(day.game.rider, day.look); day.show(0.016);');
+  console.log(`${looked} moments looked at`);
 } finally {
   await browser.close();
   server.close();
