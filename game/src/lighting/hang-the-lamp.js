@@ -62,12 +62,14 @@ export function hangTheLamp(scene) {
   const brass = landPaint({ vertexColors: true, glow: 0.5, clear: 0.5 });
   const cage = new THREE.Mesh(lantern(), brass);
   const glass = new THREE.Mesh(new THREE.SphereGeometry(5.4, 32, 20), new THREE.MeshBasicMaterial({ color: new THREE.Color(5.2, 4.4, 2.9) }));
-  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: softDisc(), color: new THREE.Color(1.1, 0.9, 0.55), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.55 }));
-  halo.scale.set(95, 95, 1);
-  const wire = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, ALONG, 8).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#6c6152' }));
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: softDisc(), color: new THREE.Color(1.1, 0.9, 0.55), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.5 }));
+  halo.scale.set(90, 90, 1);
+  const wire = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, ALONG, 8).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#c9b183' }));
   wire.position.set(0, RADIUS, -ALONG / 2);
   const lamp = new THREE.Group();
   lamp.add(glass, halo);
+  lamp.scale.setScalar(2.4);
+  cage.scale.setScalar(2.4);
   const ends = [[0, false], [ALONG, true]].map(([along, bright]) => {
     const paper = new THREE.Mesh(new THREE.CircleGeometry(RADIUS + 1, 96), new THREE.MeshBasicMaterial({ map: endPaper(bright), side: THREE.DoubleSide, color: bright ? new THREE.Color(1.15, 1.12, 1.05) : new THREE.Color(0.8, 0.8, 0.8) }));
     paper.position.set(0, RADIUS, -along);

@@ -5,7 +5,7 @@
  * that must arrive before this one is written.
  */
 const list = [
-  { id: 'miller', to: 'THE MILLER', place: 'The Great Mill, Windrow', people: 'hare', at: [633, 381], stamps: 12, change: 'canal-fills', words: 'Dear Miller, the ditch behind my house has been dry for nine years. Please open the sluice.' },
+  { id: 'miller', to: 'THE MILLER', place: 'The Great Mill, Windrow', people: 'hare', at: [606, 402], stamps: 12, change: 'canal-fills', words: 'Dear Miller, the ditch behind my house has been dry for nine years. Please open the sluice.' },
   { id: 'bridge-keeper', to: 'THE BRIDGE-KEEPER', place: 'West Quay, Longspan', people: 'otter', at: [871, 338], stamps: 10, change: 'bridge-street', words: 'You can put it down now. We have all stopped quarrelling.' },
   { id: 'forester', to: 'THE FORESTER', place: 'Low Meadow, Helter', people: 'ram', at: [74, 424], stamps: 8, change: 'the-avenue', words: 'From overhead your wood looks like a wall. Could it be a door?' },
   { id: 'rope-maker', to: 'THE ROPE-MAKER', place: 'Quarry Floor, Tierwick', people: 'badger', at: [337, 332], stamps: 10, change: 'rope-crane-bridge', words: 'How long is a piece of string? Long enough to reach my sister, I hope. She lives above you.' },
@@ -34,5 +34,5 @@ const list = [
 export const LETTERS = Object.fromEntries(list.map((letter) => [letter.id, { after: [], ...letter, around: letter.at[0], along: letter.at[1] }]));
 export const LETTER_COUNT = list.length;
 
-/** The three letters that wait in the post office on the first morning. */
-export const FIRST_LETTERS = ['miller', 'forester', 'rope-maker', 'bridge-keeper'];
+/** The four letters in the satchel on the first morning; the first is a short ride away. */
+export const FIRST_LETTERS = ['forester', 'miller', 'rope-maker', 'bridge-keeper'];

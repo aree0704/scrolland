@@ -35,8 +35,9 @@ const FINISH = /* glsl */ `
     c = mix(c, c * vec3(.22, .2, .26), edge * uInk);
     c += texture2D(uBloom, vUv).rgb * uSoft;
     c = tone(c); vec2 q = vUv - .5; c *= 1. - dot(q, q) * .22;
-    c = mix(vec3(dot(c, vec3(.3, .59, .11))), c, 1.1);
-    gl_FragColor = vec4(toScreen(clamp(c, 0., 1.)), 1.);
+    c = max(mix(vec3(dot(c, vec3(.3, .59, .11))), c, 1.24), 0.);
+    vec3 s = toScreen(clamp(c, 0., 1.)); s = mix(s, s * s * (3. - 2. * s), .34);
+    gl_FragColor = vec4(s, 1.);
   }`;
 
 const pass = (fragmentShader, uniforms) => new THREE.ShaderMaterial({ vertexShader: PLAIN, fragmentShader, uniforms, depthTest: false, depthWrite: false });

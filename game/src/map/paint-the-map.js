@@ -41,7 +41,15 @@ function paintBareGround(sheet) {
       const patch = layeredNoise(around, along, 40, 2, 51);
       color = mix(color, patch > 0 ? [255, 246, 200] : [60, 90, 60], Math.abs(patch) * 0.2);
       const inQuarry = Math.hypot(wayRound(QUARRY.around, around), along - QUARRY.along) < QUARRY.foot;
-      color = mix(color, stones[index], Math.max(0, Math.min(1, (steep - (inQuarry ? 0.5 : 0.85)) * 2.4)));
+      // steep ground shows its layers, light and dark by turns, like the edge of a stack of paper
+      const bare = Math.max(0, Math.min(1, (steep - (inQuarry ? 0.42 : 0.85)) * 2.4));
+      if (bare > 0) {
+        const layer = (groundHeight(around, along) + layeredNoise(around, along, 30, 2, 77) * 5) / 4.6;
+        const band = Math.abs((layer % 2) - 1);
+        const edge = Math.max(0, 1 - Math.abs((layer % 1) - 0.5) * 9);
+        const stone = mix(mix(stones[index], [255, 244, 214], 0.34), mix(stones[index], [132, 62, 34], 0.16), band > 0.5 ? 1 : 0);
+        color = mix(color, mix(stone, [92, 52, 34], edge * 0.2), bare);
+      }
       const { best } = bankDistance(around, along);
       if (best > -5) color = mix(color, sand, Math.min(1, (best + 5) / 3.5) * 0.85);
       const at = (j * wide + i) * 4;

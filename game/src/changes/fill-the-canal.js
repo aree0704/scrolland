@@ -12,7 +12,7 @@ const ACROSS = [[-1, 0], [-0.7, 0.35], [-0.3, 0.8], [0.3, 0.8], [0.7, 0.35], [1,
 /** Adds the ribbon of water, hidden until it fills, and the sluice gate. Returns { fill(share) }. */
 export function fillTheCanal(pieces) {
   const level = { value: 0 };
-  const paint = landPaint({ vertexColors: true, defines: { WATER: 1, FILLING: 1 }, uniforms: { uFill: level }, printed: true });
+  const paint = landPaint({ vertexColors: true, defines: { WATER: 1, FILLING: 1 }, uniforms: { uFill: level }, clear: 0.55 });
   const made = [];
   const chunk = 32;
   for (let from = 0; from < CANAL_RING.length - 1; from += chunk) {

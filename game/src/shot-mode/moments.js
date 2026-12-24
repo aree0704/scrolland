@@ -23,13 +23,15 @@ export const MOMENTS = {
   cover({ day, wish, playOn, rideOn, quiet }) {
     const { game } = day;
     game.post.inHand = 'miller';
-    day.look.yaw = wish('yaw', -0.2);
-    day.look.pitch = wish('pitch', 0.22);
-    const stop = wish('stop', 176);
-    playOn(rideOn, ({ rider }) => rider.around > stop && rider.around < 600 && rider.along > 200);
+    day.look.yaw = wish('yaw', 0.2);
+    day.look.pitch = wish('pitch', 0.25);
+    Object.assign(game.rider, { around: 15, along: 70, height: groundHeight(15, 70), heading: 0.1 });
+    const stop = wish('stop', 84);
+    playOn(rideOn, ({ rider }) => rider.along > stop, 20);
     game.askAgain = 0;
     playOn(rideOn, null, 0.1);
-    gooseBeside(day, { right: wish('gx', 6), ahead: wish('gz', 9), high: wish('gy', 5.5), heading: wish('gh', 0.1), up: 6, bank: wish('gb', 0.3) });
+    game.time = Math.max(game.time, 20);
+    gooseBeside(day, { right: wish('gx', 4), ahead: wish('gz', 9), high: wish('gy', 7), heading: wish('gh', 0.1), up: 6, bank: wish('gb', 0.3) });
     day.gooseHead = 0.6;
     quiet();
   },
@@ -43,7 +45,7 @@ export const MOMENTS = {
     day.play(idle(), 0.1);
     day.camera.settle(game.rider, day.look);
     day.map.wanted = true;
-    const stop = wish('open', 0.62);
+    const stop = wish('open', 0.46);
     for (let t = 0; t < 3 && day.map.open < stop; t += 1 / 60) day.play(idle(), 1 / 60);
     quiet();
   },
@@ -52,41 +54,46 @@ export const MOMENTS = {
   leap({ day, wish, playOn, letter, quiet }) {
     const { game } = day;
     morning(game);
-    const mark = landmarkById.needle;
-    const door = letter('chalk-cutter');
-    game.post.satchel = ['chalk-cutter', 'station-master', 'cider-maker'];
-    game.post.inHand = 'chalk-cutter';
-    Object.assign(game.rider, { around: mark.top[0], along: mark.top[1] - 2, height: topHeight(mark), spring: 1, heading: Math.PI });
+    const mark = landmarkById.hill;
+    const door = letter('bee-keeper');
+    game.post.satchel = ['bee-keeper', 'compass-warden', 'smoker'];
+    game.post.inHand = 'bee-keeper';
+    Object.assign(game.rider, { around: mark.top[0], along: mark.top[1] + 1, height: topHeight(mark), spring: 1, heading: 0, speed: 0 });
     day.camera.settle(game.rider, day.look);
     playOn(() => ({ ...idle(), leap: true }), null, 0.6);
-    const high = wish('high', 120);
+    const high = wish('high', 185);
     let crossed = false;
-    playOn(({ rider }) => (rider.mode === 'air' ? flyTo(rider, door) : idle()), ({ rider }) => {
+    // nose down along the land until the middle is passed, then the wings go out
+    playOn(({ rider }) => ({ ...idle(), push: 1, leapNow: crossed && !rider.wantsWings }), ({ rider }) => {
       crossed ||= Math.abs(wayRound(mark.around, rider.around)) > 320;
       return crossed && rider.height < high && rider.wings > 0.95;
-    });
-    day.look.yaw = wish('yaw', 0);
-    day.look.pitch = wish('pitch', 0);
-    playOn(({ rider }) => flyTo(rider, door), null, 0.7);
-    gooseBeside(day, { right: wish('gx', -9), ahead: wish('gz', 12), high: wish('gy', 4), heading: wish('gh', -0.1), up: -2, bank: wish('gb', -0.35) });
+    }, 60);
+    day.look.yaw = wish('yaw', -0.2);
+    day.look.pitch = wish('pitch', 0.12);
+    playOn(() => ({ ...idle(), turn: wish('turn', 0.25) }), null, 0.9);
+    gooseBeside(day, { right: wish('gx', 6), ahead: wish('gz', 6), high: wish('gy', 4), heading: wish('gh', -0.1), up: -2, bank: wish('gb', -0.35) });
     quiet();
   },
 
-  /** On foot at the miller's door while the canal fills overhead. */
-  change({ day, wish, playOn, rideOn, letter, quiet }) {
+  /** On foot at the miller's door while the canal fills all the way round the world. */
+  change({ day, wish, wishes, playOn, rideOn, letter, quiet }) {
     const { game } = day;
-    const door = letter('miller');
-    game.post.inHand = 'miller';
-    playOn(rideOn, ({ rider }) => day.distanceTo(door) < 34 && rider.around > 500);
-    playOn(({ rider }) => goStraightTo(rider, door, 5), () => game.post.delivered.includes('miller'), 30);
+    const id = wishes.who ?? 'miller';
+    const door = letter(id);
+    game.post.inHand = id;
+    playOn(rideOn, () => day.distanceTo(door) < 34);
+    playOn(({ rider }) => goStraightTo(rider, door, 5), () => game.post.delivered.includes(id), 30);
+    if (id !== 'miller') game.post.inHand = 'miller';
     playOn(() => ({ ...idle(), push: -1 }), null, 0.6);
     playOn((_, t) => ({ ...idle(), mount: t === 0 }), null, 0.3);
     playOn(() => idle(), null, wish('wait', 11));
-    game.rider.heading = wish('face', 0);
-    day.camera.frame.yaw = wish('yaw', 0);
+    game.rider.heading = wish('face', -0.5);
+    day.camera.frame.yaw = wish('yaw', -0.2);
     day.look.pitch = wish('pitch', 0.2);
     playOn(() => idle(), null, 1.2);
     quiet();
+    // the headline of the delivery stays up while the water runs
+    day.page.news.left = 5;
   },
 };
 

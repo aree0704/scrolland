@@ -23,17 +23,27 @@ export class PlateOverTheAddress {
     const turn = (wayRound(rider.around, letter.around) / RADIUS) * (180 / Math.PI);
     const seen = camera.view({ around: letter.around, along: letter.along, height }, 4);
     const [w, h] = [window.innerWidth, window.innerHeight];
-    write(this.far, `${metres(away)} ${whereItHangs(turn)}`);
+    write(this.far, `${metres(away)} ${whereItHangs(turn, rider.height)}`);
     const isSeen = seen.shown && seen.y > h * 0.1 && seen.y < h * 0.84;
     write(this.who, isSeen ? `NEXT LETTER: ${letter.to}` : `NEXT LETTER: ${letter.to} · HOLD V TO LOOK UP`);
     this.plate.classList.toggle('away', !isSeen);
     // out of the picture the plate waits at the edge on the side where the address is
     const half = this.plate.offsetWidth / 2 || 120;
-    const x = isSeen ? seen.x : w / 2 + Math.sign(turn) * (Math.abs(turn) > 150 ? 0 : w * 0.2);
+    let x = isSeen ? seen.x : w / 2 + Math.sign(turn) * (Math.abs(turn) > 150 ? 0 : w * 0.2);
     const tall = this.plate.offsetHeight || 60;
     const stem = h * 0.032;
-    const y = isSeen ? seen.y - stem : h * 0.2;
+    let y = isSeen ? seen.y - stem : h * 0.2;
     const below = isSeen && y - tall < h * 0.085;
+    // the plate never covers the rider: it steps aside, then has no stem
+    const you = camera.view({ around: rider.around, along: rider.along, height: rider.height }, 1.3);
+    const wide = h * 0.13;
+    let aside = false;
+    if (isSeen && !below && Math.abs(you.x - x) < half + wide && y > you.y - h * 0.24 && y - tall < you.y + h * 0.16) {
+      aside = true;
+      x = you.x + (seen.x <= you.x ? -1 : 1) * (half + wide * 1.5);
+      y = Math.min(y, you.y - h * 0.02);
+    }
+    this.plate.classList.toggle('aside', aside);
     this.plate.classList.toggle('below', below);
     this.plate.style.left = `${Math.max(half + 8, Math.min(w - half - 8, x)).toFixed(1)}px`;
     this.plate.style.top = `${(below ? seen.y + stem : y).toFixed(1)}px`;

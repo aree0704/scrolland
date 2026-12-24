@@ -34,7 +34,7 @@ export class TheWaysAndTheirCost {
   }
 
   priceOf(option) {
-    if (option.kind === 'leap' && !option.high && option.climb) return `NEED ${option.need}\u00a0m OF HEIGHT: ${option.climb.name.toUpperCase()}`;
+    if (option.kind === 'leap' && !option.high && option.climb) return `NEED ${option.need}\u00a0m UP: ${option.climb.name.toUpperCase().replace(/^THE /, '')}`;
     return option.cost.replace(/(\d) (m|s|min)\b/g, '$1\u00a0$2');
   }
 }

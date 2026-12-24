@@ -21,6 +21,12 @@ export function printTheNames() {
     sheet.acrossSeam(around - wide, around + wide, () => {
       pen.translate(px(around), py(along));
       pen.rotate(Math.PI);
+      // blue holds a pale rim round each letter, red the ink itself
+      pen.lineJoin = 'round';
+      pen.strokeStyle = '#00f';
+      pen.lineWidth = size * perMetre * 0.13;
+      pen.strokeText(district.name, 0, 0);
+      pen.fillStyle = '#f0f';
       pen.fillText(district.name, 0, 0);
     });
   }

@@ -1,13 +1,14 @@
 // Opens the drawing stage: renderer, scene, fixed pieces, shadows and the final picture, and draws one frame when asked.
 import * as THREE from 'three';
-import { AROUND, RADIUS, wayRound } from '../rules/the-map-is-the-world-unrolled.js';
+import { AROUND, RADIUS, rollTheMapIntoATube, wayRound } from '../rules/the-map-is-the-world-unrolled.js';
 import { FinalPicture } from './final-picture.js';
 import { HeightShadows } from './height-shadows.js';
 import { shared } from './land-shader.js';
 import { WrappedPieces } from './wrapped-pieces.js';
 
-const AIR = 0.00088;
+const AIR = 0.0007;
 const REACH = 760;
+const spot = { x: 0, y: 0, z: 0 };
 const rolledAir = new THREE.Color(0.6, 0.77, 0.84);
 const tableTop = new THREE.Color(0.5, 0.66, 0.7);
 
@@ -48,6 +49,12 @@ export function openTheStage(canvas, { still = false } = {}) {
 
   /** The copy of a place that lies nearest to the middle of what is drawn. */
   stage.nearCopy = (around, centre) => centre + wayRound(((centre % AROUND) + AROUND) % AROUND, around);
+
+  /** Is a thing so near the eye that it would fill the picture? Such things duck. */
+  stage.tooClose = (around, height, along, reach) => {
+    rollTheMapIntoATube(around, height + 1, along, stage.roll, stage.middle, spot);
+    return Math.hypot(spot.x - camera.position.x, spot.y - camera.position.y, spot.z - camera.position.z) < reach;
+  };
 
   /** Draws one frame through the stage camera; focus is where the sharp shadows are needed. */
   stage.draw = (focus) => {

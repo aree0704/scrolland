@@ -10,6 +10,7 @@ import { moveTheLandmarks } from '../landmarks/raise-the-landmarks.js';
 import { topHeight } from '../landmarks/landmark-list.js';
 import { LETTERS } from '../letters/letter-list.js';
 import { paintRoad } from '../map/paint-the-map.js';
+import { setTheTable } from '../map/the-table-under-the-map.js';
 import { OtherCarrier } from '../people/goose-on-her-round.js';
 import { LetterCarrier } from '../people/letter-carrier.js';
 import { poseTheRider } from '../people/pose-the-rider.js';
@@ -33,6 +34,7 @@ export class TheDay {
     this.line = new RedLine(stage.scene);
     this.lineAgain = new RedLine(stage.scene);
     this.beads = new BeadsOfTheLeap(stage.scene);
+    this.table = setTheTable(stage.scene);
     this.look = { yaw: 0, pitch: 0, turned: 0 };
     this.mapLook = { across: 0, along: 0, near: 0 };
     this.begin(null);
@@ -123,9 +125,10 @@ export class TheDay {
     let up = this.look.pitch * 0.6;
     if (letter && Math.abs(turn) < 0.2) {
       const across = wayRound(game.rider.around, letter.around) / RADIUS;
-      const way = Math.atan2(Math.sin(across), (letter.along - game.rider.along) / RADIUS) - game.rider.heading;
-      turn = Math.max(-0.95, Math.min(0.95, Math.atan2(Math.sin(way), Math.cos(way)) * 0.75));
-      up = Math.min(0.6, Math.abs(across) * 0.28);
+      // the eyes follow the road up its side of the world, not the short way through the air
+      const way = Math.atan2(across, (letter.along - game.rider.along) / RADIUS) - game.rider.heading;
+      turn = Math.max(-1.05, Math.min(1.05, Math.atan2(Math.sin(way), Math.cos(way)) * 0.85));
+      up = Math.min(0.5, Math.abs(across) * 0.2);
     }
     const ease = 1 - Math.exp(-seconds * 4);
     head.turn += (turn - head.turn) * ease;
@@ -144,6 +147,7 @@ export class TheDay {
     world.lamp.moveLamp(game.lamp.along);
     world.lamp.showEnds(!isOpen);
     world.changes.ropes.show(!isOpen);
+    this.table.show(this.map.open, this.map.roll);
     const redraw = world.changes.update(game, time, nearCopy);
     moveTheLandmarks(world.marks, time, world.changes.bridgeDown());
     world.life.live(game, time, rider.around);

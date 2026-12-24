@@ -1,0 +1,82 @@
+# SCROLLAND: the world is a rolled-up map, look up and pick your road | 8 districts, 8 landmarks to climb, 24 letters that change the map, 47 roads, 46 proven leaps, 16 hidden finds, 7 ways to travel
+
+An open world game for a desktop browser. **The one rule: the land is a map rolled into a tube, and you live on the
+inside.** Fields, rivers, towns and roads climb both walls and close over your head, upside down to you and right side up
+to the people who live there.
+
+- **Look up and you see where you are going.** The next address hangs over your head, and the way to it is a red line that
+  starts at your front wheel, climbs the wall of the world and runs across the ceiling.
+- **Down is wherever you stand.** Weight is full on the ground and nothing in the middle of the tube. The far side is a long
+  way round by road, or straight across: climb a landmark, leap, drift through the middle and come down on the other side.
+- **The map really is the world.** Press M and the whole land unrolls on to a table: the same hills, the same houses, the
+  same red line, and you still standing on it.
+
+![The road goes over your head](screenshots/1-cover-the-road-goes-over-your-head.jpg)
+
+## Play
+
+```
+node serve.ts
+```
+
+Then open http://localhost:8080. Everything is in this folder; nothing is loaded from the network.
+
+| Button | What it does |
+| --- | --- |
+| W S, arrows | pedal and brake; in the air nose down and nose up |
+| A D | steer, bank |
+| Space | hold and let go to leap (the wound spring decides how high); in the air it opens and shuts the wings |
+| M | unroll the world; drag to move the map, wheel to come nearer |
+| V, mouse | look up, look about |
+| E | climb a ladder, take the punt, the trolley or the rope, collect letters |
+| F | on or off the bicycle |
+| 1 to 4 | pick your road among the ways on offer |
+| Q, R, Shift, Esc | next letter, bell, stand on the pedals or run, pause and options |
+
+You are a letter carrier, a hare with a red bicycle that unfolds canvas wings. Four letters are in the satchel on the first
+morning. For the one in your hand the page shows every honest way with its real cost, worked out from the land, the
+changes so far and your load: by road, across (and how much height that needs), by canal, by rail, by rope. A fuller satchel
+pays better, but you pedal slower and need more height to cross.
+
+**Every letter changes the map for good.** The miller opens the sluice and a dry canal fills all the way round the world;
+the bridge-keeper lowers a drawbridge; the rope-maker strings a rope through the middle; the forester opens an avenue
+through the wood; Inkwell lights its windows; the sheep spell a word that only the other side can read.
+
+**Noticing pays.** Eight woods are pictures when seen from the far side: a fox, an arrow, a key. Hold one in view and the
+thing it points at begins to shine. A sun-lamp travels along the middle of the tube, so day is a place that moves: some doors
+open only in the light, some only after dark.
+
+## The land
+
+| District | Its people | Landmark |
+| --- | --- | --- |
+| Helter | rams | Helter Hill, a road wound round a hill |
+| Tierwick | badgers | The Tiers, a town built up the inside of a quarry, and its crane |
+| Windrow | hares | The Great Mill |
+| Longspan | otters | Bridge Street, a street that is a bridge |
+| Inkwell | magpies | The Quill |
+| Ringlet | pigs | The Pear, in an orchard of rings |
+| Quarters | herons | The Needle, on a compass laid in stone |
+| Midmeet | moles | The Meeting Viaduct, which stands on both sides of the world and joins in the middle |
+
+## How it is made
+
+The game runs on flat coordinates: `around` (which wraps), `along` and `height`. Physics, roads, routes and saving never
+hear about the tube; gravity is a function of height. Only the drawing bends the world, in one vertex shader with one
+number that goes from 1 (a closed tube) to 0 (a flat sheet). Light and shadow are worked out on the flat map and bent with it.
+
+- `game/src/rules/`: the rules of play, one mechanic to a file, without any drawing.
+- `game/src/world/`, `districts/`, `roads/`, `landmarks/`, `letters/`, `changes/`, `discovery/`, `people/`, `life/`: the land and
+  all that is on it, built in code. There are no picture or model files.
+- `game/src/drawing/`, `lighting/`, `camera/`, `map/`, `hud/`, `audio/`, `input/`, `saving/`, `title/`, `play/`, `shot-mode/`.
+- `node tools/prove.mjs` plays without drawing: it delivers all 24 letters by road and flies every leap from a landmark top to
+  a door on the far side with one, three and six letters. The count of proven leaps on the page is its result.
+- `node tools/shoot.mjs` draws the four pictures again (`CHROME=<path to a headless Chrome>`). The numbers in them are the
+  game's own state.
+
+## Libraries and typefaces
+
+- [three.js](https://threejs.org) 0.185.0, MIT, in `game/vendor/` (`three-LICENSE.txt`).
+- Alfa Slab One and Barlow Condensed from Fontsource 5.3.1, SIL Open Font License, in `game/vendor/fonts/` with their licences.
+
+All other code, models, textures and sounds were written for this game. Licence: see `LICENSE`.

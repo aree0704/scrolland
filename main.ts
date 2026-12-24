@@ -1,14 +1,17 @@
-// A working best-game-01 entry (Node 22, standard library only): the game is this directory's
-// game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
-// modules, no library and no network request), and the program hands it in. It copies game/ and
-// screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
-// judge reads, with the vendored make.fun library. A starting point, not a winner: Block Dodger, a
-// plain 2D canvas game where a paddle dodges falling blocks and catches coins, with a title screen,
-// score, lives and levels, game over and restart, flat colours and no sound. Build your own game
-// (any genre, any library you vendor under game/, or none), put your 3 or 4 PNG or JPEG screenshots
-// in screenshots/ (the first by name is the cover) and run it.
+// SCROLLAND, an open world game about one rule: the world is a map rolled into a tube, and you live
+// on the inside. You are a letter carrier with a bicycle that unfolds canvas wings; most addresses
+// hang over your head, and every letter you deliver changes the map for good. Choose the road round,
+// the canal, the rail, a rope through the middle, or climb a landmark and leap across.
 //
-// Serve it locally with `node serve.ts`, then open http://localhost:8080.
+// The game is this directory's game/ folder: plain static files that a desktop browser loads offline
+// (game/index.html, its own ES modules under game/src/, and three.js and two typefaces under
+// game/vendor/). This program (Node 22, standard library only) hands it in: it copies game/ and
+// screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
+// judge reads, with the vendored make.fun library. The four pictures in screenshots/ are drawn by the
+// game itself: tools/shoot.mjs opens the addresses in shots.json, where a scripted player plays to a
+// fixed step. tools/prove.mjs plays every letter and every leap without drawing.
+//
+// Play it with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
@@ -21,6 +24,16 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+
+/** The judge looks at three or four pictures, the cover first: stop here if one is missing, before anything is written. */
+function countThePictures(folder: string): number {
+  const pictures = existsSync(folder) ? readdirSync(folder).filter((name) => /^[1-4]-[a-z-]+\.jpg$/.test(name)).sort() : [];
+  if (pictures.length < 3 || pictures.length > 4 || !pictures[0]!.startsWith('1-')) {
+    throw new Error(`screenshots/ should hold 3 or 4 pictures, the cover named 1-...jpg; found ${pictures.join(', ') || 'none'} (run tools/shoot.mjs)`);
+  }
+  return pictures.length;
+}
+console.log(`Scrolland: handing in game/ and ${countThePictures(join(here, 'screenshots'))} screenshots`);
 
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });

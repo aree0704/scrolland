@@ -106,7 +106,9 @@ export function bringThePeople(stage) {
           const bob = step ? Math.abs(Math.sin(step)) * 0.09 : Math.sin(time * 2 + one.phase) * 0.015 + wave * Math.abs(Math.sin(time * 5 + one.phase)) * 0.1;
           tip.set(0, -facing, step ? Math.sin(step) * 0.07 : 0);
           turn.setFromEuler(tip);
-          matrix.compose(spot.set(stage.nearCopy(flat, centre), groundHeight(flat, along) + 0.12 + bob, -along), turn, size.setScalar(one.size));
+          const height = groundHeight(flat, along);
+          const ducks = stage.tooClose(flat, height, along, 4.2);
+          matrix.compose(spot.set(stage.nearCopy(flat, centre), height + 0.12 + bob, -along), turn, size.setScalar(ducks ? 0.001 : one.size));
           body.setMatrixAt(n, matrix);
           for (const side of [-1, 1]) {
             const up = wave && side > 0;

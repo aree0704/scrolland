@@ -18,16 +18,16 @@ export const DISTRICTS = [
   {
     id: 'windrow', name: 'WINDROW', around: 640, along: 340, people: 'hare', landmark: 'The Great Mill',
     ground: ['#ecc765', '#ddb14c', '#f3d98a', '#cf9f41'], wild: '#d8c06c', tree: ['#8b9a48', '#a5a350'],
-    roof: '#8a5a34', wall: '#f6ead0', fieldSize: 92, hedges: 0.45, ink: '#59401c', nameAt: [640, 536], nameSize: 58,
+    roof: '#8a5a34', wall: '#f6ead0', fieldSize: 92, hedges: 0.45, ink: '#59401c', nameAt: [636, 556], nameSize: 58,
   },
   {
     id: 'longspan', name: 'LONGSPAN', around: 960, along: 360, people: 'otter', landmark: 'Bridge Street',
     ground: ['#8cc3b2', '#73b0a2', '#a9d3c0', '#5f9c93'], wild: '#84b99f', tree: ['#4c8a78', '#6aa38a'],
-    roof: '#3f7f86', wall: '#f0ead6', fieldSize: 58, hedges: 0.4, ink: '#1f4a50', nameAt: [960, 560], nameSize: 50,
+    roof: '#3f7f86', wall: '#f0ead6', fieldSize: 58, hedges: 0.4, ink: '#1f4a50', nameAt: [972, 452], nameSize: 46,
   },
   {
     id: 'inkwell', name: 'INKWELL', around: 150, along: 1010, people: 'magpie', landmark: 'The Quill',
-    ground: ['#8fa6b3', '#7a93a3', '#aebfc4', '#64808f'], wild: '#8da7a4', tree: ['#46686f', '#5c7f80'],
+    ground: ['#7fa8cf', '#6690bd', '#a9c6df', '#4f7aa8'], wild: '#86b0bd', tree: ['#3f6f86', '#568c96'],
     roof: '#33465c', wall: '#dcdcd2', fieldSize: 52, hedges: 0.35, ink: '#1f2f44', nameAt: [150, 850], nameSize: 50,
   },
   {
@@ -37,12 +37,12 @@ export const DISTRICTS = [
   },
   {
     id: 'quarters', name: 'QUARTERS', around: 800, along: 1000, people: 'heron', landmark: 'The Needle',
-    ground: ['#ddd2b6', '#cdbf9f', '#e9e1ca', '#bbaa88'], wild: '#c9c49c', tree: ['#7f8f5c', '#97a26c'],
+    ground: ['#eadcae', '#dcc58a', '#f6ecce', '#cbb06e'], wild: '#d3cd94', tree: ['#7c9450', '#98a95c'],
     roof: '#a3a08f', wall: '#f4eedd', fieldSize: 70, hedges: 0.3, ink: '#4b4436', nameAt: [800, 822], nameSize: 48,
   },
   {
     id: 'midmeet', name: 'MIDMEET', around: 1118, along: 1010, people: 'mole', landmark: 'The Meeting Viaduct',
-    ground: ['#b9a7a0', '#a59089', '#cbbdb2', '#8f7b76'], wild: '#a7ad8c', tree: ['#66805a', '#7f9566'],
+    ground: ['#cf9f8c', '#bb8370', '#e0bda9', '#a56c5c'], wild: '#b3b483', tree: ['#61835a', '#7f9a5c'],
     roof: '#7d4f49', wall: '#e8d9c8', fieldSize: 64, hedges: 0.45, ink: '#432d2c', nameAt: [1118, 850], nameSize: 48,
   },
 ];

@@ -14,10 +14,10 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #cfe3ea; }
 /* a plate is a piece of printed paper with a double line round it */
 .plate { position: absolute; background: var(--paper); border: .14rem solid var(--ink); box-shadow: 0 .16rem 0 rgba(38, 37, 46, .4), inset 0 0 0 .16rem var(--paper), inset 0 0 0 .2rem rgba(38, 37, 46, .35); box-sizing: border-box; }
 
-.hook { position: absolute; top: .75rem; left: 50%; transform: translateX(-50%); font-size: 2.12rem; line-height: 1; color: #fffaf0; white-space: nowrap; text-shadow: 0 0 .12rem var(--ink), .09rem .09rem 0 var(--ink), -.09rem .09rem 0 var(--ink), .09rem -.09rem 0 var(--ink), -.09rem -.09rem 0 var(--ink), 0 .13rem 0 var(--ink), 0 .24rem .4rem rgba(20, 24, 34, .6); }
+.hook { position: absolute; top: .7rem; left: 50%; transform: translateX(-50%); font-size: 2.75rem; line-height: 1; color: #fffaf0; white-space: nowrap; text-shadow: 0 0 .12rem var(--ink), .09rem .09rem 0 var(--ink), -.09rem .09rem 0 var(--ink), .09rem -.09rem 0 var(--ink), -.09rem -.09rem 0 var(--ink), 0 .13rem 0 var(--ink), 0 .24rem .4rem rgba(20, 24, 34, .6); }
 .hook em { font-style: normal; color: #ffd24a; }
 
-.letter { left: 1rem; top: 1rem; width: 15.6rem; padding: .7rem .8rem .6rem; }
+.letter { left: 1rem; top: 4.4rem; width: 15.6rem; padding: .7rem .8rem .6rem; }
 .letter .to { font-size: 1.32rem; line-height: 1.02; margin: .12rem 3.4rem .2rem 0; }
 .letter .where { font-weight: 700; font-size: 1.08rem; }
 .letter .small { font-size: .98rem; margin-top: .3rem; opacity: .85; }
@@ -32,7 +32,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #cfe3ea; }
 .satchel i.empty { opacity: .28; background: transparent; }
 .satchel i.empty::after { background: none; }
 
-.smallmap { right: 1rem; top: 1rem; width: 12.4rem; padding: .34rem; }
+.smallmap { right: 1rem; top: 4.4rem; width: 12.4rem; padding: .34rem; }
 .smallmap canvas { display: block; width: 100%; }
 .smallmap .key { position: absolute; left: -.14rem; bottom: -1.62rem; background: var(--ink); color: #fffaf0; font-weight: 700; font-size: .98rem; padding: .2rem .5rem .24rem; }
 
@@ -65,9 +65,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #cfe3ea; }
 .address::after { content: ""; position: absolute; left: 50%; top: 100%; width: .22rem; margin-left: -.11rem; height: var(--stem, 1.6rem); background: #fffaf0; box-shadow: 0 0 0 .05rem var(--ink); }
 .address.below { transform: translate(-50%, 0); }
 .address.below::after { top: auto; bottom: 100%; }
-.address.away::after { display: none; }
+.address.away::after, .address.aside::after { display: none; }
 
-.news { left: 50%; top: 5.2rem; transform: translateX(-50%); padding: .7rem 1.5rem .8rem; text-align: center; max-width: 34rem; transition: opacity .3s; }
+.news { left: 50%; top: 5.2rem; transform: translateX(-50%); padding: .7rem 1.5rem .8rem; text-align: center; width: max-content; max-width: 38rem; transition: opacity .3s; }
 .news .title { font-size: 1.85rem; line-height: 1.05; color: var(--red); white-space: nowrap; }
 .news .note { font-size: 1.22rem; margin-top: .22rem; }
 .prompt { position: absolute; left: 50%; bottom: 3.4rem; transform: translateX(-50%); background: var(--ink); color: #fffaf0; padding: .42rem .9rem .5rem; font-weight: 700; font-size: 1.24rem; white-space: nowrap; }

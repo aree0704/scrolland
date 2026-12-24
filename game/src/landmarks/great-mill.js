@@ -29,7 +29,7 @@ const tower = () => shape((kit) => {
   kit.box(6.4, 8.4, 3, { at: [0, 0, 22.4], paint: '#8a5a34' });
   kit.box(4.6, 7, 3.3, { at: [0, 0, 22.6], paint: '#4f3420' });
   // the cap, like an upturned boat
-  kit.turned([[12.4, 0], [12.2, 2.4], [10.6, 7.4], [7.2, 12], [3.2, 14.8], [0.1, 15.6]], { at: [0, 63, 0], scale: [1, 1, 1.22], paint: '#8a5a34', top: '#b98247', sides: 20 });
+  kit.turned([[12.4, 0], [12.2, 2.4], [10.6, 7.4], [7.2, 12], [3.2, 14.8], [0.1, 15.6]], { at: [0, 63, 0], scale: [1, 1, 1.22], paint: '#1f4a7a', top: '#3b7ab4', sides: 20 });
   kit.pillar(12.9, 12.9, 1.4, { at: [0, 62, 0], scale: [1, 1, 1.2], paint: '#f7edd6', sides: 20 });
   kit.pillar(2.4, 1.9, 9, { at: [0, 69, 15], turn: [Math.PI / 2, 0, 0], paint: '#5d3f26', centred: true });
   kit.turned([[0.5, 0], [0.9, 1.4], [0.1, 6]], { at: [0, 78, 0], paint: '#d9a441', sides: 8 });
@@ -47,9 +47,11 @@ const sails = () => shape((kit) => {
       for (let y = 8; y <= 44; y += 4) kit.box(9.6, 0.42, 0.42, { at: [4.3, y, 0], paint: '#6d472a' });
       for (const x of [4.6, 9]) kit.box(0.42, 37, 0.42, { at: [x, 7.6, 0], paint: '#6d472a' });
       kit.group({ at: [4.9, 7.8, 0.3], turn: [0, 0.16, 0] }, () => {
-        kit.box(8.2, 36.4, 0.25, { paint: '#fffaf0', top: '#f3e6c8' });
-        for (let y = 6; y < 36; y += 6) kit.box(8.3, 0.35, 0.4, { at: [0, y, 0], paint: '#dcc594' });
+        for (let y = 0; y < 36; y += 9) kit.box(8.6, 9.1, 0.25, { at: [0, y, 0], paint: (y / 9) % 2 ? '#24578c' : '#fffdf6' });
+        for (let y = 4.5; y < 36; y += 9) kit.box(8.7, 0.35, 0.4, { at: [0, y, 0], paint: '#c9a868' });
       });
+      // the leading boards on the other side of the arm
+      kit.box(2.6, 36.4, 0.3, { at: [-2.1, 7.8, 0.2], paint: '#fffdf6' });
     });
   }
 });
@@ -58,6 +60,6 @@ const sails = () => shape((kit) => {
 export function buildGreatMill() {
   return [
     { geometry: tower(), at: [0, 0, 0], reach: 80 },
-    { geometry: sails(), at: [0, 69, 21], reach: 52, turns: { axis: 'z', speed: -0.32 } },
+    { geometry: sails(), at: [0, 69, 21], reach: 54, turns: { axis: 'z', speed: -0.32 } },
   ];
 }

@@ -74,7 +74,8 @@ export function sendOutTheCarts(stage) {
           const lean = Math.atan2(heights[i + 1] - heights[i], 4) * (back ? -1 : 1);
           turn.setFromEuler(tip.set(lean, -facing, Math.sin(time * 5 + n) * 0.012));
           const flat = ((a % AROUND) + AROUND) % AROUND;
-          matrix.compose(new THREE.Vector3(stage.nearCopy(flat, centre), heights[i] + (heights[i + 1] - heights[i]) * t + 0.1, -l), turn, new THREE.Vector3(1.15, 1.15, 1.15));
+          const height = heights[i] + (heights[i + 1] - heights[i]) * t + 0.1;
+          matrix.compose(new THREE.Vector3(stage.nearCopy(flat, centre), height, -l), turn, new THREE.Vector3().setScalar(stage.tooClose(flat, height, l, 5.5) ? 0.001 : 1.15));
           mesh.setMatrixAt(n, matrix);
         });
         mesh.instanceMatrix.needsUpdate = true;

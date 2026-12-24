@@ -1,5 +1,6 @@
 [
-  { "name": "1-start.jpg", "query": "?shot=start&seed=1" },
-  { "name": "2-play.jpg", "query": "?shot=play&seed=1" },
-  { "name": "3-end.jpg", "query": "?shot=end&seed=1" }
+  { "name": "1-cover-the-road-goes-over-your-head.jpg", "query": "?shot=cover&seed=1" },
+  { "name": "2-the-world-unrolls-into-its-map.jpg", "query": "?shot=map&seed=1" },
+  { "name": "3-the-leap-through-the-weightless-middle.jpg", "query": "?shot=leap&seed=1" },
+  { "name": "4-a-letter-fills-the-canal-round-the-world.jpg", "query": "?shot=change&seed=1" }
 ]

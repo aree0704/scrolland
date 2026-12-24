@@ -10,6 +10,7 @@ export const CROSSINGS = {
   chalk: [446, 292, 'Chalk Corner'],
   halt: [556, 336, 'Windrow Halt'],
   mill: [636, 372, 'Mill Yard'],
+  millDoor: [601, 400, 'Mill Door'],
   barns: [744, 356, 'Long Barns'],
   quayW: [866, 330, 'West Quay'],
   quayE: [1050, 330, 'East Quay'],
@@ -82,6 +83,7 @@ export const ROADS = [
   { id: 'ring-c4', from: 'cutEnd', to: 'inkEnd', via: [[1210, 1294], [1330, 1256]], width: 6 },
   { id: 'last-road', from: 'inkEnd', to: 'lastPage', via: [[190, 1340]], width: 5 },
   { id: 'back-lane', from: 'post', to: 'gate', via: [[96, 84], [176, 150]], width: 5 },
+  { id: 'mill-lane', from: 'mill', to: 'millDoor', via: [[610, 378]], width: 5 },
   { id: 'far-lane', from: 'barns', to: 'chalk', via: [[700, 232], [590, 190], [498, 216]], width: 5 },
   // roads that only exist once their letter is delivered
   { id: 'the-avenue', from: 'meadow', to: 'ink', via: [[118, 540], [148, 720]], width: 8, needs: 'the-avenue' },

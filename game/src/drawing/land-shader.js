@@ -24,7 +24,7 @@ export const shared = {
   uShadeOn: { value: 0 },
   uPrint: { value: blank },
   uPrintInk: { value: new THREE.Color('#2b2a33') },
-  uPrintStrength: { value: 0.72 },
+  uPrintStrength: { value: 0.86 },
   uGrain: { value: blank },
   uTownLights: { value: 1 },
   uSheetHalf: { value: 1e6 },
@@ -144,11 +144,17 @@ void main() {
     vec3 w1 = texture2D(uGrain, here * .045 + vec2(t * .012, t * .019)).rgb, w2 = texture2D(uGrain, here * .11 - vec2(t * .021, t * .013)).rgb;
     n = normalize(vec3((w1.g + w2.g - 1.) * .5, 1., (w1.b + w2.b - 1.) * .5));
     paint = mix(vec3(.16, .52, .55), vec3(.035, .27, .35), smoothstep(.0, 1., shore));
-    float foam = smoothstep(.16, .02, shore + (w1.r - .5) * .12); paint = mix(paint, vec3(.86, .95, .92), foam * .75); gloss = .9;
+    float foam = smoothstep(.16, .02, shore + (w1.r - .5) * .12);
+    #ifdef FILLING
+      // a white wave runs at the head of the water until the two ends meet
+      foam = max(foam * .7, uFill < .995 ? smoothstep(.022, .004, uFill - abs(vUv.x) + (w2.r - .5) * .012) : 0.); paint = mix(paint, vec3(.07, .5, .66), .5);
+    #endif
+    paint = mix(paint, vec3(.86, .95, .92), foam * .75); gloss = .9;
   #endif
   #ifdef PRINTED
-    float ink = texture2D(uPrint, here / SIZE).r; ink = smoothstep(.44, .56, ink) * smoothstep(.15, .6, n.y) * smoothstep(40., 170., away);
-    paint = mix(paint, uPrintInk * .55 + paint * .12, ink * uPrintStrength);
+    vec3 print = texture2D(uPrint, here / SIZE).rgb; float seen = smoothstep(.15, .6, n.y) * smoothstep(40., 170., away);
+    float ink = smoothstep(.44, .56, print.r) * seen, rim = smoothstep(.4, .6, print.b) * seen;
+    paint = mix(paint, vec3(.98, .94, .82), rim * .62); paint = mix(paint, uPrintInk * .5 + paint * .08, ink * uPrintStrength);
   #endif
   float shade = landShade(vFlat, n); float face = max(dot(n, uSun), 0.);
   #ifdef SOFT

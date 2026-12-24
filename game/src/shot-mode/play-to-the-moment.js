@@ -9,7 +9,8 @@ const STEP = 1 / 60;
 export function playToTheMoment(day, name, wishes = {}) {
   const moment = MOMENTS[name];
   day.begin(null);
-  day.time = 40;
+  // the seed sets the clock of everything that moves by itself: carts, geese, sails and walkers
+  day.time = Number(wishes.time ?? 130 + (Number(wishes.seed ?? 1) - 1) * 37);
   day.page.hookLeft = 1e9;
   Object.assign(day.look, { yaw: 0, pitch: 0 });
   const tools = {

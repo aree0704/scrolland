@@ -40,9 +40,10 @@ export function lettersWaiting(post, letters) {
     && (letter.after ?? []).every((id) => post.delivered.includes(id)));
 }
 
-/** How far round the tube an address is: 'OVER YOUR HEAD', 'UP THE WALL' or 'ON YOUR SIDE'. */
-export function whereItHangs(degreesRound) {
+/** How far round the tube an address is: 'OVER YOUR HEAD', 'UP THE WALL', 'ON YOUR SIDE', or 'BELOW YOU' in the air. */
+export function whereItHangs(degreesRound, height = 0) {
   const turn = Math.abs(degreesRound);
+  if (height > 60 && turn < 100) return 'BELOW YOU';
   if (turn > 118) return 'OVER YOUR HEAD';
   return turn > 48 ? 'UP THE WALL' : 'ON YOUR SIDE';
 }

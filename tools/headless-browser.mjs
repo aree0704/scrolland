@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = fileURLToPath(new URL('..', import.meta.url));
+let opened = 0;
 
 /** The browser to run: the CHROME variable, else the path kept in the ignored work folder. */
 function browserPath() {
@@ -16,7 +17,7 @@ function browserPath() {
 
 /** Opens a browser window of the given size and resolves to a small page driver. */
 export async function openBrowser({ width = 1280, height = 800 } = {}) {
-  const profile = join(here, '.work', `profile-${process.pid}-${Math.floor(performance.now())}`);
+  const profile = join(here, '.work', `profile-${process.pid}-${++opened}`);
   mkdirSync(profile, { recursive: true });
   const child = spawn(browserPath(), [
     '--no-sandbox', '--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--hide-scrollbars', '--mute-audio',
@@ -102,11 +103,13 @@ export async function openBrowser({ width = 1280, height = 800 } = {}) {
       return Buffer.from(shot.data, 'base64');
     },
     async close() {
-      const ended = new Promise((done) => child.on('exit', done));
-      await send('Browser.close').catch(() => {});
-      const timer = setTimeout(() => child.kill('SIGKILL'), 4000);
+      // the browser may go before it answers, so only its end is waited for, and not for long
+      const ended = new Promise((done) => (child.exitCode === null && child.signalCode === null ? child.on('exit', done) : done()));
+      const timer = setTimeout(() => child.kill('SIGKILL'), 3000);
+      send('Browser.close').catch(() => {});
       await ended;
       clearTimeout(timer);
+      socket.close();
       rmSync(profile, { recursive: true, force: true, maxRetries: 4 });
     },
   };

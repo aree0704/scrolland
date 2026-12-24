@@ -22,7 +22,7 @@ function shotList() {
     return queries.map((query, i) => ({ name: `${names[i] ?? `free-${i}`}.jpg`, query }));
   }
   const all = JSON.parse(readFileSync(join(here, 'shots.json'), 'utf8'));
-  const wanted = args.filter((arg) => /^[1-4]$/.test(arg));
+  const wanted = args.filter((arg, i) => /^[1-4]$/.test(arg) && args[i - 1] !== '--lanes');
   return wanted.length ? all.filter((shot) => wanted.includes(shot.name[0])) : all;
 }
 

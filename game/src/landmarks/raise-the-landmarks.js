@@ -19,8 +19,9 @@ const BUILDERS = {
 
 /** Adds every landmark. Returns { turning, leaves }: the parts that move by themselves and the drawbridge. */
 export function raiseTheLandmarks(pieces) {
-  const rigid = landPaint({ vertexColors: true, bend: 'rigid', printed: true, grainy: true });
-  const bent = landPaint({ vertexColors: true, printed: true, grainy: true });
+  // landmarks keep more of their colour through the air than the fields behind them
+  const rigid = landPaint({ vertexColors: true, bend: 'rigid', grainy: true, clear: 0.5 });
+  const bent = landPaint({ vertexColors: true, grainy: true, clear: 0.5 });
   const turning = [];
   const leaves = [];
   const put = (part, around, height, along) => {

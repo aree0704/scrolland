@@ -11,12 +11,14 @@ const spot = { x: 0, y: 0, z: 0 };
 const point = new THREE.Vector3();
 const flatEye = new THREE.Quaternion();
 const eyeAt = new THREE.Vector3();
+/** How far below the middle of the picture the rider sits, as an angle. */
+const LOW_IN_FRAME = 0.36;
 const wrap = (a) => ((a % AROUND) + AROUND) % AROUND;
 
 export class RideBehind {
   constructor(stage) {
     this.stage = stage;
-    this.frame = { back: 5.2, up: 1.75, fov: 66, pitch: 0.2, yaw: 0, tilt: 0, shake: 0 };
+    this.frame = { back: 5.2, lift: 0, fov: 66, pitch: 0.2, yaw: 0, tilt: 0, shake: 0 };
     this.sense = { turn: 0, speed: 0 };
   }
 
@@ -53,12 +55,12 @@ export class RideBehind {
     const shake = frame.shake * frame.shake * 0.12;
     const yaw = frame.yaw + Math.sin(time * 37) * shake * 0.2;
     const pitch = frame.pitch + Math.sin(time * 43) * shake * 0.2;
-    // the eye stands behind and above the shoulders, on a line that tips only half as far as the look
-    const low = pitch * 0.5;
+    // the eye sinks as it looks up, so that the rider keeps the same place low in the picture
+    const inAir = rider.mode === 'air' || rider.mode === 'rope';
     const cy = Math.cos(yaw);
     const sy = Math.sin(yaw);
-    const back = frame.back * Math.cos(low);
-    const high = 1.15 + frame.up - frame.back * Math.sin(low);
+    const back = frame.back;
+    const high = 1.25 + frame.lift * (inAir ? 0.6 : 1) - back * Math.tan(Math.min(0.75, pitch - (inAir ? 0.2 : LOW_IN_FRAME)));
     const x = -sy * back;
     const side = [Math.cos(turn), Math.sin(turn)];
     camera.position.set(spot.x + side[0] * x - side[1] * high, spot.y + side[1] * x + side[0] * high, spot.z + cy * back);
@@ -79,7 +81,7 @@ export class RideBehind {
     const across = Math.hypot(camera.position.x, camera.position.y - RADIUS);
     const height = RADIUS - across;
     const around = middle + Math.atan2(camera.position.x, RADIUS - camera.position.y) * RADIUS;
-    const ground = groundHeight(wrap(around), -camera.position.z) + 0.75;
+    const ground = groundHeight(wrap(around), -camera.position.z) + 0.55;
     if (height >= ground) return;
     const fit = (RADIUS - ground) / across;
     camera.position.x *= fit;
@@ -89,10 +91,13 @@ export class RideBehind {
   /** Blends from the rider's shoulder to a place high over the opened sheet, names the right way up. */
   riseAboveTheMap(rider, open, mapLook) {
     const { camera } = this.stage;
-    const t = open * open * (3 - 2 * open);
+    // the eye is up there well before the sheet lies flat, so that you see it open
+    const early = Math.min(1, open * 1.9);
+    const t = early * early * (3 - 2 * early);
     const tall = Math.max(1, 1.52 / camera.aspect);
-    const pitch = -1.12;
-    const high = (1180 * tall) * (1 - mapLook.near * 0.62);
+    // half way it looks in at the end of the opening roll, at last almost straight down
+    const pitch = -0.5 - 0.68 * open;
+    const high = (1420 * tall) * (1 - mapLook.near * 0.62);
     const along = ALONG / 2 + (rider.along - ALONG / 2) * mapLook.near + mapLook.along;
     eyeAt.set(mapLook.across, high * Math.sin(-pitch), -along - high * Math.cos(pitch));
     flatEye.copy(camera.quaternion);

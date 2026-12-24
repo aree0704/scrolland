@@ -1,13 +1,13 @@
 // Chimneys and their smoke: it climbs to the middle of the tube, where nothing weighs anything, and spreads out there.
 import * as THREE from 'three';
-import { AROUND, RADIUS } from '../rules/the-map-is-the-world-unrolled.js';
-import { landPaint } from '../drawing/land-shader.js';
+import { RADIUS, rollTheMapIntoATube } from '../rules/the-map-is-the-world-unrolled.js';
+import { landPaint, shared } from '../drawing/land-shader.js';
 import { shape } from '../models/shape-kit.js';
 import { CHIMNEYS } from '../travel/warm-air-places.js';
 import { groundHeight } from '../world/ground.js';
 import { hashPair } from '../world/seeded-random.js';
 
-const PUFFS = 30;
+const PUFFS = 64;
 const TOP = 17;
 
 const chimneyShape = () => shape((kit) => {
@@ -21,7 +21,26 @@ const chimneyShape = () => shape((kit) => {
   kit.pillar(1.45, 1.65, 1, { at: [-3.4, 16.6, 0], paint: '#8f5b50', sides: 14 });
 });
 
-/** Adds every chimney. Returns { smoke(time, isLit, isRolled) } to move the puffs. */
+/** Soft round puffs, lighter on the side of the lamp. */
+const smokePaint = () => new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false,
+  uniforms: { uHigh: { value: 800 }, uAir: shared.uAir },
+  vertexShader: /* glsl */ `
+    attribute vec2 aPuff; uniform float uHigh; varying float vThick; varying float vAway;
+    void main() {
+      vec4 at = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * at; vThick = aPuff.y; vAway = -at.z;
+      gl_PointSize = min(900., aPuff.x * 2. * projectionMatrix[1][1] * uHigh * .5 / max(.5, -at.z));
+    }`,
+  fragmentShader: /* glsl */ `
+    uniform vec3 uAir; varying float vThick; varying float vAway;
+    void main() {
+      vec2 p = gl_PointCoord * 2. - 1.; float r = length(p); if (r > 1.) discard;
+      float body = 1. - smoothstep(.15, 1., r); vec3 c = mix(vec3(.74, .78, .82), vec3(1.02, 1., .95), clamp(.6 - p.y * .5 - p.x * .2, 0., 1.));
+      gl_FragColor = vec4(mix(c, uAir, .25 * (1. - exp(-vAway * .0015))), body * vThick * smoothstep(3., 14., vAway));
+    }`,
+});
+
+/** Adds every chimney. Returns { smoke(time, howLit, wrapTo) } to move the puffs. */
 export function lightTheChimneys(pieces, scene) {
   const brick = landPaint({ vertexColors: true, bend: 'rigid', printed: true, grainy: true });
   const model = chimneyShape();
@@ -31,40 +50,46 @@ export function lightTheChimneys(pieces, scene) {
     mesh.position.set(place.around + 3.4, height - 0.3, -place.along);
     pieces.add(mesh, place.around + 3.4, place.along, 22, { height: height + 6 });
   }
-  const puff = new THREE.IcosahedronGeometry(1, 2);
-  const cloud = new THREE.InstancedMesh(puff, landPaint({ color: '#fbf7ee', bend: 'rigid', clear: 0.35, glow: 0.18, defines: { SOFT: 1 } }), CHIMNEYS.length * PUFFS);
+  const count = CHIMNEYS.length * PUFFS;
+  const geometry = new THREE.BufferGeometry();
+  const position = new THREE.BufferAttribute(new Float32Array(count * 3), 3).setUsage(THREE.DynamicDrawUsage);
+  const puff = new THREE.BufferAttribute(new Float32Array(count * 2), 2).setUsage(THREE.DynamicDrawUsage);
+  geometry.setAttribute('position', position);
+  geometry.setAttribute('aPuff', puff);
+  const paint = smokePaint();
+  const cloud = new THREE.Points(geometry, paint);
   cloud.frustumCulled = false;
   cloud.userData.noShadow = true;
-  cloud.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  cloud.renderOrder = 5;
   scene.add(cloud);
-  const matrix = new THREE.Matrix4();
-  const none = new THREE.Matrix4().makeScale(0, 0, 0);
+  const spot = { x: 0, y: 0, z: 0 };
   return {
     smoke(time, howLit, wrapTo) {
+      const roll = shared.uBend.value * RADIUS;
+      const middle = shared.uMid.value;
+      paint.uniforms.uHigh.value = window.innerHeight * Math.min(1.5, window.devicePixelRatio);
       CHIMNEYS.forEach((place, c) => {
         const lit = place.needs ? howLit(place.needs) : 1;
         const base = groundHeight(place.around, place.along) + TOP;
         for (let n = 0; n < PUFFS; n++) {
           const slot = c * PUFFS + n;
-          const age = (n / PUFFS + time * 0.016 + hashPair(c, 1)) % 1;
-          if (age > lit * 1.05 || lit === 0) {
-            cloud.setMatrixAt(slot, none);
+          const age = (n / PUFFS + time * 0.012 + hashPair(c, 1)) % 1;
+          if (lit === 0 || age > lit * 1.05) {
+            puff.setXY(slot, 0, 0);
             continue;
           }
+          // it rises fast at first, slows as it loses its weight, and drifts out into a flat cloud in the middle
           const climb = 1 - Math.pow(1 - Math.min(1, age * 1.35), 1.7);
-          const height = base + (RADIUS - 22 - base) * climb;
-          const spread = Math.max(0, age - 0.6) * 2.5;
-          const swing = Math.sin(age * 9 + c * 2 + n) * (2 + age * 7);
-          const grow = 0.3 + age * 1.15;
-          const size = (2.1 + age * 7.5) * Math.min(1, age * 14) * (1 - Math.max(0, age - 0.88) / 0.12) * (0.8 + hashPair(n, c) * 0.5);
-          const x = wrapTo(place.around) + swing * grow + Math.sin(n * 2.4) * spread * 24;
-          const z = -(place.along + Math.cos(n * 2.4) * spread * 42 + age * 9);
-          matrix.makeScale(size, size * 0.86, size).setPosition(x, height, z);
-          cloud.setMatrixAt(slot, matrix);
+          const spread = Math.max(0, age - 0.55) * 2.2;
+          const swing = Math.sin(age * 7 + c * 2) * (1 + age * 9) + (hashPair(n, 3) - 0.5) * age * 9;
+          const around = wrapTo(place.around) + swing + Math.sin(n * 2.4) * spread * 20;
+          const along = place.along + Math.cos(n * 2.4) * spread * 40 + age * 11 + (hashPair(n, 4) - 0.5) * age * 8;
+          rollTheMapIntoATube(around, base + (RADIUS - 26 - base) * climb, along, roll, middle, spot);
+          position.setXYZ(slot, spot.x, spot.y, spot.z);
+          puff.setXY(slot, 1.9 + age * 13 + hashPair(n, c) * 2.2 * age, Math.min(1, age * 20) * (0.85 - age * 0.62) * Math.min(1, (1 - age) * 7));
         }
       });
-      cloud.instanceMatrix.needsUpdate = true;
+      position.needsUpdate = puff.needsUpdate = true;
     },
-    width: AROUND,
   };
 }
