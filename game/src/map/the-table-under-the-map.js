@@ -12,9 +12,9 @@ function boards() {
   const each = 1024 / 14;
   for (let n = 0; n < 14; n++) {
     const tone = hashPair(n, 3);
-    pen.fillStyle = `rgb(${88 + tone * 26},${58 + tone * 17},${40 + tone * 10})`;
+    pen.fillStyle = `rgb(${168 + tone * 26},${118 + tone * 22},${76 + tone * 18})`;
     pen.fillRect(0, n * each, 1024, each);
-    pen.strokeStyle = 'rgba(38,22,14,0.16)';
+    pen.strokeStyle = 'rgba(92,52,28,0.2)';
     for (let k = 0; k < 16; k++) {
       const y = n * each + hashPair(n, k, 5) * each;
       pen.lineWidth = 0.6 + hashPair(n, k, 6) * 1.6;

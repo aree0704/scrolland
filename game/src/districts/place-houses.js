@@ -20,6 +20,8 @@ const TOWNS = [
 /** Places kept clear for landmarks and people: around, along, reach. */
 export const KEEP_CLEAR = [
   [10, 40, 17], [640, 414, 34], [600, 440, 34], [606, 480, 22], [150, 1010, 36], [480, 1000, 46], [1120, 1180, 34], [480, 1180, 30], [560, 960, 12], [560, 336, 12],
+  // an open view of the land where the back lane leaves the post office
+  [38, 88, 13],
 ];
 
 function seatsOfTierwick(houses, random) {

@@ -85,7 +85,8 @@ export const MOMENTS = {
     day.play(idle(), 0.1);
     day.camera.settle(game.rider, day.look);
     day.map.wanted = true;
-    const stop = wish('open', 0.46);
+    Object.assign(day.mapLook, { across: 0, along: wish('down', 0), near: wish('near', 0.22) });
+    const stop = wish('open', 0.41);
     for (let t = 0; t < 3 && day.map.open < stop; t += 1 / 60) day.play(idle(), 1 / 60);
     quiet();
   },
