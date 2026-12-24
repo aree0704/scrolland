@@ -7,7 +7,7 @@ export const BUTTONS = [
 ];
 
 export class PausePage {
-  constructor(screen, options, { onCarryOn, onRestart, onChange }) {
+  constructor(screen, options, { onCarryOn, onRestart, onChange, onSet }) {
     this.page = part(screen, 'page');
     const sheet = part(this.page, 'plate sheet');
     part(sheet, '', 'h2', 'THE LETTERS CAN WAIT');
@@ -21,6 +21,7 @@ export class PausePage {
       const input = part(label, '', 'input');
       Object.assign(input, { type: 'range', min: low, max: high, step: 0.05, value: options[name] });
       input.addEventListener('input', () => { options[name] = Number(input.value); onChange(options); });
+      input.addEventListener('change', () => onSet(name));
     };
     const tick = (words, name, from = (v) => v, to = (v) => v) => {
       const label = part(sheet, '', 'label', words);

@@ -40,7 +40,12 @@ export class PrintedPage {
     const isMapOpen = open > 0.02;
     this.hookLeft -= seconds;
     show(this.hook, this.hookLeft > 0 || isMapOpen);
-    for (const one of [this.letter, this.map, this.feel, this.ways]) show(one.plate, !isMapOpen);
+    for (const one of [this.letter, this.map, this.feel]) show(one.plate, !isMapOpen);
+    // a map that lies flat is there to plan on: the ways come back and answer to their number keys
+    const isPlanning = open > 0.97;
+    if (isMapOpen) show(this.ways.plate, isPlanning);
+    this.ways.plate.classList.toggle('planning', isPlanning);
+    if (isPlanning) this.ways.update(game);
     this.address.update(game, camera, isMapOpen);
     this.landmarks.update(game, camera, lookUp, isMapOpen);
     this.glass.update(game, camera, lookUp, isMapOpen);
@@ -51,7 +56,7 @@ export class PrintedPage {
       this.ways.update(game);
     }
     this.legend.update(game, camera, open);
-    this.news.update(game, seconds, isMapOpen);
+    this.news.update(game, seconds, isMapOpen, isPlanning);
     // a headline and the address plate never lie on top of each other
     if (this.news.left > 0 && !isMapOpen && this.address.plate.getBoundingClientRect().top < window.innerHeight * 0.24) show(this.address.plate, false);
   }

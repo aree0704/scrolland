@@ -26,7 +26,7 @@ Then open http://localhost:8080. Everything is in this folder; nothing is loaded
 | W S, arrows | pedal and brake; in the air nose down and nose up |
 | A D | steer, bank |
 | Space | hold and let go to leap (the wound spring decides how high); in the air it opens and shuts the wings |
-| M | unroll the world; drag to move the map, wheel to come nearer |
+| M | unroll the world; drag to move the map, wheel to come nearer, Q and 1 to 4 to plan the next road on it |
 | V, mouse | look up, look about |
 | E | climb a ladder, take the punt, the trolley or the rope, collect letters, buy at a market |
 | F | on or off the bicycle |

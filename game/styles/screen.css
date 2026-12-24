@@ -46,6 +46,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #cfe3ea; }
 .feel .spring.full div { background: repeating-linear-gradient(105deg, #e9a21e 0 .32rem, #ffd24a .32rem .5rem); }
 
 .ways { right: 1rem; bottom: 2.75rem; width: 18.6rem; padding: .5rem .55rem .45rem; }
+/* on the open map the ways lie on the empty left side of the table */
+.ways.planning { right: auto; left: 1rem; }
 .ways .head { font-weight: 700; font-size: .95rem; letter-spacing: .05em; margin: 0 0 .3rem .1rem; display: flex; justify-content: space-between; align-items: center; }
 .ways .clock { background: var(--ink); color: #ffd24a; padding: .05rem .45rem .1rem; font-size: 1rem; letter-spacing: .02em; }
 .news .extra { font-weight: 700; font-size: 1.22rem; color: var(--teal); margin-top: .1rem; }

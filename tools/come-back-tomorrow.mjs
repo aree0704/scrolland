@@ -61,8 +61,13 @@ try {
     await pause(250);
   };
   const isPaused = () => browser.evaluate("!document.querySelectorAll('.page')[1].classList.contains('hidden') || !document.querySelectorAll('.page')[0].classList.contains('hidden')");
+  await browser.evaluate('(() => { window.levels = []; const old = AudioParam.prototype.setTargetAtTime; AudioParam.prototype.setTargetAtTime = function (value, ...rest) { if (value < 1) levels.push(value); return old.call(this, value, ...rest); }; })()');
+  await press('KeyW', 'w');
   await press('Escape');
   check('Escape pauses', await isPaused());
+  await browser.evaluate('void (levels.length = 0)');
+  await pause(300);
+  check('the wind is still while the letters wait', await browser.evaluate('levels.length > 0 && levels.every((level) => level === 0)'));
   const inHand = await browser.evaluate('scrolland.day.game.post.inHand');
   await press('KeyQ', 'q');
   await press('KeyM', 'm');

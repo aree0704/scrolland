@@ -29,6 +29,8 @@ export function openTheSound(loudness) {
     Object.assign(sound, { context, out, noise });
     return sound;
   };
+  // nobody wants to hear the wind of a page that lies under another one
+  sound.rest = (isResting) => (isResting ? sound.context?.suspend?.() : sound.context?.resume?.());
   sound.setLoudness = (value) => {
     sound.loudness = value;
     if (sound.out) sound.out.gain.setTargetAtTime(value * 0.9, sound.context.currentTime, 0.05);

@@ -155,6 +155,15 @@ export function nearestRoadPlace(game, aside = 0) {
   return { around, along: along + aside * 0, height: Math.max(way.heights[n], groundHeight(around, along)), heading };
 }
 
+/** While the map lies open nothing moves, but the next letter and the way to it can be picked on it. */
+export function planOnTheMap(game, controls) {
+  if (controls.nextLetter) {
+    turnToTheNextLetter(game.post);
+    game.askAgain = 0;
+  }
+  if (controls.nextLetter || controls.choose) chooseTheWay(game, controls, 0);
+}
+
 /** Compares the ways again now and then, keeps the chosen one as the red line, and trims it behind the rider. */
 function chooseTheWay(game, controls, seconds) {
   const { rider, post } = game;

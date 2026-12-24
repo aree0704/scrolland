@@ -73,14 +73,21 @@ export class NewsAndPrompts {
     show(this.plate, true);
   }
 
-  update(game, seconds, isMapOpen) {
+  update(game, seconds, isMapOpen, isPlanning = false) {
     this.left -= seconds;
     show(this.plate, this.left > 0 && !isMapOpen);
-    const [button, words] = this.advice(game);
-    show(this.prompt, Boolean(words) && !isMapOpen);
+    const [button, words] = isPlanning ? this.planning(game) : this.advice(game);
+    show(this.prompt, Boolean(words) && (!isMapOpen || isPlanning));
     write(this.button, button);
     show(this.button, Boolean(button));
     write(this.what, words ?? '');
+  }
+
+  /** What can be done on the open map. */
+  planning({ post, options }) {
+    const ways = options.filter((option) => option.open).length;
+    const pick = ways > 1 ? `1 TO ${ways} PICK YOUR ROAD` : 'THE WHEEL BRINGS IT NEARER';
+    return post.satchel.length > 1 ? ['Q', `NEXT LETTER · ${pick}`] : ['M', `ROLL IT UP · ${pick}`];
   }
 
   /** The most useful button here. */

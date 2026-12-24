@@ -44,6 +44,8 @@ export function openTheDay(day, title, surface, screen) {
       window.location.reload();
     },
     onChange: apply,
+    // one ring of the bell tells how loud that is
+    onSet: (name) => { if (name === 'sound') bells.tell({ kind: 'bell' }); },
   });
   const save = () => {
     const kept = whatToSave(day.game);
@@ -69,6 +71,7 @@ export function openTheDay(day, title, surface, screen) {
     name: kept?.name,
   });
   apply();
+  document.addEventListener('visibilitychange', () => sound.rest(document.hidden));
   window.addEventListener('resize', day.stage.resize);
   window.addEventListener('beforeunload', () => { if (isPlaying) save(); });
   // the browser itself takes the first Escape to let go of the mouse: that is a wish to pause as well
@@ -101,8 +104,11 @@ export function openTheDay(day, title, surface, screen) {
     if (isPlaying) smooth.watch(seconds);
     if (isPlaying) turnThePage();
     const isQuiet = !isPlaying || pause.isOpen;
-    if (pause.isOpen) return;
     const { rider } = day.game;
+    if (pause.isOpen) {
+      wind.hear(rider, 0, seconds, isQuiet);
+      return;
+    }
     if (isPlaying) {
       if (day.map.open > 0) readTheMap();
       input.drag.wheel = 0;
@@ -122,7 +128,7 @@ export function openTheDay(day, title, surface, screen) {
       day.look.aside = -1.9;
       day.play(idle(), seconds);
     }
-    wind.hear(rider, day.weight ?? 1, seconds, isQuiet);
+    wind.hear(rider, day.weight ?? 1, seconds, isQuiet || day.map.open > 0);
     tune.play(day.weight ?? 1, isQuiet || day.map.open > 0);
     day.show(seconds);
   };

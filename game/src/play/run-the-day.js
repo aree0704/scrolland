@@ -15,13 +15,14 @@ import { paintRoad } from '../map/paint-the-map.js';
 import { setTheTable } from '../map/the-table-under-the-map.js';
 import { OtherCarrier } from '../people/goose-on-her-round.js';
 import { LetterCarrier } from '../people/letter-carrier.js';
+import { lookUpTheWay } from '../people/look-up-the-way.js';
 import { poseTheRider } from '../people/pose-the-rider.js';
 import { roadById } from '../roads/road-curves.js';
 import { BeadsOfTheLeap } from '../routes/bead-the-leap.js';
 import { RedLine } from '../routes/draw-the-red-line.js';
 import { groundHeight } from '../world/ground.js';
 import { newGame } from './new-game.js';
-import { stepTheGame } from './step-the-game.js';
+import { planOnTheMap, stepTheGame } from './step-the-game.js';
 
 const STEP = 1 / 120;
 const flat = (a, b) => Math.hypot(wayRound(a.around, b.around), a.along - b.along);
@@ -70,7 +71,7 @@ export class TheDay {
         this.owed -= STEP;
         first = false;
       }
-    }
+    } else planOnTheMap(game, controls);
     this.time += seconds;
     unrollTheWorld(this.map, this.map.wanted, seconds);
     this.notice(seconds);
@@ -133,32 +134,6 @@ export class TheDay {
     this.lineAgain.lay(near.map(([a, l, h]) => [a - Math.sign(far) * AROUND, l, h]), 5);
   }
 
-  /** The hare looks up along the way to the address. */
-  turnTheHead(seconds) {
-    const { game, head } = this;
-    const letter = LETTERS[game.post.inHand];
-    let turn = this.look.yaw * 0.8;
-    let up = this.look.pitch * 0.6;
-    if (letter && Math.abs(turn) < 0.2) {
-      const across = wayRound(game.rider.around, letter.around) / RADIUS;
-      // the eyes follow the road up its side of the world, not the short way through the air
-      const way = Math.atan2(across, (letter.along - game.rider.along) / RADIUS) - game.rider.heading;
-      turn = Math.max(-1.05, Math.min(1.05, Math.atan2(Math.sin(way), Math.cos(way)) * 0.85));
-      up = Math.min(0.5, Math.abs(across) * 0.2);
-    }
-    // a goose close beside is worth a look
-    const goose = this.other.game.rider;
-    const near = Math.hypot(wayRound(game.rider.around, goose.around), goose.along - game.rider.along, goose.height - game.rider.height);
-    if (near < 24) {
-      const way = Math.atan2(wayRound(game.rider.around, goose.around), goose.along - game.rider.along) - game.rider.heading;
-      turn = Math.max(-1.35, Math.min(1.35, Math.atan2(Math.sin(way), Math.cos(way))));
-      up = Math.max(-0.1, Math.min(0.6, (goose.height - game.rider.height) / Math.max(6, near)));
-    }
-    const ease = 1 - Math.exp(-seconds * 4);
-    head.turn += (turn - head.turn) * ease;
-    head.up += (up - head.up) * ease;
-  }
-
   /** Draws the present moment. */
   show(seconds) {
     const { stage, world, game, camera, time } = this;
@@ -179,7 +154,7 @@ export class TheDay {
     this.shaded = true;
 
     this.printTheNewRoads();
-    this.turnTheHead(seconds);
+    lookUpTheWay(this.head, { rider, letter: game.letterInHand, goose: this.other.game.rider, look: this.look }, seconds);
     poseTheRider(this.hare, rider, { over: camera.lagOf(rider), time, seconds, headTurn: this.head.turn, headUp: this.head.up, wave: this.wave ?? 0 });
     const other = this.other.game.rider;
     poseTheRider(this.goose, other, { around: nearCopy(other.around), time: time + 5, seconds, over: this.gooseOver ?? 0, headTurn: this.gooseHead ?? 0.3 });

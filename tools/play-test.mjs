@@ -93,6 +93,14 @@ try {
   check('R rings, and somebody tells where to look', await browser.evaluate('scrolland.day.game.discovery.heard.length') === 1);
   await press('KeyM');
   check('M unrolls the world', await until('scrolland.day.map.open === 1', 5000));
+  const routeNow = () => browser.evaluate('JSON.stringify([scrolland.day.game.route?.letter, scrolland.day.game.route?.kind, scrolland.day.lineLaid])').then(JSON.parse);
+  const planned = await routeNow();
+  await press('KeyQ');
+  await pause(200);
+  await press('Digit1');
+  await pause(300);
+  const replanned = await routeNow();
+  check('Q and 1 plan on the open map', planned[0] !== replanned[0] && replanned[1] === 'road' && planned[2] !== replanned[2], `${planned[0]} by ${planned[1]}, then ${replanned[0]} by ${replanned[1]}`);
   await picture('map');
   await press('KeyM');
   check('M rolls it up again', await until('scrolland.day.map.open === 0', 5000));
