@@ -6,12 +6,22 @@ const SQUARE = 20;
 /** Someone this little below the eaves is already stepping on the roof. */
 const ONTO_THE_ROOF = 0.4;
 
+/** How wide a round thing is at a height: a tower with an outline, [how wide, how high] from its foot up, is not a drum. */
+export function reachAt({ reach, outline, foot }, height) {
+  if (!outline) return reach;
+  const high = height - foot;
+  const n = outline.findIndex(([, y]) => y >= high);
+  if (n < 1) return outline.at(n)[0];
+  const [[r0, y0], [r1, y1]] = [outline[n - 1], outline[n]];
+  return r0 + (r1 - r0) * ((high - y0) / (y1 - y0));
+}
+
 /** The way out of a round thing, like the way out of a house. */
-function wayOutOfARound(solid, around, along, room) {
+function wayOutOfARound(solid, around, along, height, room) {
   const x = wayRound(solid.around, around);
   const y = along - solid.along;
   const gap = Math.hypot(x, y);
-  const reach = solid.reach + room;
+  const reach = reachAt(solid, height) + room;
   return gap >= reach || gap < 1e-4 ? null : { gap: reach - gap, around: x / gap, along: y / gap };
 }
 
@@ -43,7 +53,7 @@ export class Walls {
   /** How a thing is left from a place, or null when the place is outside it or over it. */
   wayOut(solid, around, along, height, room) {
     if (solid.plinth || height < solid.from) return null;
-    if (!solid.form) return height > solid.top ? null : wayOutOfARound(solid, around, along, room);
+    if (!solid.form) return height > solid.top ? null : wayOutOfARound(solid, around, along, height, room);
     if (height > solid.top - ONTO_THE_ROOF && height > (roofOver(solid, around, along) ?? 0) - ONTO_THE_ROOF * 2) return null;
     return wayOutOf(solid, around, along, room);
   }

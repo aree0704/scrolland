@@ -110,6 +110,7 @@ number that goes from 1 (a closed tube) to 0 (a flat sheet). Light and shadow ar
 | `play-the-round` | The whole round of 24 letters is played with what each delivery opens. |
 | `cross-everywhere`, `press-anything` | Nobody falls out of the world or stays hanging, over the seam, through the middle, or with buttons pressed at random for hours. |
 | `walls-and-roofs`, `eye-and-walls` | Every wall stops you, every roof can be landed on, the camera never settles inside a house. |
+| `as-solid-as-they-look` | Whoever falls or flies against any of the eight landmarks slides off it: nobody hangs on it, sticks in it or is thrown aside. |
 | `nothing-on-the-road` | No triangle of any model sticks into the room a rider needs on a road, a trolley on the rails or a punt on the canal. |
 | `nothing-floats` | Lists what stands on the land with air under its foot or a corner hanging over a slope. |
 | `everybody-has-room` | Nobody stands in a wall, in the water or in the middle of a road, and no washing line runs through a house. |
@@ -122,6 +123,7 @@ number that goes from 1 (a closed tube) to 0 (a flat sheet). Light and shadow ar
 | `torn-days` | 1,500 kept days, each torn somewhere, still open and play on. |
 | `fast-screens`, `no-hitches`, `what-flickers` | From 30 to 360 frames a second no press is lost, no picture halts for a shader, and nothing far away flickers. |
 | `bare-browser`, `other-keyboards` | It plays inside a frame of another page, without storage or sound, and names the letters printed on your own keys. |
+| `every-headline-fits` | All 142 headlines, at four sizes of window: inside the picture, on no other plate, no words cut off. |
 | `strict-host` | It plays on a host that allows nothing but the game's own files, and asks for nothing that would be refused. |
 | `worst-views`, `count-triangles`, `where-the-time-goes` | Every road both ways: where something fills or darkens the picture, and what a frame costs. |
 | `how-soon-it-opens` | How long each part of building the land takes before the first ride. |

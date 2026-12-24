@@ -1,0 +1,74 @@
+// Prints every headline the game can print, at four sizes of window, and measures: inside the picture, not under or over
+// another plate, not on the rider's head, and no words cut off. node tools/every-headline-fits.mjs
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { openBrowser } from './headless-browser.mjs';
+import { serveFolder } from './serve-folder.mjs';
+
+const SIZES = [[1280, 720], [1280, 800], [1600, 900], [1920, 1080]];
+const server = await serveFolder(join(fileURLToPath(new URL('..', import.meta.url)), 'game'));
+let wrong = 0;
+
+/** Runs in the page: tells everything that can happen and returns what does not fit. */
+const measure = async () => {
+  const { day } = window.scrolland;
+  const { page, game } = day;
+  const { LETTERS } = await import('./src/letters/letter-list.js');
+  const { CHANGES, OWN_STAMP } = await import('./src/letters/what-each-delivery-changes.js');
+  const { FINDS } = await import('./src/discovery/find-list.js');
+  const { FIGURES } = await import('./src/discovery/overhead-figures.js');
+  const { PEOPLE, THINGS_TO_TELL } = await import('./src/discovery/what-people-know.js');
+  const { GEAR } = await import('./src/rules/stamps-buy-better-gear.js');
+  const { LANDMARKS } = await import('./src/landmarks/landmark-list.js');
+  const letters = Object.values(LETTERS);
+  const better = { saved: 148, extra: 24 };
+  const longest = PEOPLE.reduce((most, person) => (person.kind.length > most.kind.length ? person : most));
+  const events = [
+    ...CHANGES.map((change) => ({ kind: 'delivered', change, better })), { kind: 'written-back' }, { kind: 'printed', change: OWN_STAMP },
+    ...letters.map((letter) => ({ kind: 'answered', letter, better })), ...letters.filter(({ hours }) => hours).map((letter) => ({ kind: 'door-shut', letter })),
+    ...FINDS.map((find) => ({ kind: 'find', find })), ...FIGURES.map((figure) => ({ kind: 'figure', figure })), ...LANDMARKS.map((mark) => ({ kind: 'climb-noted', mark })),
+    { kind: 'landed', roof: true }, ...['soft', 'firm', 'tumble'].map((manner) => ({ kind: 'landed', across: true, manner })),
+    { kind: 'collected', taken: [1, 2, 3] }, { kind: 'collected', taken: [] }, { kind: 'bell', person: longest }, ...THINGS_TO_TELL.map((thing) => ({ kind: 'bell', person: longest, thing })),
+    ...GEAR.flatMap((piece) => [{ kind: 'market', piece, answer: 'bought' }, { kind: 'market', piece, answer: 49 }]), { kind: 'set-back' },
+  ];
+  const box = (element) => element.getBoundingClientRect();
+  const isShown = (element) => getComputedStyle(element).display !== 'none' && getComputedStyle(element).visibility !== 'hidden' && box(element).width > 0;
+  const crosses = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+  const said = [];
+  let lowest = 0;
+  for (const event of events) {
+    page.tell(event, game);
+    page.update(game, day.camera, 0, 0, 0);
+    const plate = page.news.plate;
+    const name = `${event.kind} "${page.news.title.textContent}"`;
+    if (!isShown(plate)) { said.push(`${name} is not to be seen`); continue; }
+    const at = box(plate);
+    lowest = Math.max(lowest, at.bottom / window.innerHeight);
+    if (at.left < 0 || at.right > window.innerWidth || at.top < 0) said.push(`${name} runs out of the picture`);
+    if (plate.scrollWidth > plate.clientWidth + 1 || plate.scrollHeight > plate.clientHeight + 1) said.push(`${name} is cut off`);
+    for (const [other, element] of [['the letter', page.letter.plate], ['the small map', page.map.plate], ['the speed', page.feel.plate], ['the ways', page.ways.plate], ['the hook', page.hook], ['the address', page.address.plate], ['the counts', page.counts]]) {
+      if (isShown(element) && crosses(at, box(element))) said.push(`${name} lies on ${other}`);
+    }
+  }
+  return JSON.stringify({ count: events.length, lowest, said });
+};
+
+await Promise.all([SIZES.slice(0, 2), SIZES.slice(2)].map(async (sizes) => {
+  for (const [width, height] of sizes) {
+    const browser = await openBrowser({ width, height });
+    try {
+      await browser.goto(`${server.url}/index.html?shot=anywhere&a=640&l=300`);
+      await browser.waitFor("document.documentElement.dataset.ready === 'yes'", 60000);
+      const { count, lowest, said } = JSON.parse(await browser.evaluate(`(${measure})()`));
+      // the rider's cap begins at about half the height of the picture
+      if (lowest > 0.45) said.push(`a headline reaches down to ${(lowest * 100).toFixed(0)} % of the picture`);
+      wrong += said.length;
+      console.log(`${said.length ? 'FAIL' : 'ok  '} ${width}x${height}: ${count} headlines, the longest reaches down to ${(lowest * 100).toFixed(0)} % of the picture`);
+      for (const words of said.slice(0, 8)) console.log(`  ${words}`);
+    } finally {
+      await browser.close();
+    }
+  }
+}));
+server.close();
+process.exitCode = wrong ? 1 : 0;
