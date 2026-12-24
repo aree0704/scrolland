@@ -55,6 +55,8 @@ export function openTheDay(day, title, surface, screen) {
   };
   const start = () => {
     sound.wake();
+    // the button just pressed must not keep the first key for itself
+    document.activeElement?.blur();
     isPlaying = true;
     day.eyesFollow = true;
     day.look.aside = undefined;

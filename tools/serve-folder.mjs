@@ -14,8 +14,8 @@ const TYPES = {
   '.woff2': 'font/woff2',
 };
 
-/** Starts the server and resolves to { url, close, missing } where missing lists every path answered with 404. */
-export function serveFolder(folder) {
+/** Starts the server and resolves to { url, close, missing } where missing lists every path answered with 404. headers go out with every file. */
+export function serveFolder(folder, headers = {}) {
   const root = resolve(folder);
   const missing = [];
   const server = createServer(async (request, response) => {
@@ -25,7 +25,7 @@ export function serveFolder(folder) {
     if (!file.startsWith(root + sep)) return void response.writeHead(403).end();
     try {
       const body = await readFile(file);
-      response.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'cache-control': 'no-store' });
+      response.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'cache-control': 'no-store', ...headers });
       response.end(body);
     } catch {
       if (!path.endsWith('favicon.ico')) missing.push(path);
