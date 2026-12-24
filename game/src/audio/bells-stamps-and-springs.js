@@ -35,7 +35,8 @@ export class BellsStampsAndSprings {
     filter.frequency.setValueAtTime(from, now);
     filter.frequency.exponentialRampToValueAtTime(to, now + long);
     const gain = context.createGain();
-    gain.gain.setValueAtTime(loud, now);
+    // a narrow band of noise is a whisper: it takes this much to be heard over wind and tyres
+    gain.gain.setValueAtTime(loud * 3.4, now);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + long);
     source.connect(filter).connect(gain).connect(out);
     source.start(now, Math.random());
@@ -61,13 +62,21 @@ export class BellsStampsAndSprings {
   tell(event) {
     if (event.kind === 'leap') {
       this.tone(140, { long: 0.5, loud: 0.32, type: 'triangle', slide: 4.2 });
-      this.puff({ long: 0.5, loud: 0.3, from: 300, to: 1600 });
-    } else if (event.kind === 'hop') this.tone(220, { long: 0.14, loud: 0.12, slide: 1.7 });
+      this.puff({ long: 0.55, loud: 0.62, from: 300, to: 1600 });
+    } else if (event.kind === 'hop') this.tone(220, { long: 0.16, loud: 0.3, slide: 1.7 });
     else if (event.kind === 'wings-open') this.puff({ long: 0.36, loud: 0.42, from: 900, to: 260 });
     else if (event.kind === 'wings-shut') this.puff({ long: 0.22, loud: 0.26, from: 400, to: 1200 });
-    else if (event.kind === 'landed') this.puff({ long: 0.3, loud: Math.min(0.7, 0.15 + event.drop * 0.04), from: 260, to: 70, type: 'lowpass' });
+    else if (event.kind === 'landed') {
+      // the harder you come down, the deeper the thump and the more gravel in it
+      const hard = Math.min(1, event.drop / 14);
+      this.tone(120 - hard * 40, { long: 0.16 + hard * 0.2, loud: 0.16 + hard * 0.4, slide: 0.45 });
+      this.puff({ long: 0.3, loud: 0.15 + hard * 0.4, from: 420, to: 80, type: 'lowpass' });
+    }
     else if (event.kind === 'crossed') this.tune('GX', 0.2, 0.07);
-    else if (event.kind === 'bump') this.tone(110, { long: 0.16, loud: 0.3, type: 'triangle', slide: 0.5 });
+    else if (event.kind === 'bump') {
+      this.tone(110, { long: 0.18, loud: 0.5, type: 'triangle', slide: 0.5 });
+      this.puff({ long: 0.1, loud: 0.3, from: 700, to: 200 });
+    }
     else if (event.kind === 'delivered' || event.kind === 'answered') {
       this.puff({ long: 0.12, loud: 0.6, from: 220, to: 90, type: 'lowpass' });
       this.tune('gCEGX', 0.1);

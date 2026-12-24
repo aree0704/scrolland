@@ -90,7 +90,8 @@ number that goes from 1 (a closed tube) to 0 (a flat sheet). Light and shadow ar
 - `node tools/prove.mjs` plays without drawing: it delivers all 24 letters by road and flies every leap from a landmark top to
   a door on the far side with one, three and six letters. The count of proven leaps on the page is its result.
 - `node tools/cross-everywhere.mjs` sends riders off in every direction, over the seam and through the middle, and checks that
-  nobody falls out of the world or stays hanging; `node tools/press-anything.mjs` presses random buttons for hours of play. `tools/play-test.mjs` presses the real buttons in the real page, and
+  nobody falls out of the world or stays hanging; `node tools/press-anything.mjs` presses random buttons for hours of play, and
+  `node tools/hear-the-sounds.mjs` measures every sound. `tools/play-test.mjs` presses the real buttons in the real page, and
   `tools/play-the-round.mjs` delivers all 24 letters in it.
 - `node tools/shoot.mjs` draws the four pictures again (`CHROME=<path to a headless Chrome>`). The numbers in them are the
   game's own state.

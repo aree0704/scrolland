@@ -37,9 +37,10 @@ export class WindAndWheels {
     const now = sound.context.currentTime;
     const level = isQuiet ? {} : soundsOfTravel(rider, weight);
     const set = (part, value) => part.gain.gain.setTargetAtTime(value || 0, now, 0.09);
-    set(this.wind, (level.wind ?? 0) * 0.5);
+    // quiet enough that a leap, a landing and the wings are heard over them (tools/hear-the-sounds.mjs measures it)
+    set(this.wind, (level.wind ?? 0) * 0.27);
     this.wind.filter.frequency.setTargetAtTime(280 + rider.airSpeed * 34, now, 0.12);
-    set(this.tyres, (level.tyres ?? 0) * (rider.surface === 'road' ? 0.22 : 0.5));
+    set(this.tyres, (level.tyres ?? 0) * (rider.surface === 'road' ? 0.1 : 0.14));
     set(this.canvas, (level.canvas ?? 0) * 0.09 * (1 + Math.sin(now * 17) * 0.5));
     if (!level.ticking) return;
     this.tick -= seconds * (5 + rider.speed * 1.5);
