@@ -28,9 +28,18 @@ export function openTheDay(day, title, surface, screen) {
     smooth.allow(options.picture === 'full' ? 1 : 0.66);
     keepOptions(options);
   };
+  const halt = (isHalted) => {
+    pause.open(isHalted);
+    // buttons pressed while the letters waited mean nothing once they go on
+    input.pressed.clear();
+    if (isHalted) document.exitPointerLock?.();
+    else document.activeElement?.blur();
+  };
   const pause = new PausePage(screen, options, {
-    onCarryOn: () => pause.open(false),
+    onCarryOn: () => halt(false),
     onRestart: () => {
+      // leaving the page keeps the day, and this one is not to be kept
+      isPlaying = false;
       forgetTheDay();
       window.location.reload();
     },
@@ -56,21 +65,22 @@ export function openTheDay(day, title, surface, screen) {
   title.ready({
     hasDay: Boolean(kept?.post?.delivered.length),
     onStart: (name) => { forgetTheDay(); day.begin(null); day.game.name = name; start(); },
-    onContinue: () => { day.begin(kept); start(); },
+    onContinue: (name) => { day.begin(kept); day.game.name = name; start(); },
+    name: kept?.name,
   });
   apply();
   window.addEventListener('resize', day.stage.resize);
   window.addEventListener('beforeunload', () => { if (isPlaying) save(); });
+  // the browser itself takes the first Escape to let go of the mouse: that is a wish to pause as well
+  document.addEventListener('pointerlockchange', () => { if (isPlaying && !document.pointerLockElement && !pause.isOpen) halt(true); });
 
   const turnThePage = () => {
-    if (input.took('pause')) {
-      pause.open(!pause.isOpen);
-      if (pause.isOpen) document.exitPointerLock?.();
-    }
-    if (input.took('map')) {
+    if (input.took('pause')) halt(!pause.isOpen);
+    if (!pause.isOpen && input.took('map')) {
       day.map.wanted = !day.map.wanted;
       Object.assign(day.mapLook, { across: 0, along: 0, near: 0 });
-    }  };
+    }
+  };
 
   /** While the map lies open the mouse moves and nears it. */
   const readTheMap = () => {

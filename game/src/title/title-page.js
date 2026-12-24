@@ -31,7 +31,9 @@ export class TitlePage {
   }
 
   /** Shows the counts and the buttons once the land is ready. */
-  ready({ hasDay, onStart, onContinue }) {
+  ready({ hasDay, name = 'HARE', onStart, onContinue }) {
+    this.signature.value = name;
+    const signed = () => this.signature.value.trim() || 'HARE';
     write(this.tally, `${countsInWords()}.`);
     show(this.working, false);
     show(this.label, true);
@@ -43,8 +45,8 @@ export class TitlePage {
       });
       return element;
     };
-    if (hasDay) button('CARRY ON', true, onContinue).focus();
-    const start = button(hasDay ? 'NEW MAP' : 'TAKE THE LETTERS', !hasDay, () => onStart(this.signature.value.trim() || 'HARE'));
+    if (hasDay) button('CARRY ON', true, () => onContinue(signed())).focus();
+    const start = button(hasDay ? 'NEW MAP' : 'TAKE THE LETTERS', !hasDay, () => onStart(signed()));
     if (!hasDay) start.focus();
   }
 

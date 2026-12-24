@@ -50,6 +50,36 @@ try {
   }
   check('the rider stands where they stopped', Math.hypot(before.around - after.around, before.along - after.along) < 6, `${after.around}, ${after.along}`);
   check('the new roads are printed again', after.roads.includes('the-avenue') && after.roads.includes('west-bridge'), after.roads.join(' '));
+
+  // the pause page by keyboard alone, and a new map asked for from it
+  const press = async (code, words = code) => {
+    const text = code === 'Enter' ? '\r' : undefined;
+    const windowsVirtualKeyCode = { Enter: 13, Escape: 27, Tab: 9, Space: 32, ArrowLeft: 37 }[code] ?? 0;
+    await browser.call('Input.dispatchKeyEvent', { type: text ? 'keyDown' : 'rawKeyDown', code, key: words, windowsVirtualKeyCode, text });
+    await browser.call('Input.dispatchKeyEvent', { type: 'keyUp', code, key: words, windowsVirtualKeyCode });
+    await pause(250);
+  };
+  const isPaused = () => browser.evaluate("!document.querySelectorAll('.page')[1].classList.contains('hidden') || !document.querySelectorAll('.page')[0].classList.contains('hidden')");
+  await press('Escape');
+  check('Escape pauses', await isPaused());
+  const inHand = await browser.evaluate('scrolland.day.game.post.inHand');
+  await press('KeyQ', 'q');
+  await press('KeyM', 'm');
+  await press('Enter');
+  await pause(300);
+  check('Enter presses CARRY ON', !(await isPaused()));
+  check('what was pressed in the pause is forgotten', (await browser.evaluate('scrolland.day.game.post.inHand')) === inHand && !(await browser.evaluate('scrolland.day.map.wanted')));
+  await press('KeyM', 'm');
+  check('M still opens the map', await browser.evaluate('scrolland.day.map.wanted'));
+  await press('KeyM', 'm');
+  await press('Escape');
+  await browser.evaluate("(() => { const again = [...document.querySelectorAll('button')].find((button) => button.textContent === 'START A NEW MAP'); again.click(); setTimeout(() => again.click(), 50); })()");
+  await pause(1500);
+  await browser.waitFor("document.documentElement.dataset.ready === 'yes'", 60000);
+  check('a new map starts clean', (await pressTheMainButton()) === 'TAKE THE LETTERS');
+  await pause(500);
+  const fresh = await look();
+  check('nothing is left of the old day', fresh.delivered.length === 0 && fresh.roads.length === 0 && fresh.stamps === 0 && fresh.name === 'HARE', JSON.stringify([fresh.delivered, fresh.roads, fresh.stamps, fresh.name]));
   check('no error in the console', browser.problems.length === 0, browser.problems.slice(0, 2).join(' | ').slice(0, 300));
 } finally {
   await browser.close();
