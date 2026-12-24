@@ -31,6 +31,9 @@ export const YARDS = [
   [1050, 330, 16, 36, 4],
 ];
 
+/** The pasture where the flock of Helter spells its word: the middle, and half the size of the word. */
+export const PASTURE = { around: 1226, along: 150, half: [55, 14] };
+
 /** Small round waters: around, along, radius. Some of them are the dot of a letter seen from overhead. */
 export const PONDS = [
   [96, 330, 15],

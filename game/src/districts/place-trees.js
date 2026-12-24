@@ -5,7 +5,7 @@ import { lodgeNear } from '../letters/where-the-doors-face.js';
 import { RAIL_WAY } from '../routes/canal-rail-and-ropes.js';
 import { stallNear } from './where-the-markets-stand.js';
 import { bankDistance, groundHeight, groundSlope, plannedRoadDistance, roadDistance } from '../world/ground.js';
-import { HELTER_HILL, ORCHARD, PLAZA, QUARRY } from '../world/land-features.js';
+import { HELTER_HILL, ORCHARD, PASTURE, PLAZA, QUARRY } from '../world/land-features.js';
 import { seededRandom } from '../world/seeded-random.js';
 import { DISTRICTS } from './district-list.js';
 import { KEEP_CLEAR } from './place-houses.js';
@@ -29,6 +29,9 @@ export function nearFigure(around, along, margin = 1.12) {
 
 /** Would its crown hang over the railway? */
 const onTheRails = ({ kind, around, along, scale }) => RAIL_WAY.line.some(([a, l]) => Math.abs(l - along) < 7 && Math.hypot(a - around, l - along) < (kind === 'hedge' ? 3.4 : 2.2 + 3 * scale));
+
+/** Would it stand in the middle of the word that the sheep are to spell? */
+const inTheWord = ({ around, along }) => Math.abs(wayRound(PASTURE.around, around)) < PASTURE.half[0] && Math.abs(along - PASTURE.along) < PASTURE.half[1];
 
 /** A length of hedge is straight: where the ground drops under one end of it, none grows. */
 const hangsOverACliff = ({ kind, around, along, turn }) => {
@@ -111,5 +114,5 @@ export function placeTrees(fields, houses) {
     const tall = index === 4 || index === 6 ? 0.6 : 0.15;
     put(random() < tall ? 'tall' : 'round', around, along, 0.75 + random() * 0.5);
   }
-  return plants.filter((plant) => !onTheRails(plant) && !hangsOverACliff(plant) &&!lodgeNear(plant.around, plant.along, 6) && !stallNear(plant.around, plant.along, 5));
+  return plants.filter((plant) => !onTheRails(plant) && !hangsOverACliff(plant) && !inTheWord(plant) && !lodgeNear(plant.around, plant.along, 6) && !stallNear(plant.around, plant.along, 5));
 }

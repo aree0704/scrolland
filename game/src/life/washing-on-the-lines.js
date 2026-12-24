@@ -1,10 +1,9 @@
 // Washing hung out between the houses: shirts, sheets and stockings that stir in the air of every town.
 import * as THREE from 'three';
-import { wayRound } from '../rules/the-map-is-the-world-unrolled.js';
 import { landPaint } from '../drawing/land-shader.js';
 import { ShapeKit } from '../models/shape-kit.js';
-import { bankDistance, groundHeight, plannedRoadDistance } from '../world/ground.js';
 import { seededRandom } from '../world/seeded-random.js';
+import { whereTheWashingHangs } from './where-the-washing-hangs.js';
 
 const COLORS = ['#fffaf0', '#f3d9a8', '#a9d3c8', '#e9a07a', '#b9cbe0', '#fffaf0', '#efc65a'];
 
@@ -29,26 +28,16 @@ function lineOfWashing(random) {
 }
 
 /** Adds up to `most` lines beside houses that have room for one. */
-export function hangTheWashing(pieces, houses, most = 44) {
+export function hangTheWashing(pieces, houses, plants, most = 44) {
   const random = seededRandom(31);
   const paint = landPaint({ vertexColors: true, bend: 'rigid', defines: { SOFT: 1 } });
   const kinds = [0, 1, 2, 3].map(() => lineOfWashing(random));
-  let hung = 0;
-  const step = Math.max(1, Math.floor(houses.length / (most * 2.2)));
-  for (let n = 3; n < houses.length && hung < most; n += step) {
-    const house = houses[n];
-    const turn = house.turn + Math.PI / 2;
-    const around = house.around + Math.cos(turn) * 11;
-    const along = house.along + Math.sin(turn) * 11;
-    if (plannedRoadDistance(around, along) < 6 || bankDistance(around, along).best > -6) continue;
-    if (houses.some((other) => other !== house && Math.hypot(wayRound(other.around, around), other.along - along) < 7)) continue;
-    const level = [-4, 4].map((x) => groundHeight(around + x, along));
-    if (Math.abs(level[0] - level[1]) > 1.6) continue;
-    const mesh = new THREE.Mesh(kinds[n % 4], paint);
-    mesh.position.set(around, Math.min(...level) - 0.1, -along);
-    mesh.rotation.y = (n % 5) * 0.4;
-    pieces.add(mesh, around, along, 7, { height: level[0] + 2, far: 420 });
-    hung++;
+  const places = whereTheWashingHangs(houses, plants, most);
+  for (const { around, along, height, turn, kind } of places) {
+    const mesh = new THREE.Mesh(kinds[kind], paint);
+    mesh.position.set(around, height - 0.1, -along);
+    mesh.rotation.y = turn;
+    pieces.add(mesh, around, along, 7, { height: height + 2, far: 420 });
   }
-  return hung;
+  return places.length;
 }

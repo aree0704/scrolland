@@ -22,7 +22,7 @@ export function settleTheLand(stage, world) {
   const people = bringThePeople(stage);
   const carts = sendOutTheCarts(stage);
   const geese = letTheGeeseFly(stage);
-  const washing = hangTheWashing(stage.pieces, world.houses);
+  const washing = hangTheWashing(stage.pieces, world.houses, world.plants);
   const doors = openTheDoors(stage);
   const finds = hideTheFinds(stage);
 

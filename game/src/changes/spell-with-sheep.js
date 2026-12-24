@@ -4,6 +4,7 @@ import { AROUND } from '../rules/the-map-is-the-world-unrolled.js';
 import { landPaint } from '../drawing/land-shader.js';
 import { shape } from '../models/shape-kit.js';
 import { groundHeight } from '../world/ground.js';
+import { PASTURE } from '../world/land-features.js';
 import { seededRandom } from '../world/seeded-random.js';
 
 const DOTS = {
@@ -12,7 +13,7 @@ const DOTS = {
   L: ['#....', '#....', '#....', '#....', '#....', '#....', '#####'],
   O: ['.###.', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'],
 };
-const FIELD = { around: 1226, along: 150, step: 3.5 };
+const FIELD = { ...PASTURE, step: 3.5 };
 
 /** The places of the word HELLO, turned for a reader on the far side. */
 function wordPlaces() {
