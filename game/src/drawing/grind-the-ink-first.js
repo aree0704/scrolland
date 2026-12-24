@@ -11,7 +11,8 @@ export async function grindTheInkFirst({ renderer, scene, camera, picture }) {
   const { main } = picture;
   try {
     renderer.setRenderTarget(main);
-    const isReady = renderer.compileAsync(scene, camera);
+    const canWait = renderer.getContext().getExtension('KHR_parallel_shader_compile');
+    const isReady = canWait ? renderer.compileAsync(scene, camera) : renderer.compile(scene, camera);
     renderer.setRenderTarget(null);
     await isReady;
     main.scissorTest = true;
