@@ -1,0 +1,54 @@
+// Gathers everything that lives on the land and moves it once a frame.
+import * as THREE from 'three';
+import { landPaint } from '../drawing/land-shader.js';
+import { puntShape } from '../changes/sail-the-regatta.js';
+import { hideTheFinds } from '../discovery/hide-the-finds.js';
+import { openTheDoors } from '../letters/doors-and-post-office.js';
+import { bringThePeople } from '../people/folk.js';
+import { THINGS_TO_USE } from '../travel/things-to-use.js';
+import { sendOutTheCarts } from './carts-on-the-roads.js';
+import { letTheGeeseFly } from './geese-in-the-middle.js';
+import { hangTheWashing } from './washing-on-the-lines.js';
+
+/** Adds people, carts, geese, washing, doors, finds and punts. Returns { counts, live(game, time, centre) }. */
+export function settleTheLand(stage, world) {
+  const people = bringThePeople(stage);
+  const carts = sendOutTheCarts(stage);
+  const geese = letTheGeeseFly(stage);
+  const washing = hangTheWashing(stage.pieces, world.houses);
+  const doors = openTheDoors(stage);
+  const finds = hideTheFinds(stage);
+
+  const wood = landPaint({ vertexColors: true, bend: 'rigid' });
+  const model = puntShape();
+  const moored = THINGS_TO_USE.filter((thing) => thing.kind === 'punt').map((thing) => {
+    const mesh = new THREE.Mesh(model, wood);
+    mesh.position.set(thing.around, -0.75, -(thing.along + 5));
+    mesh.rotation.y = Math.PI / 2;
+    return stage.pieces.add(mesh, thing.around, thing.along + 5, 5, { height: 0 });
+  });
+  const own = new THREE.Mesh(model, wood);
+  own.frustumCulled = false;
+  own.visible = false;
+  stage.scene.add(own);
+
+  return {
+    counts: { people: people.count, carts: carts.count, washing },
+    live(game, time, centre) {
+      people.live(game, time, centre);
+      carts.roll(time, centre);
+      geese.fly(time, centre);
+      const { rider } = game;
+      const letter = game.letterInHand;
+      doors.mark(letter, rider, time, centre);
+      finds.show(game.discovery, time);
+      const afloat = game.tools.isOpen('canal');
+      for (const piece of moored) piece.on = afloat;
+      own.visible = rider.mode === 'punt';
+      if (own.visible) {
+        own.position.set(rider.around, rider.height - 0.95, -rider.along);
+        own.rotation.y = -rider.heading;
+      }
+    },
+  };
+}

@@ -1,6 +1,7 @@
 // A letter carrier on a bicycle: builds the body in parts and poses them every frame from how the ride feels.
 import * as THREE from 'three';
-import { landPaint } from '../drawing/land-shader.js';
+import { landPaint, shared } from '../drawing/land-shader.js';
+import { RADIUS, rollTheMapIntoATube } from '../rules/the-map-is-the-world-unrolled.js';
 import { shape } from '../models/shape-kit.js';
 import { CanvasWing } from './canvas-wings.js';
 import { gooseHead, hareEar, hareHead } from './carrier-heads.js';
@@ -10,6 +11,7 @@ const LOOKS = {
   hare: { coat: '#2a4a80', coatTop: '#355a98', collar: '#e0261c', fur: '#fbf3e2', trousers: '#5a5148', bike: '#e0261c', edge: '#e0261c' },
   goose: { coat: '#d99a2b', coatTop: '#f0b944', collar: '#2e6d6a', fur: '#ef8a24', trousers: '#3f5a58', bike: '#2e7a76', edge: '#2e7a76' },
 };
+const spot = { x: 0, y: 0, z: 0 };
 const from = new THREE.Vector3();
 const to = new THREE.Vector3();
 const knee = new THREE.Vector3();
@@ -36,7 +38,9 @@ export class LetterCarrier {
     const look = LOOKS[kind];
     this.kind = kind;
     this.origin = { value: new THREE.Vector3() };
-    const common = { bend: 'actor', vertexColors: true, uniforms: { uOrigin: this.origin } };
+    this.actorAt = { value: new THREE.Vector3() };
+    this.actorTurn = { value: 0 };
+    const common = { bend: 'actor', vertexColors: true, uniforms: { uOrigin: this.origin, uActorAt: this.actorAt, uActorTurn: this.actorTurn } };
     const cloth = landPaint({ ...common, defines: { RIM: '0.5' } });
     const shiny = landPaint({ ...common, gloss: 0.55, defines: { RIM: '0.35' } });
     const sheet = landPaint({ ...common, side: THREE.DoubleSide, defines: { SOFT: 1, RIM: '0.3' } });
@@ -109,11 +113,19 @@ export class LetterCarrier {
     this.ride = { crank: 0, roll: 0 };
   }
 
-  /** Puts the figure on the flat map. turn: heading (0 looks along, positive to the right). */
-  place(around, height, along, turn, pitch = 0, bank = 0) {
+  /**
+   * Puts the figure on the land. turn: heading (0 looks along, positive to the right). over: how far the figure is
+   * still turned round the tube from the ground below it, while it tumbles through the middle.
+   */
+  place(around, height, along, turn, pitch = 0, bank = 0, over = 0) {
     this.root.position.set(around, height, -along);
     this.root.rotation.set(pitch, -turn, -bank, 'YXZ');
     this.origin.value.set(around, height, -along);
+    const bend = shared.uBend.value;
+    const middle = shared.uMid.value;
+    rollTheMapIntoATube(around, height, along, bend * RADIUS, middle, spot);
+    this.actorAt.value.set(spot.x, spot.y, spot.z);
+    this.actorTurn.value = (around - middle) * bend + over;
   }
 
   /**
@@ -143,7 +155,7 @@ export class LetterCarrier {
     this.body.rotation.set(bow, 0, Math.sin(ride.crank) * 0.03 * (riding ? 1 : 0));
     this.neck.position.set(0, 1.06 + breath, -0.05);
     this.neck.rotation.set(-bow + headUp, -headTurn, 0, 'YXZ');
-    const blown = Math.min(1.25, speed * 0.075);
+    const blown = Math.min(0.62, speed * 0.04);
     this.ears.forEach(({ low, high, side }, n) => {
       const flick = Math.sin(time * 3.1 + n * 1.7) * 0.05 + Math.sin(time * 13 + n) * 0.02 * Math.min(1, speed / 8);
       low.rotation.set(-0.02 + blown * 0.62 * weight - float * 0.35 + flick, 0, -side * (0.13 + float * 0.5 + Math.sin(time * 1.3 + n * 2) * 0.12 * float));

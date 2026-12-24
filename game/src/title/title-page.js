@@ -1,0 +1,48 @@
+// The first page: the name, the rule, what there is to do, and two buttons.
+import { part, show, write } from '../hud/printed-parts.js';
+import { HOOK } from '../hud/print-the-page.js';
+import { countsInWords } from '../hud/true-counts.js';
+import { BUTTONS } from './pause-page.js';
+
+export class TitlePage {
+  constructor(screen) {
+    this.page = part(screen, 'page');
+    this.sheet = part(this.page, 'plate sheet');
+    part(this.sheet, '', 'h1', 'SCROLLAND');
+    part(this.sheet, '', 'h2', HOOK.join(''));
+    part(this.sheet, '', 'p', 'The land is a map rolled into a tube, and everyone lives on the inside. Carry the letters. Most of them go to people over your head, and every one you deliver changes the map for good.');
+    this.tally = part(this.sheet, 'tally');
+    this.working = part(this.sheet, 'working', 'div', 'Unpacking the paper');
+    this.buttons = part(this.sheet, '');
+    this.keys = part(this.sheet, 'keys');
+    for (const [button, words] of BUTTONS.slice(0, 6)) {
+      part(this.keys, '', 'b', button);
+      part(this.keys, '', 'span', words);
+    }
+  }
+
+  tell(text) {
+    write(this.working, `${text}…`);
+  }
+
+  /** Shows the counts and the buttons once the land is ready. */
+  ready({ hasDay, onStart, onContinue }) {
+    write(this.tally, `${countsInWords()}.`);
+    show(this.working, false);
+    const button = (words, isMain, work) => {
+      const element = part(this.buttons, isMain ? 'main' : '', 'button', words);
+      element.addEventListener('click', () => {
+        this.close();
+        work();
+      });
+      return element;
+    };
+    if (hasDay) button('CARRY ON', true, onContinue).focus();
+    const start = button(hasDay ? 'NEW MAP' : 'TAKE THE LETTERS', !hasDay, onStart);
+    if (!hasDay) start.focus();
+  }
+
+  close() {
+    show(this.page, false);
+  }
+}

@@ -1,0 +1,121 @@
+// Joins the day to the person at the keyboard: title page, buttons, sound, saving, pause, and the clock of frames.
+import { BellsStampsAndSprings } from '../audio/bells-stamps-and-springs.js';
+import { openTheSound } from '../audio/open-the-sound.js';
+import { TuneForTheRoad } from '../audio/a-tune-for-the-road.js';
+import { WindAndWheels } from '../audio/wind-and-wheels.js';
+import { KeyboardAndMouse } from '../input/keyboard-and-mouse.js';
+import { forgetTheDay, keepOptions, keepTheDay, readOptions, yesterday } from '../saving/keep-the-day.js';
+import { PausePage } from '../title/pause-page.js';
+import { idle } from './autopilot.js';
+import { whatToSave } from './new-game.js';
+
+/** Lets the player in once the land is built. */
+export function openTheDay(day, title, surface, screen) {
+  const options = readOptions();
+  const sound = openTheSound(options.sound);
+  const wind = new WindAndWheels(sound);
+  const bells = new BellsStampsAndSprings(sound);
+  const tune = new TuneForTheRoad(sound);
+  const input = new KeyboardAndMouse(surface, options);
+  let isPlaying = false;
+  let last = performance.now();
+  let sinceSave = 0;
+
+  const apply = () => {
+    sound.setLoudness(options.sound);
+    const scale = options.picture === 'full' ? 1 : 0.66;
+    if (day.stage.scale !== scale) {
+      day.stage.scale = scale;
+      day.stage.resize();
+    }
+    keepOptions(options);
+  };
+  const pause = new PausePage(screen, options, {
+    onCarryOn: () => pause.open(false),
+    onRestart: () => {
+      forgetTheDay();
+      window.location.reload();
+    },
+    onChange: apply,
+  });
+  const save = () => {
+    const kept = whatToSave(day.game);
+    if (kept.rider) keepTheDay(kept);
+  };
+  const start = () => {
+    sound.wake();
+    isPlaying = true;
+    day.page.show(true);
+    input.pressed.clear();
+  };
+  day.listeners.push((event) => {
+    bells.tell(event);
+    if (event.kind === 'delivered') save();
+  });
+  day.page.show(false);
+  const kept = yesterday();
+  title.ready({
+    hasDay: Boolean(kept?.post?.delivered.length),
+    onStart: () => { forgetTheDay(); day.begin(null); start(); },
+    onContinue: () => { day.begin(kept); start(); },
+  });
+  apply();
+  window.addEventListener('resize', day.stage.resize);
+  window.addEventListener('beforeunload', () => { if (isPlaying) save(); });
+
+  const turnThePage = () => {
+    if (input.took('pause')) {
+      pause.open(!pause.isOpen);
+      if (pause.isOpen) document.exitPointerLock?.();
+    }
+    if (input.took('map')) {
+      day.map.wanted = !day.map.wanted;
+      Object.assign(day.mapLook, { across: 0, along: 0, near: 0 });
+    }
+    if (input.took('bell')) bells.bell();
+  };
+
+  /** While the map lies open the mouse moves and nears it. */
+  const readTheMap = () => {
+    const { mapLook } = day;
+    mapLook.near = Math.max(0, Math.min(1, mapLook.near - input.drag.wheel * 0.0012));
+    const reach = 1.5 - mapLook.near;
+    mapLook.across = Math.max(-560, Math.min(560, mapLook.across - input.drag.x * reach));
+    mapLook.along = Math.max(-600, Math.min(600, mapLook.along + input.drag.y * reach));
+    input.drag.x = input.drag.y = 0;
+  };
+
+  const frame = (now) => {
+    requestAnimationFrame(frame);
+    const seconds = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    if (document.hidden) return;
+    if (isPlaying) turnThePage();
+    const isQuiet = !isPlaying || pause.isOpen;
+    if (pause.isOpen) return;
+    const { rider } = day.game;
+    if (isPlaying) {
+      if (day.map.open > 0) readTheMap();
+      input.drag.wheel = 0;
+      const controls = input.read(rider, day.camera.frame.yaw, seconds);
+      Object.assign(day.look, input.cameraLook());
+      day.play(controls, seconds);
+      if (['bike', 'walk'].includes(rider.mode)) day.game.lastRoad = { around: rider.around, along: rider.along, height: rider.height, heading: rider.heading };
+      sinceSave += seconds;
+      if (sinceSave > 20) {
+        sinceSave = 0;
+        save();
+      }
+    } else {
+      // behind the title page the land goes about its business and the camera looks slowly round
+      day.look.yaw = Math.sin(now * 0.00012) * 0.5 - 0.35;
+      day.look.pitch = 0.18;
+      day.play(idle(), seconds);
+    }
+    wind.hear(rider, day.weight ?? 1, seconds, isQuiet);
+    tune.play(day.weight ?? 1, isQuiet || day.map.open > 0);
+    day.show(seconds);
+  };
+  requestAnimationFrame(frame);
+  return { input, pause, start, options };
+}

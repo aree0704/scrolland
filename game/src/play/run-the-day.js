@@ -1,0 +1,175 @@
+// The day itself: steps the game, moves the camera, shows every change, writes the page and draws the frame.
+import { AROUND, RADIUS, unrollTheWorld, wayRound } from '../rules/the-map-is-the-world-unrolled.js';
+import { readTheFigures } from '../rules/figures-only-seen-from-overhead.js';
+import { weightAtHeight } from '../rules/weight-fades-with-height.js';
+import { RideBehind } from '../camera/ride-behind.js';
+import { FIGURES } from '../discovery/overhead-figures.js';
+import { roomOfHouse } from '../districts/house-room.js';
+import { shared } from '../drawing/land-shader.js';
+import { moveTheLandmarks } from '../landmarks/raise-the-landmarks.js';
+import { topHeight } from '../landmarks/landmark-list.js';
+import { LETTERS } from '../letters/letter-list.js';
+import { paintRoad } from '../map/paint-the-map.js';
+import { OtherCarrier } from '../people/goose-on-her-round.js';
+import { LetterCarrier } from '../people/letter-carrier.js';
+import { poseTheRider } from '../people/pose-the-rider.js';
+import { roadById } from '../roads/road-curves.js';
+import { BeadsOfTheLeap } from '../routes/bead-the-leap.js';
+import { RedLine } from '../routes/draw-the-red-line.js';
+import { groundHeight } from '../world/ground.js';
+import { newGame } from './new-game.js';
+import { stepTheGame } from './step-the-game.js';
+
+const STEP = 1 / 120;
+const flat = (a, b) => Math.hypot(wayRound(a.around, b.around), a.along - b.along);
+
+export class TheDay {
+  constructor(stage, world, page) {
+    Object.assign(this, { stage, world, page, time: 0, owed: 0, listeners: [] });
+    this.camera = new RideBehind(stage);
+    this.hare = new LetterCarrier('hare');
+    this.goose = new LetterCarrier('goose');
+    stage.scene.add(this.hare.root, this.goose.root);
+    this.line = new RedLine(stage.scene);
+    this.lineAgain = new RedLine(stage.scene);
+    this.beads = new BeadsOfTheLeap(stage.scene);
+    this.look = { yaw: 0, pitch: 0, turned: 0 };
+    this.mapLook = { across: 0, along: 0, near: 0 };
+    this.begin(null);
+  }
+
+  /** Starts a day: a fresh one, or the one that was kept. */
+  begin(saved) {
+    this.game = newGame({ houses: this.world.houses, roomOf: roomOfHouse, saved });
+    this.other = new OtherCarrier(this.game.land);
+    this.map = { open: 0, roll: 1, wanted: false };
+    this.lineLaid = -1;
+    this.head = { turn: 0, up: 0 };
+    this.camera.settle(this.game.rider, this.look);
+  }
+
+  /** Moves everything on by some seconds of play. controls belong to the hare. */
+  play(controls, seconds) {
+    const { game } = this;
+    if (this.map.open === 0 && !this.map.wanted) {
+      this.owed = Math.min(0.1, this.owed + seconds);
+      let first = true;
+      while (this.owed >= STEP) {
+        stepTheGame(game, first ? controls : { ...controls, leapNow: false, use: false, mount: false, nextLetter: false, choose: undefined }, STEP);
+        this.other.step(STEP);
+        this.camera.step(game.rider, this.look, STEP);
+        this.look.turned = 0;
+        this.owed -= STEP;
+        first = false;
+      }
+    }
+    this.time += seconds;
+    unrollTheWorld(this.map, this.map.wanted, seconds);
+    this.notice(seconds);
+    for (const event of game.events.splice(0)) this.tell(event);
+  }
+
+  /** Looks for figures in the picture that is being shown. */
+  notice(seconds) {
+    const { game } = this;
+    if (this.map.open > 0) return;
+    const figure = readTheFigures(game.discovery, FIGURES, { ...game.rider }, (place) => this.camera.view(place), (rider, place) => {
+      const turn = wayRound(rider.around, place.around) / RADIUS;
+      return Math.hypot(2 * RADIUS * Math.sin(Math.abs(turn) / 2), rider.along - place.along);
+    }, seconds);
+    if (figure) {
+      game.post.stamps += 3;
+      game.events.push({ kind: 'figure', figure });
+    }
+  }
+
+  tell(event) {
+    if (event.kind === 'landed') this.camera.frame.shake = Math.min(1.4, event.drop * 0.08);
+    if (event.kind === 'bump') this.camera.frame.shake = 0.7;
+    if (event.kind === 'delivered' && roadById[event.change.id]) {
+      paintRoad(this.world.sheet, roadById[event.change.id]);
+      this.page.map.draw(this.world.sheet);
+    }
+    this.page.tell(event, this.game);
+    for (const listener of this.listeners) listener(event);
+  }
+
+  /** Lays the red line again when the way or the place on it has changed. */
+  layTheLine() {
+    const { game, stage } = this;
+    const points = game.line?.points ?? [];
+    const mark = `${game.route?.kind}${game.route?.letter}${points.length}${game.routeChanged}`;
+    if (mark === this.lineLaid) return;
+    this.lineLaid = mark;
+    game.routeChanged = false;
+    if (points.length < 2) {
+      this.line.hide();
+      this.lineAgain.hide();
+      return;
+    }
+    // points may run past the seam: start them on the rider's own side
+    const shift = stage.nearCopy(((points[0][0] % AROUND) + AROUND) % AROUND, game.rider.around) - points[0][0];
+    const near = points.map(([a, l, h]) => [a + shift, l, h]);
+    this.line.lay(near, 5);
+    const far = near.at(-1)[0] - game.rider.around;
+    this.lineAgain.lay(near.map(([a, l, h]) => [a - Math.sign(far) * AROUND, l, h]), 5);
+  }
+
+  /** The hare looks up along the way to the address. */
+  turnTheHead(seconds) {
+    const { game, head } = this;
+    const letter = LETTERS[game.post.inHand];
+    let turn = this.look.yaw * 0.8;
+    let up = this.look.pitch * 0.6;
+    if (letter && Math.abs(turn) < 0.2) {
+      const across = wayRound(game.rider.around, letter.around) / RADIUS;
+      const way = Math.atan2(Math.sin(across), (letter.along - game.rider.along) / RADIUS) - game.rider.heading;
+      turn = Math.max(-0.95, Math.min(0.95, Math.atan2(Math.sin(way), Math.cos(way)) * 0.75));
+      up = Math.min(0.6, Math.abs(across) * 0.28);
+    }
+    const ease = 1 - Math.exp(-seconds * 4);
+    head.turn += (turn - head.turn) * ease;
+    head.up += (up - head.up) * ease;
+  }
+
+  /** Draws the present moment. */
+  show(seconds) {
+    const { stage, world, game, camera, time } = this;
+    const { rider } = game;
+    game.letterInHand = LETTERS[game.post.inHand];
+    shared.uTime.value = time;
+    const isOpen = this.map.open > 0;
+    stage.rollTo(this.map.roll, isOpen ? rider.around : 0);
+    const nearCopy = (around) => stage.nearCopy(around, rider.around);
+    world.lamp.moveLamp(game.lamp.along);
+    world.lamp.showEnds(!isOpen);
+    world.changes.ropes.show(!isOpen);
+    const redraw = world.changes.update(game, time, nearCopy);
+    moveTheLandmarks(world.marks, time, world.changes.bridgeDown());
+    world.life.live(game, time, rider.around);
+    if (redraw || !this.shaded) stage.shadows.drawWholeLand();
+    this.shaded = true;
+
+    this.turnTheHead(seconds);
+    poseTheRider(this.hare, rider, { over: camera.lagOf(rider), time, seconds, headTurn: this.head.turn, headUp: this.head.up, wave: this.wave ?? 0 });
+    const other = this.other.game.rider;
+    poseTheRider(this.goose, other, { around: nearCopy(other.around), time: time + 5, seconds, over: this.gooseOver ?? 0, headTurn: this.gooseHead ?? 0.3 });
+    this.goose.root.visible = !isOpen;
+    this.layTheLine();
+    this.lineAgain.mesh.visible = isOpen && this.line.mesh.visible;
+
+    const leapWay = game.options.find((option) => option.kind === 'leap');
+    const letter = game.letterInHand;
+    const start = leapWay && (leapWay.high || !leapWay.climb ? rider : { around: leapWay.climb.top[0], along: leapWay.climb.top[1], height: topHeight({ foot: leapWay.climb.height - leapWay.climb.top[2], top: leapWay.climb.top }) });
+    this.beads.string(start ?? rider, letter ? { around: letter.around, along: letter.along, height: groundHeight(letter.around, letter.along) + 2 } : rider, time, !isOpen && Boolean(letter && start) && (game.route?.kind === 'leap' || rider.mode === 'air' && rider.height > 60));
+
+    camera.place(rider, this.map.open, time, this.mapLook);
+    stage.draw({ around: rider.around, along: rider.along, height: rider.height });
+    this.page.update(game, camera, this.map.open, seconds);
+    this.weight = weightAtHeight(rider.height);
+  }
+
+  distanceTo(place) {
+    return flat(this.game.rider, place);
+  }
+}

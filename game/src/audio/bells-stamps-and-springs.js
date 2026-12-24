@@ -1,0 +1,80 @@
+// Short sounds for things that happen: bell, spring, wings, landing, stamp, water and the chord of a changed map.
+
+const NOTES = { c: 261.6, d: 293.7, e: 329.6, g: 392, a: 440, C: 523.3, D: 587.3, E: 659.3, G: 784, A: 880, X: 1046.5 };
+
+export class BellsStampsAndSprings {
+  constructor(sound) {
+    this.sound = sound;
+  }
+
+  tone(frequency, { at = 0, long = 0.4, loud = 0.2, type = 'sine', slide = 1 } = {}) {
+    const { context, out } = this.sound;
+    if (!context) return;
+    const now = context.currentTime + at;
+    const voice = context.createOscillator();
+    const gain = context.createGain();
+    voice.type = type;
+    voice.frequency.setValueAtTime(frequency, now);
+    voice.frequency.exponentialRampToValueAtTime(frequency * slide, now + long);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(loud, now + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + long);
+    voice.connect(gain).connect(out);
+    voice.start(now);
+    voice.stop(now + long + 0.05);
+  }
+
+  puff({ at = 0, long = 0.3, loud = 0.3, from = 400, to = 200, type = 'bandpass' } = {}) {
+    const { context, out, noise } = this.sound;
+    if (!context) return;
+    const now = context.currentTime + at;
+    const source = context.createBufferSource();
+    source.buffer = noise;
+    const filter = context.createBiquadFilter();
+    filter.type = type;
+    filter.frequency.setValueAtTime(from, now);
+    filter.frequency.exponentialRampToValueAtTime(to, now + long);
+    const gain = context.createGain();
+    gain.gain.setValueAtTime(loud, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + long);
+    source.connect(filter).connect(gain).connect(out);
+    source.start(now, Math.random());
+    source.stop(now + long + 0.02);
+  }
+
+  tune(notes, gap = 0.11, loud = 0.13) {
+    [...notes].forEach((note, n) => {
+      if (!NOTES[note]) return;
+      this.tone(NOTES[note], { at: n * gap, long: 0.9, loud, type: 'triangle' });
+      this.tone(NOTES[note] * 2, { at: n * gap, long: 0.5, loud: loud * 0.35 });
+    });
+  }
+
+  bell() {
+    for (const [at, f] of [[0, 1760], [0.16, 1760]]) {
+      this.tone(f, { at, long: 0.7, loud: 0.12 });
+      this.tone(f * 2.76, { at, long: 0.35, loud: 0.05 });
+    }
+  }
+
+  /** Plays what belongs to one happening of the game. */
+  tell(event) {
+    if (event.kind === 'leap') {
+      this.tone(140, { long: 0.5, loud: 0.32, type: 'triangle', slide: 4.2 });
+      this.puff({ long: 0.5, loud: 0.3, from: 300, to: 1600 });
+    } else if (event.kind === 'hop') this.tone(220, { long: 0.14, loud: 0.12, slide: 1.7 });
+    else if (event.kind === 'wings-open') this.puff({ long: 0.36, loud: 0.42, from: 900, to: 260 });
+    else if (event.kind === 'wings-shut') this.puff({ long: 0.22, loud: 0.26, from: 400, to: 1200 });
+    else if (event.kind === 'landed') this.puff({ long: 0.3, loud: Math.min(0.7, 0.15 + event.drop * 0.04), from: 260, to: 70, type: 'lowpass' });
+    else if (event.kind === 'crossed') this.tune('GX', 0.2, 0.07);
+    else if (event.kind === 'bump') this.tone(110, { long: 0.16, loud: 0.3, type: 'triangle', slide: 0.5 });
+    else if (event.kind === 'delivered') {
+      this.puff({ long: 0.12, loud: 0.6, from: 220, to: 90, type: 'lowpass' });
+      this.tune('gCEGX', 0.1);
+    } else if (event.kind === 'change-done') this.tune('CEGXGX', 0.14, 0.1);
+    else if (event.kind === 'collected') this.tune('eg', 0.09);
+    else if (event.kind === 'find' || event.kind === 'figure') this.tune('EGAX', 0.09);
+    else if (event.kind === 'climb-noted') this.tune('ceg', 0.12);
+    else if (event.kind === 'door-shut') this.tune('dc', 0.16);
+  }
+}

@@ -1,0 +1,85 @@
+// Reads the keyboard and the mouse and turns them into what the rider wants: pedal, steer, leap, look, use.
+
+const HELD = {
+  KeyW: 'ahead', ArrowUp: 'ahead', KeyS: 'back', ArrowDown: 'back', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right',
+  ShiftLeft: 'hard', ShiftRight: 'hard', Space: 'leap', KeyV: 'lookUp',
+};
+const PRESSED = { KeyE: 'use', Enter: 'use', KeyF: 'mount', KeyQ: 'nextLetter', KeyM: 'map', Tab: 'map', KeyR: 'bell', Escape: 'pause', KeyP: 'pause', Digit1: 'choose1', Digit2: 'choose2', Digit3: 'choose3', Digit4: 'choose4' };
+
+export class KeyboardAndMouse {
+  constructor(surface, options) {
+    this.options = options;
+    this.held = new Set();
+    this.pressed = new Set();
+    this.look = { yaw: 0, pitch: 0, idle: 9 };
+    this.drag = { x: 0, y: 0, wheel: 0, down: false };
+    window.addEventListener('keydown', (event) => {
+      const name = HELD[event.code];
+      if (name) this.held.add(name);
+      if (!event.repeat && name === 'leap') this.pressed.add('leapNow');
+      if (!event.repeat && PRESSED[event.code]) this.pressed.add(PRESSED[event.code]);
+      if (name || PRESSED[event.code]) event.preventDefault();
+    });
+    window.addEventListener('keyup', (event) => this.held.delete(HELD[event.code]));
+    window.addEventListener('blur', () => this.held.clear());
+    surface.addEventListener('mousedown', () => {
+      this.drag.down = true;
+      if (!document.pointerLockElement && options.lockMouse) surface.requestPointerLock?.()?.catch?.(() => {});
+    });
+    window.addEventListener('mouseup', () => { this.drag.down = false; });
+    window.addEventListener('mousemove', (event) => {
+      if (document.pointerLockElement !== surface && !this.drag.down) return;
+      this.drag.x += event.movementX;
+      this.drag.y += event.movementY;
+    });
+    window.addEventListener('wheel', (event) => { this.drag.wheel += event.deltaY; }, { passive: true });
+  }
+
+  /** Was this pressed since the last time it was asked? */
+  took(name) {
+    return this.pressed.delete(name);
+  }
+
+  /** The controls for this frame. On foot the rider walks where the camera looks. */
+  read(rider, cameraYaw, seconds) {
+    const on = (name) => (this.held.has(name) ? 1 : 0);
+    const turn = on('right') - on('left');
+    const push = on('ahead') - on('back');
+    this.turnTheHead(rider, seconds);
+    const walking = rider.mode === 'walk' || rider.mode === 'hop';
+    return {
+      push, turn, hard: Boolean(on('hard')), leap: Boolean(on('leap')), leapNow: this.took('leapNow'), look: walking ? cameraYaw : undefined,
+      use: this.took('use'), mount: this.took('mount'), nextLetter: this.took('nextLetter'),
+      choose: [1, 2, 3, 4].find((n) => this.took(`choose${n}`)),
+    };
+  }
+
+  /** The mouse turns the head; on wheels it comes back to the road after a while. V looks straight up. */
+  turnTheHead(rider, seconds) {
+    const { look, drag, options } = this;
+    const fine = 0.0026 * options.mouse;
+    const walking = rider.mode === 'walk' || rider.mode === 'hop';
+    // on foot the mouse turns the camera itself; in the saddle it turns only the head
+    look.turned = walking ? drag.x * fine : 0;
+    if (drag.x || drag.y) {
+      if (!walking) look.yaw += drag.x * fine;
+      look.pitch -= drag.y * fine * (options.flipMouse ? -1 : 1);
+      look.idle = 0;
+    } else look.idle += seconds;
+    drag.x = drag.y = 0;
+    if (look.idle > 2.2 || (walking && look.yaw)) {
+      const ease = 1 - Math.exp(-seconds * 1.8);
+      look.yaw -= look.yaw * ease;
+      look.pitch -= look.pitch * ease;
+    }
+    look.yaw = Math.max(-2.8, Math.min(2.8, look.yaw));
+    look.pitch = Math.max(-0.7, Math.min(1.25, look.pitch));
+    const wantUp = this.held.has('lookUp') ? 0.82 : 0;
+    look.up = (look.up ?? 0) + (wantUp - (look.up ?? 0)) * (1 - Math.exp(-seconds * 5));
+  }
+
+  /** What the camera should add to its own frame. */
+  cameraLook() {
+    return { yaw: this.look.yaw, pitch: this.look.pitch + (this.look.up ?? 0), turned: this.look.turned };
+  }
+}

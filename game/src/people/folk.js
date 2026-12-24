@@ -1,0 +1,137 @@
+// The people of the land: one kind to each district, standing at their doors, walking the roads and waving at you.
+import * as THREE from 'three';
+import { AROUND, wayRound } from '../rules/the-map-is-the-world-unrolled.js';
+import { DISTRICTS } from '../districts/district-list.js';
+import { landPaint } from '../drawing/land-shader.js';
+import { LETTERS } from '../letters/letter-list.js';
+import { shape } from '../models/shape-kit.js';
+import { ROAD_LINES } from '../roads/road-curves.js';
+import { sideOf } from '../roads/build-roads.js';
+import { groundHeight } from '../world/ground.js';
+import { seededRandom } from '../world/seeded-random.js';
+import { FOLK_HEADS } from './folk-heads.js';
+
+const COATS = {
+  ram: ['#4f7a4a', '#f4e3b8'], badger: ['#b04a2c', '#f6dcb0'], hare: ['#d49a2e', '#fff3d4'], otter: ['#2f7f88', '#f4e6c6'],
+  magpie: ['#3f5f86', '#ffffff'], pig: ['#7da05c', '#fff0d8'], heron: ['#8b7f9c', '#f6efdc'], mole: ['#8f5b50', '#f3d9a8'],
+};
+const STANDS = { heron: '#e9a23a', magpie: '#3a3f4a' };
+const WALKERS = 11;
+
+const bodyOf = (kind) => shape((kit) => {
+  const [coat, trim] = COATS[kind];
+  const feet = STANDS[kind] ?? '#4a3528';
+  for (const x of [-0.14, 0.14]) {
+    kit.pillar(0.09, 0.1, 0.4, { at: [x, 0, 0], paint: feet, sides: 8 });
+    kit.ball(0.12, { at: [x, 0.06, -0.07], scale: [0.9, 0.6, 1.6], paint: feet, sides: 8, rows: 6 });
+  }
+  kit.turned([[0.4, 0.3], [0.36, 0.42], [0.29, 0.72], [0.28, 0.92], [0.17, 1.12], [0.02, 1.16]], { paint: coat, sides: 18, scale: [1, 1, 0.86] });
+  kit.turned([[0.405, 0.3], [0.41, 0.36], [0.38, 0.42]], { paint: trim, sides: 18, scale: [1, 1, 0.86] });
+  kit.ring(0.2, 0.065, { at: [0, 1.09, 0], turn: [Math.PI / 2, 0, 0], paint: trim, sides: 16 });
+  kit.box(0.5, 0.6, 0.04, { at: [0, 0.38, -0.3], turn: [0.12, 0, 0], paint: trim });
+  kit.group({ at: [0, 1.4, 0] }, () => FOLK_HEADS[kind](kit));
+});
+
+const armOf = (kind) => shape((kit) => {
+  const [coat, trim] = COATS[kind];
+  kit.pillar(0.1, 0.08, 0.46, { paint: coat, sides: 8 });
+  kit.pillar(0.095, 0.095, 0.08, { at: [0, 0.42, 0], paint: trim, sides: 8 });
+  kit.ball(0.1, { at: [0, 0.56, 0], paint: STANDS[kind] ?? '#f1dcc0', sides: 8, rows: 6 });
+});
+
+/** Adds everyone. Returns { live(game, time, centre) } which moves walkers and arms. */
+export function bringThePeople(stage) {
+  const random = seededRandom(77);
+  const paint = landPaint({ vertexColors: true, bend: 'rigid', defines: { RIM: '0.35' } });
+  const crowd = Object.fromEntries(DISTRICTS.map((district) => [district.people, []]));
+
+  // those who wait for a letter stand at their own door, a little larger, and wave when theirs is in hand
+  for (const letter of Object.values(LETTERS)) {
+    const road = nearestRoad(letter);
+    crowd[letter.people].push({ letter: letter.id, around: letter.around, along: letter.along, turn: Math.atan2(wayRound(letter.around, road[0]), road[1] - letter.along), size: 1.25, phase: random() * 6 });
+  }
+  // the rest walk up and down the open roads of their own district
+  DISTRICTS.forEach((district) => {
+    const near = ROAD_LINES.filter((road) => !road.needs && road.id !== 'helter-spiral').map((road) => ({ road, away: Math.min(...road.line.map(([a, l]) => Math.hypot(wayRound(((a % AROUND) + AROUND) % AROUND, district.around), l - district.along))) })).sort((a, b) => a.away - b.away).slice(0, 5);
+    for (let n = 0; n < WALKERS; n++) {
+      const { road } = near[n % near.length];
+      crowd[district.people].push({ road, at: random() * road.line.length, way: random() < 0.5 ? 1 : -1, pace: 0.24 + random() * 0.16, side: road.width / 2 - 0.4 - random() * 0.8, size: 0.95 + random() * 0.2, phase: random() * 6 });
+    }
+  });
+  const meshes = Object.entries(crowd).map(([kind, list]) => {
+    const body = new THREE.InstancedMesh(bodyOf(kind), paint, list.length);
+    const arms = new THREE.InstancedMesh(armOf(kind), paint, list.length * 2);
+    for (const mesh of [body, arms]) {
+      mesh.frustumCulled = false;
+      stage.scene.add(mesh);
+    }
+    return { list, body, arms };
+  });
+
+  const matrix = new THREE.Matrix4();
+  const limb = new THREE.Matrix4();
+  const turn = new THREE.Quaternion();
+  const tip = new THREE.Euler();
+  const size = new THREE.Vector3();
+  const spot = new THREE.Vector3();
+  return {
+    count: Object.values(crowd).reduce((sum, list) => sum + list.length, 0),
+    live(game, time, centre) {
+      for (const { list, body, arms } of meshes) {
+        list.forEach((one, n) => {
+          let wave = 0;
+          let step = 0;
+          let { around, along } = one;
+          let facing = one.turn;
+          if (one.road) {
+            const { line } = one.road;
+            const run = (one.at + time * one.pace) % ((line.length - 2) * 2);
+            const back = run > line.length - 2;
+            const p = back ? (line.length - 2) * 2 - run : run;
+            const i = Math.min(line.length - 2, Math.floor(p));
+            const t = p - i;
+            const [sx, sy] = sideOf(line, i);
+            const side = back ? -one.side : one.side;
+            around = line[i][0] + (line[i + 1][0] - line[i][0]) * t + sx * side;
+            along = line[i][1] + (line[i + 1][1] - line[i][1]) * t + sy * side;
+            facing = Math.atan2(line[i + 1][0] - line[i][0], line[i + 1][1] - line[i][1]) + (back ? Math.PI : 0);
+            step = time * 7 * one.pace * 3 + one.phase;
+          } else if (game) {
+            const toRider = Math.hypot(wayRound(one.around, game.rider.around), game.rider.along - one.along);
+            const waits = game.post.satchel.includes(one.letter) || game.post.inHand === one.letter;
+            if (toRider < 40) facing = Math.atan2(wayRound(one.around, game.rider.around), game.rider.along - one.along);
+            wave = waits || toRider < 14 ? 1 : 0;
+          }
+          const flat = ((around % AROUND) + AROUND) % AROUND;
+          const bob = step ? Math.abs(Math.sin(step)) * 0.09 : Math.sin(time * 2 + one.phase) * 0.015 + wave * Math.abs(Math.sin(time * 5 + one.phase)) * 0.1;
+          tip.set(0, -facing, step ? Math.sin(step) * 0.07 : 0);
+          turn.setFromEuler(tip);
+          matrix.compose(spot.set(stage.nearCopy(flat, centre), groundHeight(flat, along) + 0.12 + bob, -along), turn, size.setScalar(one.size));
+          body.setMatrixAt(n, matrix);
+          for (const side of [-1, 1]) {
+            const up = wave && side > 0;
+            const swing = step ? Math.sin(step) * 0.7 * side : 0.1;
+            tip.set(up ? -0.15 : swing, 0, up ? -0.45 - Math.sin(time * 8 + one.phase) * 0.4 : side > 0 ? Math.PI + 0.35 : Math.PI - 0.35);
+            limb.makeRotationFromEuler(tip).setPosition(side * 0.27, 0.98, 0);
+            arms.setMatrixAt(n * 2 + (side > 0 ? 1 : 0), limb.premultiply(matrix));
+          }
+        });
+        body.instanceMatrix.needsUpdate = true;
+        arms.instanceMatrix.needsUpdate = true;
+      }
+    },
+  };
+}
+
+function nearestRoad(place) {
+  let best = null;
+  let away = Infinity;
+  for (const road of ROAD_LINES) for (const point of road.line) {
+    const gap = Math.hypot(wayRound(((point[0] % AROUND) + AROUND) % AROUND, place.around), point[1] - place.along);
+    if (gap < away && gap > 0.5) {
+      away = gap;
+      best = point;
+    }
+  }
+  return best;
+}

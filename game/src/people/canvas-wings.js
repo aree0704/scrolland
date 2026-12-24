@@ -51,10 +51,11 @@ export class CanvasWing {
     const { side, position } = this;
     for (let r = 0; r < RIBS; r++) {
       const t = r / (RIBS - 1);
-      const fan = (1 - open) * 1.45 + open * (0.1 - t * 0.16);
-      const reach = open * (0.25 + t * 3.9) + (1 - open) * (0.2 + t * 0.12);
-      const long = (1.75 - t * 0.75) * (0.62 + 0.38 * open);
-      const rise = open * (0.35 + t * t * (0.95 + lift)) + (1 - open) * 0.1;
+      // folded, the ribs lie together in a short roll beside the rack
+      const fan = open * (0.1 - t * 0.16);
+      const reach = open * (0.25 + t * 3.9) + (1 - open) * (0.14 + t * 0.07);
+      const long = (1.75 - t * 0.75) * open + 0.78 * (1 - open);
+      const rise = open * (0.35 + t * t * (0.95 + lift)) - (1 - open) * (0.78 + t * 0.1);
       const back = open * t * 0.85;
       for (let c = 0; c <= CHORD; c++) {
         const u = c / CHORD;

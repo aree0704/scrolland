@@ -1,0 +1,72 @@
+// News of what has just happened, and the one button that does something here.
+import { secondsUntilOpen } from '../rules/the-lamp-carries-the-day-along.js';
+import { part, show, write } from './printed-parts.js';
+
+const TRAVEL = {
+  bike: 'ON THE BICYCLE', walk: 'ON FOOT', punt: 'W: PUSH OFF WITH THE POLE   E: STEP ASHORE', trolley: 'W: PUMP THE HANDLE   E: STEP OFF', rope: 'W: SLIDE ALONG THE ROPE', climb: 'W: CLIMB   SHIFT: FASTER',
+};
+
+/** Turns a happening into a headline and a note, or nothing. */
+function headline(event, game) {
+  switch (event.kind) {
+    case 'delivered': return [event.change.title, event.change.note, 6.5];
+    case 'door-shut': {
+      const wait = Math.ceil(secondsUntilOpen(event.letter.hours, game.lamp, event.letter.along) / 10) * 10;
+      return ['THE DOOR IS SHUT', `This door opens ${event.letter.hours === 'dark' ? 'after dark' : 'in daylight'}. The lamp will have moved on in about ${wait} s.`, 5];
+    }
+    case 'find': return ['FOUND', `${event.find.what[0].toUpperCase()}${event.find.what.slice(1)}. Five stamps.`, 4.5];
+    case 'figure': return [`THE WOOD IS ${event.figure.reads}`, 'You can only see it from over here. Something is hidden where it points.', 5.5];
+    case 'climb-noted': return [event.mark.name.toUpperCase(), `${Math.round(game.rider.height)} m up. Hold Space, let go, and leap.`, 4.5];
+    case 'landed': return event.across ? ['ACROSS THE WORLD', event.manner === 'soft' ? 'A soft landing. What was up is down.' : event.manner === 'firm' ? 'A firm landing. What was up is down.' : 'Not your best landing. Nothing broken.', 3.5] : null;
+    case 'collected': return event.taken.length ? ['LETTERS COLLECTED', `${event.taken.length} more in the satchel.`, 3] : ['NOTHING WAITING', 'Every letter that has been written is already with you.', 3];
+    case 'set-back': return ['BACK ON THE ROAD', 'Somebody fished you out and dried your letters.', 3];
+    default: return null;
+  }
+}
+
+export class NewsAndPrompts {
+  constructor(page) {
+    this.plate = part(page, 'plate news');
+    this.title = part(this.plate, 'title slab');
+    this.note = part(this.plate, 'note');
+    this.prompt = part(page, 'prompt');
+    this.button = part(this.prompt, '', 'kbd');
+    this.what = part(this.prompt, '', 'span');
+    this.left = 0;
+    show(this.plate, false);
+  }
+
+  tell(event, game) {
+    const news = headline(event, game);
+    if (!news) return;
+    write(this.title, news[0]);
+    write(this.note, news[1]);
+    this.left = news[2];
+    show(this.plate, true);
+  }
+
+  update(game, seconds, isMapOpen) {
+    this.left -= seconds;
+    if (this.left <= 0) show(this.plate, false);
+    const [button, words] = this.advice(game);
+    show(this.prompt, Boolean(words) && !isMapOpen);
+    write(this.button, button);
+    write(this.what, words ?? '');
+  }
+
+  /** The most useful button here. */
+  advice(game) {
+    const { rider } = game;
+    if (game.near) return ['E', game.near.label];
+    if (['punt', 'trolley', 'rope', 'climb'].includes(rider.mode)) return ['', TRAVEL[rider.mode]];
+    if (rider.mode === 'air') {
+      if (rider.wings < 0.3 && rider.speedUp < -2 && rider.above > 10) return ['SPACE', 'OPEN THE WINGS'];
+      if (rider.stalling) return ['W', 'NOSE DOWN FOR SPEED'];
+      if (rider.above < 26 && rider.speedUp < -4 && rider.wings > 0.5) return ['S', 'FLARE TO LAND SOFTLY'];
+      return ['', null];
+    }
+    if (rider.crouch > 0.9) return ['SPACE', 'LET GO TO LEAP'];
+    if (game.time < 9 && !game.post.delivered.length) return ['W', 'PEDAL · FOLLOW THE RED LINE'];
+    return ['', null];
+  }
+}

@@ -27,13 +27,14 @@ export const shared = {
   uPrintStrength: { value: 0.72 },
   uGrain: { value: blank },
   uTownLights: { value: 1 },
+  uSheetHalf: { value: 1e6 },
   uTownLit: { value: new THREE.Vector2(0, 0) },
 };
 
 const VERTEX = /* glsl */ `
 uniform float uMid, uBend, uTime;
 #ifdef ACTOR
-uniform vec3 uOrigin;
+uniform vec3 uOrigin, uActorAt; uniform float uActorTurn;
 #endif
 #ifdef WIDEN
 attribute vec3 aSide;
@@ -60,10 +61,12 @@ void main() {
   vFlat = at.xyz; vNormal = n; vUv = uv;
   #if defined(RIGID) || defined(ACTOR)
     #ifdef ACTOR
-      origin = uOrigin;
+      float t = uActorTurn; origin = uOrigin; vec3 spot = uActorAt;
+    #else
+      float t = (origin.x - uMid) * uBend; vec3 spot = bendPoint(origin);
     #endif
-    float t = (origin.x - uMid) * uBend; vec3 d = at.xyz - origin; float s = sin(t), c = cos(t);
-    vBent = bendPoint(origin) + vec3(c * d.x - s * d.y, s * d.x + c * d.y, d.z); vTurn = t;
+    vec3 d = at.xyz - origin; float s = sin(t), c = cos(t);
+    vBent = spot + vec3(c * d.x - s * d.y, s * d.x + c * d.y, d.z); vTurn = t;
   #else
     vBent = bendPoint(at.xyz); vTurn = (at.x - uMid) * uBend;
   #endif
@@ -85,6 +88,7 @@ void main() {
 
 const FRAGMENT = /* glsl */ `
 uniform vec3 uSun, uSunColor, uSkyColor, uBounce, uAir, uPaint, uPrintInk, uGlowColor;
+uniform float uMid, uSheetHalf;
 uniform float uTime, uAirThick, uLamp, uLampReach, uShadeOn, uPrintStrength, uGloss, uGlow, uTownLights, uClear, uFill;
 uniform sampler2D uShadeWide, uShadeNear, uPrint, uGrain; uniform vec4 uNearWindow; uniform vec2 uTownLit;
 #ifdef LAND
@@ -113,6 +117,7 @@ float landShade(vec3 p, vec3 n) {
   return mix(wide, near, inNear);
 }
 void main() {
+  if (abs(vFlat.x - uMid) > uSheetHalf) discard; // the edge of the paper, when the map is open
   vec3 n = normalize(vNormal);
   #ifdef TWO_SIDED
     if (!gl_FrontFacing) n = -n;

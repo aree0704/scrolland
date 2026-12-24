@@ -58,7 +58,7 @@ export const crank = () => shape((kit) => {
 
 /** The big leather bag behind the saddle, too full to close. */
 export const satchel = () => shape((kit) => {
-  kit.group({ at: [0, 1.02, 0.76] }, () => {
+  kit.group({ at: [0, 0.98, 0.84], scale: 0.74 }, () => {
     kit.box(0.66, 0.42, 0.46, { paint: '#8c5429', top: '#b87440', foot: 0.2 });
     kit.pillar(0.23, 0.23, 0.66, { at: [0, 0.42, 0], turn: [0, 0, Math.PI / 2], paint: '#b87440', centred: true, sides: 18 });
     kit.box(0.68, 0.3, 0.05, { at: [0, 0.2, 0.235], paint: '#a4642f' });

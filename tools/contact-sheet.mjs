@@ -21,11 +21,13 @@ export async function makeContactSheet(out, columns, cellWidth, pictures, limit 
   const browser = await openBrowser({ width, height });
   try {
     await browser.evaluate(`document.write(${JSON.stringify(page)}); Promise.all([...document.images].map((i) => i.decode()))`);
-    let quality = 72;
+    let quality = 66;
+    let scale = 1;
     let image = await browser.picture({ quality });
-    while (image.length > limit && quality > 25) {
-      quality -= 8;
-      image = await browser.picture({ quality });
+    while (image.length > limit) {
+      if (quality > 44) quality -= 11;
+      else scale *= 0.9;
+      image = await browser.picture({ quality, clip: { x: 0, y: 0, width, height, scale } });
     }
     writeFileSync(out, image);
     return image.length;

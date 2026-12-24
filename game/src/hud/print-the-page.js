@@ -1,0 +1,54 @@
+// Puts all printed parts over the picture and keeps them up to date.
+import { LegendOfTheOpenMap } from './legend-of-the-open-map.js';
+import { LetterInHand } from './letter-in-hand.js';
+import { NewsAndPrompts } from './news-and-prompts.js';
+import { PlateOverTheAddress } from './plate-over-the-address.js';
+import { part, show } from './printed-parts.js';
+import { SmallMap } from './small-map.js';
+import { SpeedSpringAndWeight } from './speed-spring-and-weight.js';
+import { TheWaysAndTheirCost } from './the-ways-and-their-cost.js';
+import { printTheCounts } from './true-counts.js';
+
+export const HOOK = ['THE WORLD IS A ROLLED-UP MAP. ', 'LOOK UP.'];
+
+export class PrintedPage {
+  constructor(screen, world) {
+    this.root = part(screen, '');
+    this.hook = part(this.root, 'hook slab');
+    this.hook.append(HOOK[0]);
+    part(this.hook, '', 'em', HOOK[1]);
+    this.address = new PlateOverTheAddress(this.root);
+    this.letter = new LetterInHand(this.root);
+    this.map = new SmallMap(this.root, world.sheet);
+    this.feel = new SpeedSpringAndWeight(this.root);
+    this.ways = new TheWaysAndTheirCost(this.root);
+    this.legend = new LegendOfTheOpenMap(this.root);
+    this.news = new NewsAndPrompts(this.root);
+    this.counts = printTheCounts(this.root);
+    this.hookLeft = 40;
+  }
+
+  tell(event, game) {
+    this.news.tell(event, game);
+  }
+
+  update(game, camera, open, seconds) {
+    const isMapOpen = open > 0.02;
+    this.hookLeft -= seconds;
+    show(this.hook, this.hookLeft > 0 || isMapOpen);
+    for (const one of [this.letter, this.map, this.feel, this.ways]) show(one.plate, !isMapOpen);
+    this.address.update(game, camera, isMapOpen);
+    if (!isMapOpen) {
+      this.letter.update(game);
+      this.map.update(game, seconds);
+      this.feel.update(game);
+      this.ways.update(game);
+    }
+    this.legend.update(game, camera, open);
+    this.news.update(game, seconds, isMapOpen);
+  }
+
+  show(isShown) {
+    show(this.root, isShown);
+  }
+}

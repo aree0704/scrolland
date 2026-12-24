@@ -1,11 +1,15 @@
 // Opens the drawing stage: renderer, scene, fixed pieces, shadows and the final picture, and draws one frame when asked.
 import * as THREE from 'three';
-import { placeTheCamera } from '../camera/place-the-camera.js';
-import { RADIUS } from '../rules/the-map-is-the-world-unrolled.js';
+import { AROUND, RADIUS, wayRound } from '../rules/the-map-is-the-world-unrolled.js';
 import { FinalPicture } from './final-picture.js';
 import { HeightShadows } from './height-shadows.js';
 import { shared } from './land-shader.js';
 import { WrappedPieces } from './wrapped-pieces.js';
+
+const AIR = 0.00088;
+const REACH = 760;
+const rolledAir = new THREE.Color(0.6, 0.77, 0.84);
+const tableTop = new THREE.Color(0.5, 0.66, 0.7);
 
 /** Everything the drawing needs, sized to the window. */
 export function openTheStage(canvas, { still = false } = {}) {
@@ -13,12 +17,12 @@ export function openTheStage(canvas, { still = false } = {}) {
   renderer.info.autoReset = false;
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
   const scene = new THREE.Scene();
-  scene.background = shared.uAir.value;
-  const camera = new THREE.PerspectiveCamera(66, 1.6, 0.12, 2600);
+  scene.background = rolledAir.clone();
+  const camera = new THREE.PerspectiveCamera(66, 1.6, 0.12, 4200);
   const pieces = new WrappedPieces(scene);
   const shadows = new HeightShadows(renderer, scene, pieces);
   const picture = new FinalPicture(renderer);
-  const stage = { renderer, scene, camera, pieces, shadows, picture, scale: 1 };
+  const stage = { renderer, scene, camera, pieces, shadows, picture, scale: 1, roll: 1, middle: 0 };
 
   stage.resize = () => {
     const ratio = Math.min(still ? 1 : window.devicePixelRatio, 1.5) * stage.scale;
@@ -29,14 +33,26 @@ export function openTheStage(canvas, { still = false } = {}) {
     camera.updateProjectionMatrix();
   };
 
-  /** Draws one frame from a pose on the flat map; focus is where the sharp shadows are needed. */
-  stage.draw = (pose, focus, roll = 1, middle = 0) => {
-    renderer.info.reset();
+  /** Sets how far the map is rolled: 1 is the closed tube, 0 the flat sheet, opened about `middle`. */
+  stage.rollTo = (roll, middle) => {
+    stage.roll = roll;
+    stage.middle = middle;
+    const open = 1 - roll;
     shared.uBend.value = Math.max(roll, 0.0005) / RADIUS;
     shared.uMid.value = middle;
-    if (camera.fov !== pose.fov) { camera.fov = pose.fov; camera.updateProjectionMatrix(); }
-    placeTheCamera(camera, pose, roll, middle);
-    pieces.arrange(roll < 0.999 ? middle : focus.around, camera, roll, middle);
+    shared.uSheetHalf.value = roll > 0.9995 ? 1e6 : AROUND / 2;
+    shared.uAirThick.value = AIR * Math.pow(roll, 3);
+    shared.uLampReach.value = REACH + open * 9000;
+    scene.background.copy(rolledAir).lerp(tableTop, Math.min(1, open * 1.6));
+  };
+
+  /** The copy of a place that lies nearest to the middle of what is drawn. */
+  stage.nearCopy = (around, centre) => centre + wayRound(((centre % AROUND) + AROUND) % AROUND, around);
+
+  /** Draws one frame through the stage camera; focus is where the sharp shadows are needed. */
+  stage.draw = (focus) => {
+    renderer.info.reset();
+    pieces.arrange(focus.around, camera, stage.roll, stage.middle);
     shadows.drawNear(focus.around, focus.along, focus.height, focus.half);
     picture.draw(scene, camera);
   };

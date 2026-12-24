@@ -1,6 +1,109 @@
 @font-face { font-family: "Alfa Slab One"; src: url("../vendor/fonts/alfa-slab-one-latin-400-normal.woff2") format("woff2"); font-display: block; }
 @font-face { font-family: "Barlow Condensed"; font-weight: 500; src: url("../vendor/fonts/barlow-condensed-latin-500-normal.woff2") format("woff2"); font-display: block; }
 @font-face { font-family: "Barlow Condensed"; font-weight: 700; src: url("../vendor/fonts/barlow-condensed-latin-700-normal.woff2") format("woff2"); font-display: block; }
+
+:root { --ink: #26252e; --paper: #fbf3dc; --shade: #efe2bf; --red: #d9281e; --teal: #2f7f88; font-size: min(1.25vw, 2vh); }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #cfe3ea; }
 #land { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
-#screen { position: fixed; inset: 0; pointer-events: none; font-family: "Barlow Condensed", sans-serif; color: #2b2a33; }
+#screen { position: fixed; inset: 0; pointer-events: none; font: 500 1.1rem/1.1 "Barlow Condensed", sans-serif; color: var(--ink); user-select: none; }
+#screen b, #screen strong { font-weight: 700; }
+.slab { font-family: "Alfa Slab One", serif; font-weight: 400; letter-spacing: .01em; }
+.hidden { display: none !important; }
+.nowrap { white-space: nowrap; }
+
+/* a plate is a piece of printed paper with a double line round it */
+.plate { position: absolute; background: var(--paper); border: .14rem solid var(--ink); box-shadow: 0 .16rem 0 rgba(38, 37, 46, .4), inset 0 0 0 .16rem var(--paper), inset 0 0 0 .2rem rgba(38, 37, 46, .35); box-sizing: border-box; }
+
+.hook { position: absolute; top: .75rem; left: 50%; transform: translateX(-50%); font-size: 2.12rem; line-height: 1; color: #fffaf0; white-space: nowrap; text-shadow: 0 0 .12rem var(--ink), .09rem .09rem 0 var(--ink), -.09rem .09rem 0 var(--ink), .09rem -.09rem 0 var(--ink), -.09rem -.09rem 0 var(--ink), 0 .13rem 0 var(--ink), 0 .24rem .4rem rgba(20, 24, 34, .6); }
+.hook em { font-style: normal; color: #ffd24a; }
+
+.letter { left: 1rem; top: 1rem; width: 15.6rem; padding: .7rem .8rem .6rem; }
+.letter .to { font-size: 1.32rem; line-height: 1.02; margin: .12rem 3.4rem .2rem 0; }
+.letter .where { font-weight: 700; font-size: 1.08rem; }
+.letter .small { font-size: .98rem; margin-top: .3rem; opacity: .85; }
+.letter .label { font-weight: 700; font-size: .92rem; letter-spacing: .06em; color: var(--red); }
+.letter .stamp { position: absolute; right: .7rem; top: .65rem; width: 2.75rem; height: 3.2rem; background: var(--red); color: #fff; outline: .18rem dotted var(--paper); outline-offset: -.09rem; display: grid; place-content: center; text-align: center; font-size: .72rem; font-weight: 700; line-height: 1; }
+.letter .stamp span { font: 400 1.45rem/1 "Alfa Slab One", serif; }
+.satchel { display: flex; gap: .26rem; margin-top: .42rem; }
+.satchel i { width: 1.62rem; height: 1.08rem; border: .1rem solid var(--ink); background: #fffdf6 linear-gradient(to top right, transparent 47%, #b98a55 48% 52%, transparent 53%), #fffdf6; background: #fffdf6; position: relative; box-sizing: border-box; }
+.satchel i::after { content: ""; position: absolute; inset: 0; clip-path: polygon(0 0, 100% 0, 50% 62%); background: #ecd9ae; }
+.satchel i.inhand { background: var(--red); border-color: var(--red); }
+.satchel i.inhand::after { background: #f4796c; }
+.satchel i.empty { opacity: .28; background: transparent; }
+.satchel i.empty::after { background: none; }
+
+.smallmap { right: 1rem; top: 1rem; width: 12.4rem; padding: .34rem; }
+.smallmap canvas { display: block; width: 100%; }
+.smallmap .key { position: absolute; left: -.14rem; bottom: -1.62rem; background: var(--ink); color: #fffaf0; font-weight: 700; font-size: .98rem; padding: .2rem .5rem .24rem; }
+
+.feel { left: 1rem; bottom: 2.75rem; width: 17.4rem; height: 9rem; }
+.feel canvas { position: absolute; left: .35rem; top: .35rem; width: 8rem; height: 8rem; }
+.feel .speed { position: absolute; left: 8.6rem; top: .55rem; font-size: 2.7rem; line-height: 1; }
+.feel .speed small { font: 700 1.05rem/1 "Barlow Condensed", sans-serif; margin-left: .2rem; }
+.feel .row { position: absolute; left: 8.65rem; font-size: 1.16rem; font-weight: 700; white-space: nowrap; }
+.feel .spring { position: absolute; left: 8.65rem; top: 3.5rem; width: 8rem; height: 1.18rem; border: .12rem solid var(--ink); background: #e6d9b6; box-sizing: border-box; }
+.feel .spring div { height: 100%; background: repeating-linear-gradient(105deg, var(--red) 0 .32rem, #f0584a .32rem .5rem); transform-origin: left; }
+.feel .spring.full div { background: repeating-linear-gradient(105deg, #e9a21e 0 .32rem, #ffd24a .32rem .5rem); }
+
+.ways { right: 1rem; bottom: 2.75rem; width: 18.6rem; padding: .5rem .55rem .45rem; }
+.ways .head { font-weight: 700; font-size: .95rem; letter-spacing: .05em; margin: 0 0 .3rem .1rem; }
+.ways .way { display: grid; grid-template-columns: 1.6rem 1fr auto; column-gap: .5rem; align-items: center; padding: .22rem .4rem .26rem .3rem; border-top: .08rem solid rgba(38, 37, 46, .3); }
+.ways .way .n { width: 1.45rem; height: 1.45rem; display: grid; place-content: center; border: .1rem solid var(--ink); font-weight: 700; }
+.ways .way .name { font-size: 1.14rem; line-height: 1; }
+.ways .way .metres { font-size: 1.22rem; line-height: 1; white-space: nowrap; }
+.ways .way .cost { grid-column: 2 / 4; font-weight: 700; font-size: 1.02rem; margin-top: .1rem; white-space: nowrap; }
+.ways .way.chosen { background: var(--red); color: #fff; border-top-color: var(--red); }
+.ways .way.chosen .n { border-color: #fff; }
+.ways .way.shut { opacity: .5; }
+
+.counts { position: absolute; left: 0; right: 0; bottom: 0; height: 1.9rem; background: var(--ink); color: #fbf3dc; display: flex; justify-content: center; align-items: center; gap: 1.5rem; font-size: 1.12rem; font-weight: 500; white-space: nowrap; }
+.counts b { font-family: "Alfa Slab One", serif; font-weight: 400; color: #ffd24a; margin-right: .22rem; font-size: 1.14rem; }
+
+.address { position: absolute; transform: translate(-50%, -100%); padding: .4rem .8rem .46rem; text-align: center; white-space: nowrap; background: var(--red); border-color: #fffaf0; color: #fff; box-shadow: 0 .18rem .3rem rgba(38, 37, 46, .5); }
+.address .far { font-size: 1.55rem; line-height: 1; }
+.address .who { font-size: 1.04rem; font-weight: 700; letter-spacing: .03em; margin-bottom: .14rem; }
+.address::after { content: ""; position: absolute; left: 50%; top: 100%; width: .22rem; margin-left: -.11rem; height: var(--stem, 1.6rem); background: #fffaf0; box-shadow: 0 0 0 .05rem var(--ink); }
+.address.below { transform: translate(-50%, 0); }
+.address.below::after { top: auto; bottom: 100%; }
+.address.away::after { display: none; }
+
+.news { left: 50%; top: 5.2rem; transform: translateX(-50%); padding: .7rem 1.5rem .8rem; text-align: center; max-width: 34rem; transition: opacity .3s; }
+.news .title { font-size: 1.85rem; line-height: 1.05; color: var(--red); white-space: nowrap; }
+.news .note { font-size: 1.22rem; margin-top: .22rem; }
+.prompt { position: absolute; left: 50%; bottom: 3.4rem; transform: translateX(-50%); background: var(--ink); color: #fffaf0; padding: .42rem .9rem .5rem; font-weight: 700; font-size: 1.24rem; white-space: nowrap; }
+.prompt kbd { font: 400 1.05rem/1 "Alfa Slab One", serif; background: #ffd24a; color: var(--ink); padding: .1rem .5rem .16rem; margin-right: .5rem; }
+
+.mapside { padding: .8rem .95rem; width: 17rem; }
+.mapside.left { left: 1rem; top: 5rem; }
+.mapside.right { right: 1rem; top: 5rem; }
+.mapside h2 { font: 400 1.36rem/1 "Alfa Slab One", serif; margin: 0 0 .4rem; }
+.mapside ul { list-style: none; margin: 0; padding: 0; font-weight: 700; font-size: 1.08rem; line-height: 1.26; }
+.mapside li { display: flex; align-items: baseline; gap: .45rem; white-space: nowrap; overflow: hidden; }
+.mapside li::before { content: ""; flex: none; width: .66rem; height: .66rem; border-radius: 50%; border: .1rem solid var(--ink); background: var(--paper); }
+.mapside li.hand::before { background: var(--red); }
+.mapside li.done::before { background: var(--teal); }
+.mapside li.done { opacity: .75; }
+.mapside p { margin: .5rem 0 0; font-size: 1.04rem; }
+.mapmark { position: absolute; transform: translate(-50%, -100%); white-space: nowrap; font-weight: 700; font-size: 1.05rem; background: var(--paper); border: .12rem solid var(--ink); padding: .1rem .42rem .16rem; }
+.mapmark::after { content: ""; position: absolute; left: 50%; top: 100%; width: .16rem; margin-left: -.08rem; height: .8rem; background: var(--ink); }
+.mapmark.you { background: var(--red); color: #fff; border-color: #fffaf0; font: 400 1.36rem/1 "Alfa Slab One", serif; padding: .3rem .6rem .36rem; z-index: 3; }
+.mapmark.done { background: var(--teal); color: #fff; }
+.mapmark.dot { width: .9rem; height: .9rem; padding: 0; border-radius: 50%; transform: translate(-50%, -50%); background: #ffd24a; }
+.mapmark.dot::after { display: none; }
+
+/* title page and pause page */
+.page { position: absolute; inset: 0; pointer-events: auto; }
+.page .sheet { position: absolute; left: 4.6rem; top: 50%; transform: translateY(-50%); width: 31rem; padding: 2rem 2.3rem 1.8rem; }
+.page h1 { font: 400 4.7rem/.95 "Alfa Slab One", serif; margin: 0; letter-spacing: .01em; color: var(--red); }
+.page h2 { font: 400 1.65rem/1.1 "Alfa Slab One", serif; margin: .6rem 0 .7rem; }
+.page p { font-size: 1.26rem; line-height: 1.25; margin: .35rem 0; }
+.page .tally { font-weight: 700; font-size: 1.08rem; line-height: 1.3; border-top: .1rem solid var(--ink); border-bottom: .1rem solid var(--ink); padding: .5rem 0 .55rem; margin: .9rem 0; }
+.page button { pointer-events: auto; font: 400 1.32rem/1 "Alfa Slab One", serif; border: .14rem solid var(--ink); background: var(--paper); color: var(--ink); padding: .7rem 1.2rem .8rem; margin: .3rem .6rem .3rem 0; cursor: pointer; box-shadow: 0 .18rem 0 var(--ink); }
+.page button.main { background: var(--red); color: #fff; }
+.page button:hover, .page button:focus-visible { transform: translateY(.08rem); box-shadow: 0 .1rem 0 var(--ink); outline: .16rem solid #ffd24a; }
+.page .keys { display: grid; grid-template-columns: auto 1fr auto 1fr; gap: .32rem .7rem; font-size: 1.1rem; margin: .7rem 0 .4rem; align-items: baseline; }
+.page .keys b { font-weight: 700; white-space: nowrap; }
+.page label { display: grid; grid-template-columns: 9rem 1fr; align-items: center; font-size: 1.16rem; font-weight: 700; margin: .42rem 0; }
+.page input[type=range] { accent-color: var(--red); }
+.page input[type=checkbox] { justify-self: start; width: 1.3rem; height: 1.3rem; accent-color: var(--red); }
+.page .working { font-weight: 700; font-size: 1.3rem; min-height: 1.6rem; }

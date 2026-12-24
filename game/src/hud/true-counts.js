@@ -1,0 +1,34 @@
+// The line at the foot of the page: how much there is on the land, counted from the game's own lists.
+import { DISTRICTS } from '../districts/district-list.js';
+import { FINDS } from '../discovery/find-list.js';
+import { LANDMARKS } from '../landmarks/landmark-list.js';
+import { LETTER_COUNT } from '../letters/letter-list.js';
+import { ROADS } from '../roads/road-network.js';
+import { WAYS_TO_TRAVEL } from '../rules/change-how-you-travel.js';
+import { part } from './printed-parts.js';
+
+let provenLeaps = 0;
+
+/** Reads how many leaps the proof tool has flown and landed. */
+export async function countTheLeaps() {
+  const answer = await fetch(new URL('../routes/proven-leaps.json', import.meta.url));
+  provenLeaps = (await answer.json()).length;
+  return provenLeaps;
+}
+
+/** Each count with its words. */
+export const trueCounts = () => [
+  [DISTRICTS.length, 'DISTRICTS'], [LANDMARKS.length, 'LANDMARKS TO CLIMB'], [LETTER_COUNT, 'LETTERS THAT CHANGE THE MAP'], [ROADS.length, 'ROADS'],
+  [provenLeaps, 'PROVEN LEAPS'], [FINDS.length, 'HIDDEN FINDS'], [WAYS_TO_TRAVEL.length, 'WAYS TO TRAVEL'],
+];
+export const countsInWords = () => trueCounts().map(([n, words]) => `${n} ${words.toLowerCase()}`).join(', ');
+
+export function printTheCounts(page) {
+  const line = part(page, 'counts');
+  for (const [n, words] of trueCounts()) {
+    const item = part(line, '', 'span');
+    part(item, '', 'b', String(n));
+    item.append(words);
+  }
+  return line;
+}
