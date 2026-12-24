@@ -17,8 +17,9 @@ const ENOUGH = { near: 300, over: 60 };
 const look = ({ around, along, high, RADIUS: r, compare, dark }) => {
   const { day } = window.scrolland;
   const { stage, game, camera } = day;
-  // from the four corners, in case a hill or a house stands before one of them, and from straight overhead
-  const eyes = { over: [around + 640, along - 70, 5] };
+  // from the four corners, in case a hill or a house stands before one of them, and from three places overhead, since
+  // the lamp or a tree may hang in the line of sight of one
+  const eyes = { over0: [around + 640, along - 70, 5], over1: [around + 560, along - 70, 5], over2: [around + 720, along - 70, 5] };
   for (const [n, [x, z]] of [[-1, -1], [1, -1], [1, 1], [-1, 1]].entries()) eyes[`near${n}`] = [around + x * 62, along + z * 62, 24 + high * 0.8];
   window.kept ??= {};
   const said = {};

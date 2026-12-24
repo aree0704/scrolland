@@ -39,7 +39,10 @@ export class PlateOverTheAddress {
     const half = this.plate.offsetWidth / 2 || 120;
     let x = isSeen ? seen.x : w / 2 + Math.sign(turn) * (Math.abs(turn) > 150 ? 0 : w * 0.2);
     const tall = this.plate.offsetHeight || 60;
-    const stem = h * 0.032;
+    // what hangs overhead stands on the land above it in the picture: a longer pole leaves that ground in sight
+    const isOverhead = isSeen && Math.abs(turn) > 110;
+    const stem = isOverhead ? Math.max(h * 0.032, Math.min(h * 0.1, seen.y - tall - h * 0.09)) : h * 0.032;
+    this.plate.style.setProperty('--stem', `${stem.toFixed(1)}px`);
     let y = isSeen ? seen.y - stem : h * 0.2;
     const below = isSeen && y - tall < h * 0.085;
     // the plate never covers the rider: it steps aside, then has no stem
