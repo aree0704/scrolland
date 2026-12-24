@@ -46,7 +46,7 @@ function feetOfTheLandmarks() {
 function onTheBridge() {
   const { around: middle, along } = landmarkById.bridge;
   const solids = [];
-  for (const x of [-22, 22]) for (const z of [-8.6, 8.6]) solids.push(asBlock({ around: middle + x, along: along + z, half: [7.4, 3.5], top: 60 }));
+  for (const x of [-22, 22]) for (const z of [-8.3, 8.3]) solids.push(asBlock({ around: middle + x, along: along + z, half: [7.4, 3.8], top: 60 }));
   const { line, heights } = roadById['bridge-street'];
   let n = 0;
   for (const side of [-1, 1]) for (let x = 28; x < 78; x += 7.2) for (const z of [7.6, -7.6]) {

@@ -24,6 +24,10 @@ export async function openBrowser({ width = 1280, height = 800 } = {}) {
     '--ignore-gpu-blocklist', '--remote-debugging-port=0', `--user-data-dir=${profile}`,
     `--window-size=${width},${height}`, 'about:blank',
   ], { stdio: ['ignore', 'ignore', 'pipe'] });
+  // a tool that stops halfway takes its own browser with it
+  const stopIt = () => child.kill('SIGKILL');
+  process.on('exit', stopIt);
+  child.on('exit', () => process.off('exit', stopIt));
   const socketUrl = await new Promise((done, fail) => {
     let text = '';
     const timer = setTimeout(() => fail(new Error('the browser did not start')), 30000);

@@ -47,7 +47,12 @@ function streetSide(side) {
           kit.gable(7.2, 3.6 + (n % 3), 6.4, { at: [0, h, 0], paint: TEAL, top: '#5fb0b0' });
           for (const wx of [-1.7, 1.7]) for (const wy of [2.9, 5.4]) for (const wz of [2.85, -2.85]) kit.box(1.1, 1.4, 0.2, { at: [wx, wy, wz], paint: '#41525c', glow: 1 });
           kit.box(1.3, 2.3, 0.2, { at: [0, 0.1, 2.85], paint: '#26646b' });
-          kit.box(4.6, 0.2, 1.5, { at: [0, 2.6, 3.4], turn: [0.25, 0, 0], paint: n % 2 ? '#efc65a' : '#fffaf0' });
+          // an awning of five strips, with its edge hanging down, that leaves the street free
+          for (let strip = -2; strip <= 2; strip++) {
+            const paint = strip % 2 ? '#fffaf0' : n % 2 ? '#efc65a' : TEAL;
+            kit.box(0.82, 0.1, 1.15, { at: [strip * 0.82, 2.75, 3.3], turn: [0.5, 0, 0], paint });
+            kit.box(0.82, 0.3, 0.06, { at: [strip * 0.82, 2.26, 3.8], paint });
+          }
           kit.box(1, 2.6, 1, { at: [2, h + 1.6, 0], paint: '#c98a6a' });
         });
       }
@@ -55,10 +60,37 @@ function streetSide(side) {
   });
 }
 
+/** The opening in a gate tower: half its width, where the arch springs from, and the height of the street in it. */
+const GATE = { half: 4.25, spring: 19.7, street: 14.3 };
+
+/** The foot of a gate tower with the street running through it under a round arch. */
+function gateway(kit) {
+  const arch = (r, turns = 12) => Array.from({ length: turns + 1 }, (_, n) => [-Math.cos((n / turns) * Math.PI) * r, GATE.spring + Math.sin((n / turns) * Math.PI) * r]);
+  const across = { turn: [0, Math.PI / 2, 0] };
+  kit.slab([[-GATE.half, -6], ...arch(GATE.half), [GATE.half, -6], [12, -6], [12, 28], [-12, 28], [-12, -6]], 15, { ...across, paint: '#eadfc2' });
+  // under the street the tower is solid
+  kit.box(14.6, GATE.street + 4, GATE.half * 2 + 0.4, { at: [0, -6, 0], paint: '#cfc29d' });
+  for (const x of [-7.6, 7.6]) {
+    const ring = [[-GATE.half - 1.2, GATE.street - 0.4], ...arch(GATE.half + 1.2), [GATE.half + 1.2, GATE.street - 0.4], [GATE.half, GATE.street - 0.4], ...arch(GATE.half).reverse(), [-GATE.half, GATE.street - 0.4]];
+    kit.slab(ring, 0.7, { ...across, at: [x, 0, 0], paint: '#c9b98e' });
+    kit.box(0.9, 2.3, 1.5, { at: [x, GATE.spring + GATE.half - 0.5, 0], paint: '#fbf4e2' });
+  }
+  // the grating is drawn up into the arch, only its points hang out
+  for (let z = -3.6; z <= 3.7; z += 1.2) {
+    const low = GATE.spring + Math.sqrt(GATE.half ** 2 - z * z) - 1.5;
+    kit.box(0.24, 2, 0.24, { at: [3.4, low, z], paint: '#41525c' });
+    kit.turned([[0.02, -0.5], [0.2, 0]], { at: [3.4, low, z], paint: '#41525c', sides: 4 });
+  }
+  // a lantern on either side lights the way through
+  for (const x of [-3.2, 3.2]) for (const side of [-1, 1]) {
+    kit.box(0.5, 0.9, 0.5, { at: [x, 17.6, side * (GATE.half - 0.45)], paint: '#ffd98a', glow: 1 });
+    kit.box(0.7, 0.16, 0.8, { at: [x, 18.5, side * (GATE.half - 0.35)], paint: '#41525c' });
+  }
+}
+
 const gateTower = () => shape((kit) => {
-  kit.box(15, 62, 24, { paint: '#e6dcc0', top: '#fbf4e2', foot: 0.16, at: [0, -6, 0] });
-  // the gate the street runs through
-  kit.box(15.4, 11, 9.4, { at: [0, 13.5, 0], paint: '#5d6a68' });
+  gateway(kit);
+  kit.box(15, 28, 24, { paint: '#eadfc2', top: '#fbf4e2', at: [0, 28, 0] });
   for (const y of [28, 42, 54]) kit.box(16.4, 1.1, 25.4, { at: [0, y, 0], paint: '#c9b98e' });
   for (const y of [31, 45]) for (const z of [-7, 0, 7]) for (const x of [-7.6, 7.6]) kit.box(0.4, 7, 3, { at: [x, y, z], paint: '#41525c', glow: 1 });
   for (const y of [31, 45]) for (const x of [-3.6, 3.6]) for (const z of [-12.1, 12.1]) kit.box(2.8, 7, 0.4, { at: [x, y, z], paint: '#41525c', glow: 1 });
