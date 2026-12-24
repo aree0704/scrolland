@@ -7,7 +7,7 @@ import { CHIMNEYS } from '../travel/warm-air-places.js';
 import { groundHeight } from '../world/ground.js';
 import { hashPair } from '../world/seeded-random.js';
 
-const PUFFS = 64;
+const PUFFS = 26;
 const TOP = 17;
 
 const chimneyShape = () => shape((kit) => {
@@ -35,8 +35,8 @@ const smokePaint = () => new THREE.ShaderMaterial({
     uniform vec3 uAir; varying float vThick; varying float vAway;
     void main() {
       vec2 p = gl_PointCoord * 2. - 1.; float r = length(p); if (r > 1.) discard;
-      float body = 1. - smoothstep(.15, 1., r); vec3 c = mix(vec3(.74, .78, .82), vec3(1.02, 1., .95), clamp(.6 - p.y * .5 - p.x * .2, 0., 1.));
-      gl_FragColor = vec4(mix(c, uAir, .25 * (1. - exp(-vAway * .0015))), body * vThick * smoothstep(3., 14., vAway));
+      float body = 1. - smoothstep(.72, 1., r); vec3 c = mix(vec3(.66, .73, .79), vec3(1., .985, .94), smoothstep(.1, .62, .55 - p.y * .5 - p.x * .22 - r * r * .12));
+      gl_FragColor = vec4(mix(c, uAir, .4 * (1. - exp(-vAway * .002))), body * vThick * smoothstep(3., 14., vAway));
     }`,
 });
 
@@ -86,7 +86,7 @@ export function lightTheChimneys(pieces, scene) {
           const along = place.along + Math.cos(n * 2.4) * spread * 40 + age * 11 + (hashPair(n, 4) - 0.5) * age * 8;
           rollTheMapIntoATube(around, base + (RADIUS - 26 - base) * climb, along, roll, middle, spot);
           position.setXYZ(slot, spot.x, spot.y, spot.z);
-          puff.setXY(slot, 1.9 + age * 13 + hashPair(n, c) * 2.2 * age, Math.min(1, age * 20) * (0.85 - age * 0.62) * Math.min(1, (1 - age) * 7));
+          puff.setXY(slot, (1.5 + age * 7.5) * (0.62 + hashPair(n, c) * 0.5), Math.min(1, age * 20) * (0.92 - age * 0.4) * Math.min(1, (1 - age) * 7));
         }
       });
       position.needsUpdate = puff.needsUpdate = true;

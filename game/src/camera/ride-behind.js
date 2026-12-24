@@ -61,9 +61,11 @@ export class RideBehind {
     const sy = Math.sin(yaw);
     const back = frame.back;
     const high = 1.25 + frame.lift * (inAir ? 0.6 : 1) - back * Math.tan(Math.min(0.75, pitch - (inAir ? 0.2 : LOW_IN_FRAME)));
-    const x = -sy * back;
+    // a step to the side leaves the rider at one edge of the picture and the road at the other
+    const aside = frame.aside ?? 0;
+    const x = -sy * back + cy * aside;
     const side = [Math.cos(turn), Math.sin(turn)];
-    camera.position.set(spot.x + side[0] * x - side[1] * high, spot.y + side[1] * x + side[0] * high, spot.z + cy * back);
+    camera.position.set(spot.x + side[0] * x - side[1] * high, spot.y + side[1] * x + side[0] * high, spot.z + cy * back + sy * aside);
     this.stayAboveGround(camera, middle, roll);
     if (camera.fov !== frame.fov) {
       camera.fov = frame.fov;

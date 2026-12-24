@@ -28,7 +28,7 @@ export const hareHead = () => shape((kit) => {
   for (const side of [-1, 1]) {
     kit.ball(0.17, { at: [side * 0.2, -0.1, -0.16], scale: [0.95, 0.95, 1.1], paint: '#fff6e6', sides: 16 });
     kit.ball(0.055, { at: [side * 0.3, -0.1, -0.22], scale: [0.4, 0.8, 1], paint: '#f0a894' });
-    eye(kit, side, [0.268, 0.07, -0.165], 0.115, 0.5);
+    eye(kit, side, [0.272, 0.05, -0.18], 0.138, 0.55);
     kit.box(0.05, 0.028, 0.15, { at: [side * 0.31, 0.21, -0.18], turn: [0.25, side * -0.4, 0], paint: '#a98b68', centred: true });
     for (const y of [-0.08, -0.12, -0.16]) kit.bar([side * 0.13, y, -0.44], [side * 0.4, y + (y + 0.12) * 1.2, -0.42], 0.006, { paint: '#8a7558', sides: 4 });
   }
@@ -52,6 +52,6 @@ export const gooseHead = () => shape((kit) => {
   kit.tube([[0, -0.42, 0.1], [0, -0.1, 0.06], [0, 0.24, -0.02], [0, 0.55, -0.1]], 0.135, { paint: '#f4f0e6', top: '#ffffff', sides: 14, steps: 20 });
   kit.ball(0.21, { at: [0, 0.62, -0.17], scale: [0.9, 0.95, 1.2], paint: '#ffffff', sides: 20 });
   kit.turned([[0.12, 0], [0.13, 0.05], [0.085, 0.24], [0.05, 0.34], [0.002, 0.38]], { at: [0, 0.58, -0.36], turn: [-Math.PI / 2 - 0.06, 0, 0], scale: [1.1, 1, 0.72], paint: '#ef8a24', top: '#f6a63e', sides: 16 });
-  for (const side of [-1, 1]) eye(kit, side, [0.165, 0.7, -0.24], 0.07, 0.35);
-  postalCap(kit, [0, 0.76, -0.13], 0.2, '#2e6d6a', '#f0c04a');
+  for (const side of [-1, 1]) eye(kit, side, [0.16, 0.68, -0.25], 0.088, 0.4);
+  postalCap(kit, [0, 0.79, -0.11], 0.2, '#f3c23c', '#1f6c69');
 });

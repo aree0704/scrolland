@@ -9,7 +9,7 @@ import { BIKE, crank, frame, satchel, steering, wheel } from './red-bicycle.js';
 
 const LOOKS = {
   hare: { coat: '#2a4a80', coatTop: '#355a98', collar: '#e0261c', fur: '#fbf3e2', trousers: '#5a5148', bike: '#e0261c', edge: '#e0261c' },
-  goose: { coat: '#d99a2b', coatTop: '#f0b944', collar: '#2e6d6a', fur: '#ef8a24', trousers: '#3f5a58', bike: '#2e7a76', edge: '#2e7a76' },
+  goose: { coat: '#1f7f7c', coatTop: '#36a09a', collar: '#f3c23c', fur: '#ef8a24', trousers: '#4a4f5c', bike: '#1f7f7c', edge: '#1f7f7c' },
 };
 const spot = { x: 0, y: 0, z: 0 };
 const from = new THREE.Vector3();
@@ -43,7 +43,7 @@ export class LetterCarrier {
     const common = { bend: 'actor', vertexColors: true, uniforms: { uOrigin: this.origin, uActorAt: this.actorAt, uActorTurn: this.actorTurn } };
     const cloth = landPaint({ ...common, defines: { RIM: '0.5' } });
     const shiny = landPaint({ ...common, gloss: 0.55, defines: { RIM: '0.35' } });
-    const sheet = landPaint({ ...common, side: THREE.DoubleSide, glow: 0.34, glowColor: '#fff0cc', defines: { SOFT: 1, RIM: '0.3' } });
+    const sheet = landPaint({ ...common, side: THREE.DoubleSide, glow: 0.55, glowColor: '#fff0d8', defines: { SOFT: 1, THIN: 1, RIM: '0.3' } });
     const plain = (color) => landPaint({ ...common, vertexColors: false, color, defines: { RIM: '0.5' } });
     const mesh = (geometry, paint = cloth) => {
       const part = new THREE.Mesh(geometry, paint);
@@ -71,6 +71,8 @@ export class LetterCarrier {
     this.body = new THREE.Group();
     this.coat = mesh(coat(look, '#f0c04a'));
     this.neck = new THREE.Group();
+    // big heads: the face must still be read when the figure is an inch high
+    this.neck.scale.setScalar(kind === 'hare' ? 1.14 : 1.3);
     this.neck.add(mesh(kind === 'hare' ? hareHead() : gooseHead(), landPaint({ ...common, gloss: 0.12, defines: { RIM: '0.6' } })));
     this.ears = [];
     if (kind === 'hare') {

@@ -22,6 +22,7 @@ export function frameTheLandOverhead(camera, rider, look, seconds) {
   const ease = 1 - Math.exp(-seconds * 3.2);
   camera.back += (frame.back + rush * 1.3 - camera.back) * ease;
   camera.lift += (frame.lift - camera.lift) * ease;
+  camera.aside = (camera.aside ?? 0) + ((look.aside ?? 0) - (camera.aside ?? 0)) * ease;
   camera.fov += (frame.fov + rush * 7 - camera.fov) * ease;
   const falling = rider.mode === 'air' ? Math.max(-0.55, Math.min(0.3, rider.speedUp * 0.022)) : 0;
   const crouching = rider.crouch * 0.16;

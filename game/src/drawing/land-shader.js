@@ -160,6 +160,10 @@ void main() {
   #ifdef SOFT
     face = max((dot(n, uSun) + .35) / 1.35, 0.);
   #endif
+  #ifdef THIN
+    // canvas lets the sun through: its shady side glows warm
+    float through = max(-dot(n, uSun), 0.); face = max(face, through * .78); paint = mix(paint, paint * vec3(1.06, .97, .8), through);
+  #endif
   float up = n.y * .5 + .5;
   vec3 light = uSunColor * face * shade * day + mix(uBounce, uSkyColor, up) * mix(vec3(.2, .27, .42), vec3(1.), day);
   vec3 color = paint * light;

@@ -23,16 +23,18 @@ export const MOMENTS = {
   cover({ day, wish, playOn, rideOn, quiet }) {
     const { game } = day;
     game.post.inHand = 'miller';
-    day.look.yaw = wish('yaw', 0.2);
-    day.look.pitch = wish('pitch', 0.25);
-    Object.assign(game.rider, { around: 15, along: 70, height: groundHeight(15, 70), heading: 0.1 });
-    const stop = wish('stop', 84);
-    playOn(rideOn, ({ rider }) => rider.along > stop, 20);
+    day.look.yaw = wish('yaw', -0.72);
+    day.look.pitch = wish('pitch', 0.18);
+    day.look.aside = wish('aside', 1);
+    const [from, start] = [22, 52];
+    Object.assign(game.rider, { around: from, along: start, height: groundHeight(from, start), heading: 1.2, speed: 6 });
+    const stop = wish('stop', 50);
+    playOn(rideOn, ({ rider }) => rider.around > stop && rider.around < 600, 20);
     game.askAgain = 0;
     playOn(rideOn, null, 0.1);
     game.time = Math.max(game.time, 20);
-    gooseBeside(day, { right: wish('gx', 4), ahead: wish('gz', 9), high: wish('gy', 7), heading: wish('gh', 0.1), up: 6, bank: wish('gb', 0.3) });
-    day.gooseHead = 0.6;
+    gooseBeside(day, { right: wish('gx', 2), ahead: wish('gz', 5.4), high: wish('gy', 3.1), heading: wish('gh', -2.7), up: 4, bank: wish('gb', -0.2) });
+    day.gooseHead = wish('ghead', 0.5);
     quiet();
   },
 

@@ -6,7 +6,7 @@ import { RideBehind } from '../camera/ride-behind.js';
 import { FIGURES } from '../discovery/overhead-figures.js';
 import { roomOfHouse } from '../districts/house-room.js';
 import { shared } from '../drawing/land-shader.js';
-import { moveTheLandmarks } from '../landmarks/raise-the-landmarks.js';
+import { drawThemLargerThanLife, moveTheLandmarks } from '../landmarks/raise-the-landmarks.js';
 import { topHeight } from '../landmarks/landmark-list.js';
 import { LETTERS } from '../letters/letter-list.js';
 import { paintRoad } from '../map/paint-the-map.js';
@@ -130,6 +130,14 @@ export class TheDay {
       turn = Math.max(-1.05, Math.min(1.05, Math.atan2(Math.sin(way), Math.cos(way)) * 0.85));
       up = Math.min(0.5, Math.abs(across) * 0.2);
     }
+    // a goose close beside is worth a look
+    const goose = this.other.game.rider;
+    const near = Math.hypot(wayRound(game.rider.around, goose.around), goose.along - game.rider.along, goose.height - game.rider.height);
+    if (near < 24) {
+      const way = Math.atan2(wayRound(game.rider.around, goose.around), goose.along - game.rider.along) - game.rider.heading;
+      turn = Math.max(-1.35, Math.min(1.35, Math.atan2(Math.sin(way), Math.cos(way))));
+      up = Math.max(-0.1, Math.min(0.6, (goose.height - game.rider.height) / Math.max(6, near)));
+    }
     const ease = 1 - Math.exp(-seconds * 4);
     head.turn += (turn - head.turn) * ease;
     head.up += (up - head.up) * ease;
@@ -168,6 +176,7 @@ export class TheDay {
     this.beads.string(start ?? rider, letter ? { around: letter.around, along: letter.along, height: groundHeight(letter.around, letter.along) + 2 } : rider, time, !isOpen && Boolean(letter && start) && (game.route?.kind === 'leap' || rider.mode === 'air' && rider.height > 60));
 
     camera.place(rider, this.map.open, time, this.mapLook);
+    drawThemLargerThanLife(world.marks, (place) => camera.view(place).metres);
     stage.draw({ around: rider.around, along: rider.along, height: rider.height });
     this.page.update(game, camera, this.map.open, seconds);
     this.weight = weightAtHeight(rider.height);

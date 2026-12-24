@@ -35,7 +35,9 @@ await Promise.all(Array.from({ length: Math.min(3, queue.length) }, async () => 
         const said = await browser.evaluate(`(() => { const day = scrolland.day; ${code} })()`);
         if (said !== undefined && said !== null) console.log(`  ${JSON.stringify(said).slice(0, 700)}`);
       }
-      writeFileSync(path, await browser.picture({ quality: 84 }));
+      // crop=x,y,width,height keeps only that part of the picture, at its true size
+      const [x, y, width, height] = (wishes.crop ?? '0,0,1280,800').split(',').map(Number);
+      writeFileSync(path, await browser.picture({ quality: 84, clip: { x, y, width, height, scale: 1 } }));
       for (const line of browser.problems.splice(0, 5)) console.log(`  problem: ${line.slice(0, 700)}`);
       for (const line of browser.notes.splice(0, 5)) console.log(`  note: ${line.slice(0, 400)}`);
     }
