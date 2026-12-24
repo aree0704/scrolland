@@ -134,7 +134,9 @@ export class NewsAndPrompts {
     const better = this.left <= 0 && aBetterWay(game);
     if (better) return [better.button, `${better.label} BEATS THE ROAD BY ${better.saves}\u00a0s`];
     if (game.changedPlace && !game.changedPlace.wasSeen) return ['V', 'HOLD, AND SEE WHAT YOU CHANGED'];
-    if (game.time < 9 && !game.post.delivered.length) return ['W', rider.mode === 'bike' ? 'PEDAL · FOLLOW THE RED LINE' : 'WALK · FOLLOW THE RED LINE'];
+    // whoever reads the page first finds the line still there afterwards
+    if (Math.abs(rider.speed) > 2) this.hasSetOff = true;
+    if ((game.time < 9 || !this.hasSetOff) && !game.post.delivered.length) return ['W', rider.mode === 'bike' ? 'PEDAL · FOLLOW THE RED LINE' : 'WALK · FOLLOW THE RED LINE'];
     // on the way with the second letter: the land overhead has pictures in it
     if (this.left <= 0 && this.saysWoods(game)) return ['V', 'HOLD, AND READ THE WOODS OVERHEAD'];
     const person = this.left <= 0 && Math.abs(rider.speed) < 7 && game.discovery.heard.length < 3 && whoHears(rider, PEOPLE, flat);

@@ -21,6 +21,12 @@ const readAlong = async (letters) => {
   const { game } = day;
   const { news } = day.page;
   const STEP = 1 / 20;
+  // somebody who only looks at the page for a minute must still be told how to begin
+  for (let waited = 0; waited < 60; waited += STEP) {
+    day.play(idle(), STEP);
+    day.show(STEP);
+  }
+  const afterAMinute = news.prompt.classList.contains('hidden') ? '' : `${news.button.textContent} ${news.what.textContent}`;
   const lines = [];
   let line = null;
   let t = 0;
@@ -42,13 +48,13 @@ const readAlong = async (letters) => {
       lines.push(line);
     }
   }
-  return { lines, minutes: t / 60, delivered: game.post.delivered.length };
+  return { lines, afterAMinute, minutes: t / 60, delivered: game.post.delivered.length };
 };
 
 try {
   await browser.goto(`${server.url}/index.html?shot=anywhere`);
   await browser.waitFor("document.documentElement.dataset.ready === 'yes'", 60000);
-  const { lines, minutes, delivered } = await browser.evaluate(`(${readAlong})(${letters})`);
+  const { lines, afterAMinute, minutes, delivered } = await browser.evaluate(`(${readAlong})(${letters})`);
   const said = new Map();
   const blinks = [];
   lines.forEach((line, n) => {
@@ -65,7 +71,9 @@ try {
   });
   const all = [...said].sort((a, b) => b[1].seconds - a[1].seconds);
   const nags = all.filter(([, one]) => one.longest > 45);
-  const isGood = blinks.length <= 6 && !nags.length && delivered >= letters;
+  const isToldHow = /PEDAL|WALK/.test(afterAMinute);
+  console.log(`${isToldHow ? 'ok  ' : 'FAIL'} after a minute without touching anything it says: ${afterAMinute || 'nothing'}`);
+  const isGood = isToldHow && blinks.length <= 6 && !nags.length && delivered >= letters;
   console.log(`${isGood ? 'ok  ' : 'FAIL'} ${delivered} letters in ${minutes.toFixed(0)} min: ${all.length} different lines, ${blinks.length} blink, ${nags.length} stay for longer than three quarters of a minute`);
   for (const blink of blinks.slice(0, 12)) console.log(`  blinks: ${blink}`);
   for (const [words, { times, seconds, longest }] of all.slice(0, 30)) console.log(`  ${String(times).padStart(3)} times, ${seconds.toFixed(0)} s in all, ${longest.toFixed(0)} s at most: ${words}`);
