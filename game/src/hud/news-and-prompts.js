@@ -1,15 +1,20 @@
 // News of what has just happened, and the one button that does something here.
 import { secondsUntilOpen } from '../rules/the-lamp-carries-the-day-along.js';
+import { ANSWERS } from '../letters/answers-they-write.js';
 import { part, show, write } from './printed-parts.js';
 
 const TRAVEL = {
   punt: 'PUSH WITH THE POLE · E STEP ASHORE', trolley: 'PUMP THE HANDLE · E STEP OFF', rope: 'SLIDE ALONG THE ROPE', climb: 'CLIMB · SHIFT FASTER',
 };
 
+const betterWay = (better) => (better?.saved ? `${better.saved}\u00a0s better than the road: ${better.extra}\u00a0stamp${better.extra > 1 ? 's' : ''} more` : '');
+
 /** Turns a happening into a headline and a note, or nothing. */
 function headline(event, game) {
   switch (event.kind) {
-    case 'delivered': return [event.change.title, event.change.note, 6.5, event.better?.saved ? `${event.better.saved}\u00a0s better than the road: ${event.better.extra}\u00a0stamp${event.better.extra > 1 ? 's' : ''} more` : ''];
+    case 'delivered': return [event.change.title, event.change.note, 6.5, betterWay(event.better)];
+    case 'written-back': return ['EVERYONE WRITES BACK', 'Three answers are in your satchel. Every way across is yours now: beat the road.', 6];
+    case 'answered': return [`${event.letter.to} READS`, ANSWERS[event.letter.id], 6, betterWay(event.better)];
     case 'door-shut': {
       const wait = Math.ceil(secondsUntilOpen(event.letter.hours, game.lamp, event.letter.along) / 10) * 10;
       return ['THE DOOR IS SHUT', `This door opens ${event.letter.hours === 'dark' ? 'after dark' : 'in daylight'}. The lamp will have moved on in about ${wait} s.`, 5];

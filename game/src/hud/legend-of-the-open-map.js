@@ -2,6 +2,7 @@
 import { DISTRICTS } from '../districts/district-list.js';
 import { FIGURES } from '../discovery/overhead-figures.js';
 import { FINDS } from '../discovery/find-list.js';
+import { answersCarried } from '../rules/everyone-writes-back.js';
 import { LETTERS } from '../letters/letter-list.js';
 import { part, show, write } from './printed-parts.js';
 
@@ -68,7 +69,7 @@ export class LegendOfTheOpenMap {
     const { inHand, satchel, delivered } = game.post;
     for (const id of new Set([...(inHand ? [inHand] : []), ...satchel, ...delivered])) {
       const letter = LETTERS[id];
-      const isDone = game.post.delivered.includes(id);
+      const isDone = delivered.includes(id) && !satchel.includes(id);
       put(this.pin(id, isDone ? 'done' : id === game.post.inHand ? 'you' : '', letter.to.replace(/^THE /, '')), letter);
       used.add(id);
     }
@@ -89,7 +90,9 @@ export class LegendOfTheOpenMap {
     this.letters.replaceChildren();
     for (const id of post.satchel) part(this.letters, id === post.inHand ? 'hand' : '', 'li', LETTERS[id].place);
     for (const id of post.delivered.slice(-6).reverse()) part(this.letters, 'done', 'li', LETTERS[id].place);
-    write(this.lettersNote, `${post.delivered.length} of ${Object.keys(LETTERS).length} delivered. Red is in your hand, blue has arrived.`);
+    const all = Object.keys(LETTERS).length;
+    const answers = answersCarried(post, all);
+    write(this.lettersNote, `${post.delivered.length - answers} of ${all} delivered${answers ? `, ${answers} answer${answers > 1 ? 's' : ''} carried` : ''}. Red is in your hand, blue has arrived.`);
     this.figures.replaceChildren();
     for (const figure of FIGURES) if (discovery.read.includes(figure.id)) part(this.figures, 'done', 'li', `The wood is ${figure.reads.toLowerCase().replace(' i', ' i')}`);
     if (!discovery.read.length) part(this.figures, '', 'li', 'Woods hide pictures: look up');

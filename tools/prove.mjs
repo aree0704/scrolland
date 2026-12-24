@@ -7,6 +7,7 @@ import { roomOfHouse } from '../game/src/districts/house-room.js';
 import { placeHouses } from '../game/src/districts/place-houses.js';
 import { LANDMARKS, topHeight } from '../game/src/landmarks/landmark-list.js';
 import { LETTER_COUNT, LETTERS } from '../game/src/letters/letter-list.js';
+import { answersCarried } from '../game/src/rules/everyone-writes-back.js';
 import { newGame } from '../game/src/play/new-game.js';
 import { stepTheGame } from '../game/src/play/step-the-game.js';
 import { flyTo, goStraightTo, idle, rideTheRoute } from '../game/src/play/autopilot.js';
@@ -21,6 +22,7 @@ const what = process.argv[2] ?? 'all';
 const houses = placeHouses();
 const roomOf = roomOfHouse;
 const STEP = 1 / 30;
+const ANSWERS_TRIED = 24;
 const flat = (a, b) => Math.hypot(wayRound(a.around, b.around), a.along - b.along);
 
 /** Rides the whole round of letters by road alone. */
@@ -29,7 +31,14 @@ function proveRoads() {
   let seconds = 0;
   let setBacks = 0;
   const notes = [];
-  while (game.post.delivered.length < LETTER_COUNT && seconds < 9000) {
+  let first = null;
+  while (game.post.delivered.length < LETTER_COUNT + ANSWERS_TRIED && seconds < 9000) {
+    if (!first && game.post.delivered.length === LETTER_COUNT) {
+      first = summary(game, setBacks);
+      // the last change has to grow before anybody writes back
+      for (let t = 0; t < 8; t += STEP) stepTheGame(game, idle(), STEP);
+      game.events.length = 0;
+    }
     let limit = 0;
     const id = game.post.inHand;
     if (!id) {
@@ -38,7 +47,8 @@ function proveRoads() {
     }
     const letter = LETTERS[id];
     game.choice = 'road';
-    while (game.post.inHand === id && !game.post.delivered.includes(id) && limit < 420) {
+    const before = game.post.delivered.length;
+    while (game.post.inHand === id && game.post.delivered.length === before && limit < 420) {
       const near = flat(game.rider, letter) < 34;
       const waits = near && !isDoorOpen(letter.hours, game.lamp.along, letter.along);
       const line = game.route?.points;
@@ -49,7 +59,7 @@ function proveRoads() {
       if (waits) limit -= STEP * 0.8;
     }
     seconds += limit;
-    if (!game.post.delivered.includes(id)) {
+    if (game.post.delivered.length === before) {
       notes.push(`FAILED ${id}: ${Math.round(flat(game.rider, letter))} m away at ${Math.round(game.rider.around)},${Math.round(game.rider.along)} mode ${game.rider.mode}`);
       break;
     }
@@ -59,8 +69,10 @@ function proveRoads() {
   const beaten = clocks.filter((clock) => clock.spent < clock.par).length;
   const pace = clocks.reduce((sum, clock) => sum + clock.par, 0) / clocks.reduce((sum, clock) => sum + clock.spent, 0);
   notes.push(`plain riding beats the road's own time ${beaten} of ${clocks.length} times; a rider makes ${(pace * ROAD_PACE).toFixed(1)} m/s, the clock allows ${ROAD_PACE}`);
-  return { delivered: game.post.delivered.length, minutes: Math.round(game.time / 60), setBacks, notes, metres: Math.round(game.counts.metres), stamps: game.post.stamps };
+  return { ...(first ?? summary(game, setBacks)), notes, answers: answersCarried(game.post, LETTER_COUNT) };
 }
+
+const summary = (game, setBacks) => ({ delivered: game.post.delivered.length, minutes: Math.round(game.time / 60), setBacks, metres: Math.round(game.counts.metres), stamps: game.post.stamps });
 
 /** Leaps from every top that is high enough towards every address on the far side, with every load. */
 function proveLeaps() {
@@ -121,7 +133,8 @@ if (what !== 'leaps') {
   const roads = proveRoads();
   console.log(`roads: ${roads.delivered} of ${LETTER_COUNT} letters delivered in ${roads.minutes} min of play, ${roads.metres} m, ${roads.setBacks} set-backs, ${roads.stamps} stamps`);
   for (const note of roads.notes.slice(0, 12)) console.log(`  ${note}`);
-  if (roads.delivered < LETTER_COUNT) process.exitCode = 1;
+  console.log(`  then everyone writes back: ${roads.answers} of ${ANSWERS_TRIED} answers carried`);
+  if (roads.delivered < LETTER_COUNT || roads.answers < ANSWERS_TRIED) process.exitCode = 1;
 }
 if (what !== 'roads') {
   const leaps = proveLeaps();

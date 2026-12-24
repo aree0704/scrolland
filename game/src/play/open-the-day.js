@@ -51,7 +51,7 @@ export function openTheDay(day, title, surface, screen) {
   };
   day.listeners.push((event) => {
     bells.tell(event);
-    if (event.kind === 'delivered') save();
+    if (['delivered', 'answered', 'written-back'].includes(event.kind)) save();
   });
   day.page.show(false);
   const kept = yesterday();

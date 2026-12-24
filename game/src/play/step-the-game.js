@@ -5,6 +5,7 @@ import { deliveryPay, MOST_LETTERS } from '../rules/a-full-satchel-is-heavier.js
 import { mountOrDismount, nearestThingToUse } from '../rules/change-how-you-travel.js';
 import { payForABetterWay, runTheClock, setTheClock } from '../rules/beat-the-road-and-be-paid-for-it.js';
 import { compareTheWays } from '../rules/compare-road-canal-rope-and-leap.js';
+import { everyoneWritesBack } from '../rules/everyone-writes-back.js';
 import { pickUpAFind } from '../rules/figures-only-seen-from-overhead.js';
 import { followTheRedLine } from '../rules/follow-the-red-line-over-the-top.js';
 import { noteTheClimb } from '../rules/a-landmark-in-every-view.js';
@@ -40,6 +41,7 @@ export function stepTheGame(game, controls, seconds) {
   for (const id of growTheChanges(land, secondsToGrow, seconds)) {
     tell({ kind: 'change-done', change: changeById[id] });
     game.askAgain = 0;
+    if (changeById[id].kind === 'finale') tell({ kind: 'written-back', fresh: everyoneWritesBack(post, Object.keys(LETTERS)) });
   }
 
   if (controls.mount) tell({ kind: 'mount', mode: mountOrDismount(rider) });
@@ -82,8 +84,13 @@ function handOver(game, tell) {
     game.shutDoor = done.letter.id;
     return;
   }
-  changeTheMap(land, done.change);
+  const isNews = changeTheMap(land, done.change);
   const better = payForABetterWay(post, done.letter.id);
+  if (!isNews) {
+    tell({ kind: 'answered', letter: done.letter, stamps: done.stamps, better, fresh: everyoneWritesBack(post, Object.keys(LETTERS)) });
+    game.askAgain = 0;
+    return;
+  }
   const fresh = lettersWaiting(post, LETTERS).filter((letter) => takeTheLetter(post, letter.id, MOST_LETTERS));
   tell({ kind: 'delivered', letter: done.letter, stamps: done.stamps, better, change: changeById[done.change], fresh });
   game.askAgain = 0;
