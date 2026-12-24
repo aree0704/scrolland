@@ -29,7 +29,8 @@ const BALLOONS = [
   ['windrow', 640, 640, 28, 'air mail: feathers, no longer needed'],
   ['ringlet', 480, 768, 28, 'air mail: a pie that rose too far'],
   ['inkwell', 150, 896, 30, 'air mail: a full stop looking for its line'],
-  ['quarters', 800, 1040, 28, 'air mail: a compass that only says up'],
+  // this one hangs an arm's length from the rope between the Quill and the Needle
+  ['quarters', 846, 1004, 40, 'air mail: a compass that only says up'],
   ['midmeet', 1118, 1098, 30, 'air mail: a ladder, no ends'],
 ];
 

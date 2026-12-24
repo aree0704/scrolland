@@ -17,6 +17,7 @@ import { heightNeededWithLetters } from '../game/src/rules/a-full-satchel-is-hea
 import { liesAcross } from '../game/src/rules/compare-road-canal-rope-and-leap.js';
 import { SKEINS, whereTheGeeseAre } from '../game/src/rules/geese-carry-you-in-their-wake.js';
 import { effectOf, GEAR, lettersFelt } from '../game/src/rules/stamps-buy-better-gear.js';
+import { ROPES } from '../game/src/routes/canal-rail-and-ropes.js';
 import { COUNTERS } from '../game/src/travel/things-to-use.js';
 import { groundHeight } from '../game/src/world/ground.js';
 import { isDoorOpen } from '../game/src/rules/the-lamp-carries-the-day-along.js';
@@ -183,6 +184,22 @@ function proveBalloons() {
   });
 }
 
+/** Slides along every rope without steering, at several hours. Returns the balloons that can be reached that way every time. */
+function balloonsByRope() {
+  const always = new Set();
+  for (const rope of ROPES) {
+    const taken = [0, 13, 26, 39, 52].map((hour) => {
+      const game = newGame({ houses, plants });
+      game.time = hour;
+      Object.assign(game.rider, { mode: 'rope', ride: { at: 0, length: straightAcross(rope.a, rope.b), speed: 0, from: rope.a, to: rope.b } });
+      for (let t = 0; t < 80 && game.rider.mode === 'rope'; t += STEP) stepTheGame(game, { ...idle(), push: 1 }, STEP);
+      return game.discovery.found;
+    });
+    for (const id of taken[0]) if (taken.every((list) => list.includes(id))) always.add(id);
+  }
+  return [...always];
+}
+
 function leapFrom(mark, letter, load) {
   const game = newGame({ houses, plants });
   game.post.gear = [...gearWorn];
@@ -230,7 +247,9 @@ if (what === 'balloons' || what === 'all') {
   const caught = flights.filter((flight) => flight.from);
   console.log(`balloons: ${caught.length} of ${AFLOAT.length} caught in the middle, ${caught.map((flight) => `${flight.id.slice(7)} from the ${flight.from} in ${flight.seconds.toFixed(0)} s`).join(', ')}`);
   for (const flight of flights) if (!flight.from) console.log(`  FAILED ${flight.id}: never nearer than ${flight.nearest.toFixed(0)} m`);
-  if (caught.length < AFLOAT.length) process.exitCode = 1;
+  const byRope = balloonsByRope();
+  console.log(`  and ${byRope.length} from a rope, whatever the hour: ${byRope.map((id) => id.slice(7)).join(', ')}`);
+  if (caught.length < AFLOAT.length || !byRope.length) process.exitCode = 1;
 }
 if (what === 'leaps' || what === 'geared' || what === 'all') {
   const leaps = proveLeaps();
