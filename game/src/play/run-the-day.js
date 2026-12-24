@@ -49,7 +49,7 @@ export class TheDay {
   /** Starts a day: a fresh one, or the one that was kept. */
   begin(saved) {
     this.game = newGame({ houses: this.world.houses, plants: this.world.plants, saved });
-    this.other = new OtherCarrier(this.game.land);
+    this.other = new OtherCarrier(this.game.land, this.game.walls, this.game.rider);
     this.map = { open: 0, roll: 1, wanted: false };
     this.lineLaid = -1;
     this.dust = newDust();

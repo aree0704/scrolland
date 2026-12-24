@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { AROUND } from '../rules/the-map-is-the-world-unrolled.js';
 import { landPaint } from '../drawing/land-shader.js';
+import { makesWay } from '../life/make-way-for-the-rider.js';
 import { shape } from '../models/shape-kit.js';
 import { CANAL_LENGTH, CANAL_RING } from '../routes/canal-rail-and-ropes.js';
 
@@ -38,7 +39,7 @@ export function sailTheRegatta(stage) {
   const turn = new THREE.Quaternion();
   const up = new THREE.Vector3(0, 1, 0);
   return {
-    sail(time, share, wrapTo) {
+    sail(time, share, wrapTo, rider = null) {
       mesh.visible = share > 0;
       if (!mesh.visible) return;
       mesh.count = Math.max(1, Math.floor(share * BOATS));
@@ -49,9 +50,12 @@ export function sailTheRegatta(stage) {
         const [a0, l0] = CANAL_RING[i];
         const [a1, l1] = CANAL_RING[i + 1];
         const a = a0 + (a1 - a0) * (p - i);
-        const l = l0 + (l1 - l0) * (p - i) + Math.sin(n * 7) * 2.4;
+        const line = l0 + (l1 - l0) * (p - i);
+        // they keep to one half of the water, and before a punt they go over to the bank their sails lean to
+        const over = makesWay({ around: ((a % AROUND) + AROUND) % AROUND, along: line }, rider, true);
+        const l = line - Math.abs(Math.sin(n * 7)) * 2.4 * (1 - over) + 4.3 * over;
         turn.setFromAxisAngle(up, -Math.atan2(a1 - a0, l1 - l0));
-        matrix.compose(new THREE.Vector3(wrapTo(a), -0.7 + Math.sin(time * 1.5 + n) * 0.06, -l), turn, scale.setScalar(stage.tooClose(((a % AROUND) + AROUND) % AROUND, 1, l, 9) ? 0.001 : 1.6));
+        matrix.compose(new THREE.Vector3(wrapTo(a), -0.7 + Math.sin(time * 1.5 + n) * 0.06, -l), turn, scale.setScalar(stage.tooClose(((a % AROUND) + AROUND) % AROUND, 1, l, 4) ? 0.001 : 1.6));
         mesh.setMatrixAt(n, matrix);
       }
       mesh.instanceMatrix.needsUpdate = true;

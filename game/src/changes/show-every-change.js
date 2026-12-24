@@ -104,7 +104,7 @@ export function showEveryChange(stage, roads, plants) {
       }
       chimneys.smoke(time, lit, wrapTo);
       heads.run(lit('canal-fills'), time, wrapTo);
-      regatta.sail(time, Math.min(lit('regatta'), lit('canal-fills') >= 1 ? 1 : 0), wrapTo);
+      regatta.sail(time, Math.min(lit('regatta'), lit('canal-fills') >= 1 ? 1 : 0), wrapTo, game.rider);
       flock.walk(lit('sheep-spell'), time);
       const { rider } = game;
       const riding = rider.mode === 'trolley';

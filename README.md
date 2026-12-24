@@ -108,7 +108,8 @@ number that goes from 1 (a closed tube) to 0 (a flat sheet). Light and shadow ar
   never settles inside a wall. `tools/press-in-the-page.mjs` presses random real keys in the real page, and
   `tools/play-for-long.mjs` watches that a long day leaves nothing piling up in memory. `tools/see-the-changes.mjs` compares the
   land before and after each of the 24 changes, from nearby and from the far side, and `tools/eyes-follow-the-change.mjs`
-  checks that the view finds every one of them. `tools/doors-with-lamp-hours.mjs` measures the wait at doors that keep hours.
+  checks that the view finds every one of them. `tools/doors-with-lamp-hours.mjs` measures the wait at doors that keep hours,
+  and `tools/watch-the-goose.mjs` how often the other carrier crosses your picture.
 - `node tools/shoot.mjs` draws the four pictures again (`CHROME=<path to a headless Chrome>`). The numbers in them are the
   game's own state.
 

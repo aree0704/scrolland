@@ -1,28 +1,40 @@
 // The other carrier: a goose who works the same land by the same rules, climbs, leaps, glides and rides without you.
 import { wayRound } from '../rules/the-map-is-the-world-unrolled.js';
 import { weightAtHeight } from '../rules/weight-fades-with-height.js';
-import { landmarkById, topHeight } from '../landmarks/landmark-list.js';
+import { heightNeededWithLetters } from '../rules/a-full-satchel-is-heavier.js';
+import { liesAcross } from '../rules/compare-road-canal-rope-and-leap.js';
+import { LANDMARKS, topHeight } from '../landmarks/landmark-list.js';
 import { LETTERS } from '../letters/letter-list.js';
 import { flyTo, idle, rideTheRoute } from '../play/autopilot.js';
 import { moveTheRider, newRider } from '../travel/move-the-rider.js';
 import { Walls } from '../travel/walls-that-stop-you.js';
 
-/** Tops and doors, turn about: every leap among them is one that the proofs have flown. */
-const ROUND = [['needle', 'rope-maker'], ['viaduct', 'station-master'], ['needle', 'chalk-cutter'], ['viaduct', 'cider-maker']];
+/** Every leap she can make with one letter: the same tops and doors that the proofs have flown. */
+const LEAPS = LANDMARKS.filter((mark) => topHeight(mark) >= heightNeededWithLetters(1)).flatMap((mark) => Object.values(LETTERS)
+  .filter((door) => liesAcross({ around: mark.top[0], along: mark.top[1] }, door, wayRound)).map((door) => ({ mark, door })));
+const flat = (a, b) => Math.hypot(wayRound(a.around, b.around), a.along - b.along);
+
+/** The leap you would see best from where you are: from a top close by, or down to a door close by; never the last one again. */
+export function leapWorthWatching(watcher, lately) {
+  const rate = ({ mark, door }) => Math.min(flat(watcher, mark), flat(watcher, door) + 60) + (lately.includes(door.id) ? 900 : 0) + (lately.at(-1) === mark.id ? 80 : 0);
+  return LEAPS.reduce((best, leap) => (rate(leap) < rate(best) ? leap : best));
+}
 
 export class OtherCarrier {
-  constructor(land) {
-    this.game = { rider: newRider({}), land, post: { satchel: ['x'] }, walls: new Walls([]), lamp: { along: 600 } };
-    this.turn = 0;
+  /** walls: what she must not ride through. watcher: the hare, near whom she likes to work. */
+  constructor(land, walls = new Walls([]), watcher = null) {
+    this.game = { rider: newRider({}), land, post: { satchel: ['x'] }, walls, lamp: { along: 600 } };
+    this.watcher = watcher;
+    this.lately = [];
     this.wait = 0;
     this.climbUp();
   }
 
   /** Stands the goose on a landmark top with a full spring. */
   climbUp() {
-    const [top, door] = ROUND[this.turn++ % ROUND.length];
-    const mark = landmarkById[top];
-    this.door = LETTERS[door];
+    const { mark, door } = this.watcher ? leapWorthWatching(this.watcher, this.lately) : LEAPS[0];
+    this.lately = [...this.lately.slice(-5), door.id, mark.id];
+    this.door = door;
     Object.assign(this.game.rider, newRider({ around: mark.standAt[0], along: mark.standAt[1], height: topHeight(mark), spring: 1, heading: this.door.along > mark.top[1] ? 0 : Math.PI }));
     this.wait = 3;
     this.held = 0;
