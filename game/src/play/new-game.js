@@ -3,6 +3,7 @@ import { AROUND, straightAcross, wayRound } from '../rules/the-map-is-the-world-
 import { howFar, isOpenNow } from '../rules/a-delivery-changes-the-map-for-good.js';
 import { LANDMARKS, topHeight } from '../landmarks/landmark-list.js';
 import { FIRST_LETTERS } from '../letters/letter-list.js';
+import { DOORS } from '../letters/where-the-doors-face.js';
 import { CANAL_WAYS, RAIL_WAY, ROPES, wayNeeds } from '../routes/canal-rail-and-ropes.js';
 import { findTheWay, openRoads } from '../routes/find-the-way.js';
 import { newRider } from '../travel/move-the-rider.js';
@@ -17,6 +18,7 @@ function solidThings(houses, roomOf) {
   for (const mark of LANDMARKS) if (FOOT_REACH[mark.id]) solids.push({ around: mark.around, along: mark.along, reach: FOOT_REACH[mark.id], top: topHeight(mark) - 2.5 });
   for (const around of [1120, 480]) for (const x of [-24, -8, 8, 24]) solids.push({ around: around + x, along: 1180, reach: 4.6, top: 150 });
   for (const x of [-22, 22]) for (const z of [-9, 9]) solids.push({ around: 958 + x, along: 330 + z, reach: 3.6, top: 60 });
+  for (const { lodge } of DOORS) if (lodge) solids.push({ around: lodge.around, along: lodge.along, reach: 1.7, top: groundHeight(lodge.around, lodge.along) + 4 });
   solids.push({ around: 10, along: 27, reach: 7.5, top: 14 });
   return solids;
 }

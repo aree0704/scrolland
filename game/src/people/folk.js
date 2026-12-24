@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { AROUND, wayRound } from '../rules/the-map-is-the-world-unrolled.js';
 import { DISTRICTS } from '../districts/district-list.js';
 import { landPaint } from '../drawing/land-shader.js';
-import { LETTERS } from '../letters/letter-list.js';
+import { DOORS } from '../letters/where-the-doors-face.js';
 import { shape } from '../models/shape-kit.js';
 import { ROAD_LINES } from '../roads/road-curves.js';
 import { sideOf } from '../roads/build-roads.js';
@@ -52,10 +52,7 @@ export function bringThePeople(stage) {
   const crowd = Object.fromEntries(DISTRICTS.map((district) => [district.people, []]));
 
   // those who wait for a letter stand at their own door, a little larger, and wave when theirs is in hand
-  for (const letter of Object.values(LETTERS)) {
-    const road = nearestRoad(letter);
-    crowd[letter.people].push({ letter: letter.id, around: letter.around, along: letter.along, turn: Math.atan2(wayRound(letter.around, road[0]), road[1] - letter.along), size: 1.25, phase: random() * 6 });
-  }
+  for (const { id, people, around, along, turn } of DOORS) crowd[people].push({ letter: id, around, along, turn, size: 1.25, phase: random() * 6 });
   // some stand on the banks of the canal and cheer when the water comes
   for (const [kind, around, bank] of BANKS) crowd[kind].push({ banks: true, around, along: canalAlong(around) + bank * 10.5, turn: bank > 0 ? Math.PI : 0, size: 1.1 + random() * 0.15, phase: random() * 6 });
   // the rest walk up and down the open roads of their own district
@@ -143,17 +140,4 @@ export function bringThePeople(stage) {
       }
     },
   };
-}
-
-function nearestRoad(place) {
-  let best = null;
-  let away = Infinity;
-  for (const road of ROAD_LINES) for (const point of road.line) {
-    const gap = Math.hypot(wayRound(((point[0] % AROUND) + AROUND) % AROUND, place.around), point[1] - place.along);
-    if (gap < away && gap > 0.5) {
-      away = gap;
-      best = point;
-    }
-  }
-  return best;
 }

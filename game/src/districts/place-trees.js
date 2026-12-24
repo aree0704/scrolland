@@ -1,6 +1,7 @@
 // Decides where trees and hedges grow: hedgerows between fields, the orchard rings, loose trees, and the woods that are figures.
 import { ALONG, AROUND, wayRound } from '../rules/the-map-is-the-world-unrolled.js';
 import { figureHoles, figureOutlines, FIGURES, isInside } from '../discovery/overhead-figures.js';
+import { lodgeNear } from '../letters/where-the-doors-face.js';
 import { bankDistance, groundHeight, groundSlope, plannedRoadDistance, roadDistance } from '../world/ground.js';
 import { HELTER_HILL, ORCHARD, PLAZA, QUARRY } from '../world/land-features.js';
 import { seededRandom } from '../world/seeded-random.js';
@@ -98,5 +99,5 @@ export function placeTrees(fields, houses) {
     const tall = index === 4 || index === 6 ? 0.6 : 0.15;
     put(random() < tall ? 'tall' : 'round', around, along, 0.75 + random() * 0.5);
   }
-  return plants;
+  return plants.filter((plant) => !lodgeNear(plant.around, plant.along, 6));
 }

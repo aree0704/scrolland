@@ -2,6 +2,7 @@
 import { ALONG, AROUND, wayRound } from '../rules/the-map-is-the-world-unrolled.js';
 import { ROAD_LINES } from '../roads/road-curves.js';
 import { LETTERS } from '../letters/letter-list.js';
+import { LODGE_ROOM, lodgeNear } from '../letters/where-the-doors-face.js';
 import { bankDistance, groundHeight, groundSlope, plannedRoadDistance, roadDistance } from '../world/ground.js';
 import { HELTER_HILL, PLAZA, QUARRY } from '../world/land-features.js';
 import { seededRandom } from '../world/seeded-random.js';
@@ -88,5 +89,5 @@ export function placeHouses() {
       }
     }
   }
-  return houses;
+  return houses.filter((house) => !lodgeNear(house.around, house.along, HOUSE_ROOM[DISTRICTS[house.kind].id] * house.scale + LODGE_ROOM));
 }
