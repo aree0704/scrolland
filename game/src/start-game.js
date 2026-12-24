@@ -18,6 +18,7 @@ import './rules/beat-the-road-and-be-paid-for-it.js';
 import './rules/stamps-buy-better-gear.js';
 import './rules/everyone-writes-back.js';
 import './rules/figures-only-seen-from-overhead.js';
+import './rules/notice-everything-and-be-printed.js';
 import './rules/ring-the-bell-and-ask.js';
 import './rules/warm-air-lifts-over-chimneys.js';
 import './rules/geese-carry-you-in-their-wake.js';

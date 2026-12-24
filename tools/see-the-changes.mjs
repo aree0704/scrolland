@@ -2,11 +2,12 @@
 // side of the world, and counts the points of the picture that became different. node tools/see-the-changes.mjs [change ids]
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CHANGES } from '../game/src/letters/what-each-delivery-changes.js';
+import { CHANGES as BY_LETTER, OWN_STAMP } from '../game/src/letters/what-each-delivery-changes.js';
 import { openBrowser } from './headless-browser.mjs';
 import { serveFolder } from './serve-folder.mjs';
 
 const here = fileURLToPath(new URL('..', import.meta.url));
+const CHANGES = [...BY_LETTER, OWN_STAMP];
 const [width, height] = [480, 300];
 const RADIUS = 1280 / (Math.PI * 2);
 /** Points of the picture that must change, seen from nearby and from overhead. */

@@ -78,11 +78,15 @@ export class CropsInTheFields {
     }));
   }
 
-  /** Stands the crops round a place; does nothing until the rider has moved on a few metres. */
-  grow(centre, along, isShown) {
+  /**
+   * Stands the crops round a place; does nothing until the rider has moved on a few metres. pictures: what has been
+   * painted on the fields, { at, reach }; nothing grows through those.
+   */
+  grow(centre, along, isShown, pictures = []) {
     for (const mesh of Object.values(this.meshes)) mesh.visible = isShown && mesh.count > 0;
-    if (!isShown || Math.hypot(centre - this.last.around, along - this.last.along) < 6) return;
-    this.last = { around: centre, along };
+    if (!isShown || (Math.hypot(centre - this.last.around, along - this.last.along) < 6 && this.last.pictures === pictures.length)) return;
+    this.last = { around: centre, along, pictures: pictures.length };
+    const isPainted = (plant) => pictures.some(({ at, reach }) => Math.abs(plant.along - at[1]) < reach && Math.abs(wayRound(at[0], plant.around)) < reach * 0.84);
     const count = Object.fromEntries(Object.keys(this.meshes).map((kind) => [kind, 0]));
     const [matrix, turn, up, color] = [new THREE.Matrix4(), new THREE.Quaternion(), new THREE.Vector3(0, 1, 0), new THREE.Color()];
     const home = ((centre % AROUND) + AROUND) % AROUND;
@@ -92,7 +96,7 @@ export class CropsInTheFields {
       for (const plant of field.plants) {
         const aside = wayRound(home, plant.around);
         const away = Math.hypot(aside, along - plant.along);
-        if (away > REACH || count[plant.kind] >= MOST[plant.kind]) continue;
+        if (away > REACH || count[plant.kind] >= MOST[plant.kind] || isPainted(plant)) continue;
         const slot = count[plant.kind]++;
         // towards the edge of what is planted they stand lower, so that none pops up
         const size = plant.size * Math.min(1, 0.15 + (REACH - away) / 14);

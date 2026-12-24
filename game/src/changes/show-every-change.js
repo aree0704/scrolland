@@ -11,6 +11,7 @@ import { lightTheChimneys } from './light-the-chimneys.js';
 import { lightTheTowns } from './light-the-towns.js';
 import { paintTheFields } from './paint-the-fields.js';
 import { printYourName } from './print-your-name.js';
+import { printYourStamp } from './print-your-stamp.js';
 import { sailTheRegatta } from './sail-the-regatta.js';
 import { spellWithSheep } from './spell-with-sheep.js';
 import { stringTheRopes } from './string-the-ropes.js';
@@ -30,7 +31,7 @@ export function showEveryChange(stage, roads, plants) {
   track.clear(0);
   const chimneys = lightTheChimneys(pieces, scene);
   const lamps = lightTheTowns(pieces);
-  const pictures = paintTheFields(pieces);
+  const pictures = { ...paintTheFields(pieces), 'own-stamp': [printYourStamp(pieces)] };
   const regatta = sailTheRegatta(stage);
   const flock = spellWithSheep(pieces);
   const ropes = stringTheRopes(scene);

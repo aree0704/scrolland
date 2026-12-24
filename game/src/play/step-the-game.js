@@ -12,14 +12,16 @@ import { noteTheClimb } from '../rules/a-landmark-in-every-view.js';
 import { handOverTheLetter, lettersWaiting, takeTheLetter, turnToTheNextLetter } from '../rules/the-next-address-is-overhead.js';
 import { isDoorOpen, moveTheLamp, sitUntilTheLampHasGoneBy } from '../rules/the-lamp-carries-the-day-along.js';
 import { noticeTrouble, setBackOnTheRoad } from '../rules/never-lost-never-stuck.js';
+import { nothingIsLeftToNotice } from '../rules/notice-everything-and-be-printed.js';
 import { aheadOnTheLine } from '../rules/punt-trolley-and-rope.js';
 import { ringTheBell } from '../rules/ring-the-bell-and-ask.js';
 import { canSee, PEOPLE, THINGS_TO_TELL } from '../discovery/what-people-know.js';
 import { buyTheGear, effectOf, lettersFelt } from '../rules/stamps-buy-better-gear.js';
 import { FINDS } from '../discovery/find-list.js';
+import { FIGURES } from '../discovery/overhead-figures.js';
 import { LANDMARKS } from '../landmarks/landmark-list.js';
 import { LETTERS } from '../letters/letter-list.js';
-import { changeById, secondsToGrow } from '../letters/what-each-delivery-changes.js';
+import { changeById, OWN_STAMP, secondsToGrow } from '../letters/what-each-delivery-changes.js';
 import { nearestWay, openRoads } from '../routes/find-the-way.js';
 import { CANAL_LENGTH, CANAL_RING, RAIL_WAY } from '../routes/canal-rail-and-ropes.js';
 import { moveTheRider, placeOnTheRope } from '../travel/move-the-rider.js';
@@ -72,7 +74,11 @@ export function stepTheGame(game, controls, seconds) {
     tell({ kind: 'find', find });
   }
   const mark = noteTheClimb(game.discovery, LANDMARKS, rider, (m) => flat(m, rider));
-  if (mark) tell({ kind: 'climb-noted', mark });
+  if (mark) {
+    post.stamps += 3;
+    tell({ kind: 'climb-noted', mark });
+  }
+  if (nothingIsLeftToNotice(game.discovery, { read: FIGURES.length, found: FINDS.length, climbed: LANDMARKS.length }) && changeTheMap(land, OWN_STAMP.id)) tell({ kind: 'printed', change: OWN_STAMP });
 
   const trouble = noticeTrouble(rider, { wet: rider.wet }, Math.abs(controls.push) > 0.3, seconds);
   if (trouble) {

@@ -94,8 +94,8 @@ export class TheDay {
       game.changedPlace = null;
       return;
     }
-    const { title, at: [around, along], high = 2 } = glance.change;
-    this.lastPlace = game.changedPlace = { title, around, along, height: groundHeight(around, along) + high, wasSeen: glance.wasSeen };
+    const { title, at: [around, along], high = 2, reach = 0 } = glance.change;
+    this.lastPlace = game.changedPlace = { title, reach, around, along, height: groundHeight(around, along) + high, wasSeen: glance.wasSeen };
   }
 
   /** Looks for figures in the picture that is being shown. */
@@ -118,7 +118,7 @@ export class TheDay {
       landInARing(this.dust, this.game.rider, event.drop);
     }
     if (event.kind === 'bump') this.camera.frame.shake = 0.7;
-    if (event.kind === 'delivered' && this.eyesFollow) {
+    if (['delivered', 'printed'].includes(event.kind) && this.eyesFollow) {
       somethingChanged(this.glance, event.change);
       this.markTheChange();
     }

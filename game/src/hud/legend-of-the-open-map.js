@@ -118,6 +118,7 @@ export class LegendOfTheOpenMap {
     this.figures.replaceChildren();
     for (const figure of FIGURES) if (discovery.read.includes(figure.id)) part(this.figures, 'done', 'li', `The wood is ${figure.reads.toLowerCase().replace(' i', ' i')}`);
     if (!discovery.read.length) part(this.figures, '', 'li', 'Woods hide pictures: look up');
-    write(this.findsNote, `${discovery.read.length} of ${FIGURES.length} woods read, ${discovery.found.length} of ${FINDS.length} finds, ${discovery.climbed.length} of ${DISTRICTS.length} landmarks climbed.`);
+    const noticed = `${discovery.read.length} of ${FIGURES.length} woods read, ${discovery.found.length} of ${FINDS.length} finds, ${discovery.climbed.length} of ${DISTRICTS.length} landmarks climbed.`;
+    write(this.findsNote, `${noticed} ${discovery.isPrinted ? 'You are on the stamp.' : 'Notice it all, and the land prints you.'}`);
   }
 }

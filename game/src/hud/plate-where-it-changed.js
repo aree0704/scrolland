@@ -10,7 +10,7 @@ export class PlateWhereItChanged {
     show(this.plate, false);
   }
 
-  /** place: { title, around, along, height }, or null when nothing is new. Returns whether it hangs in the picture. */
+  /** place: { title, around, along, height, reach }, or null when nothing is new. Returns whether it hangs in the picture. */
   update(place, game, camera, isMapOpen) {
     const seen = place && !isMapOpen && camera.view(place, 4);
     const [w, h] = [window.innerWidth, window.innerHeight];
@@ -20,7 +20,9 @@ export class PlateWhereItChanged {
     write(this.what, place.title);
     write(this.far, metres(straightAcross({ ...game.rider }, place)));
     this.plate.style.left = `${seen.x.toFixed(1)}px`;
-    this.plate.style.top = `${(seen.y - h * 0.032).toFixed(1)}px`;
+    // over a picture on the ground it hangs at the upper edge, not on the picture
+    const clear = ((place.reach ?? 0) * h) / (2 * Math.tan((camera.frame.fov * Math.PI) / 360) * seen.metres);
+    this.plate.style.top = `${Math.max(h * 0.24, seen.y - clear - h * 0.032).toFixed(1)}px`;
     return true;
   }
 }

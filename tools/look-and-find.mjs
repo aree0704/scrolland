@@ -5,7 +5,9 @@ import { fileURLToPath } from 'node:url';
 import { FINDS } from '../game/src/discovery/find-list.js';
 import { idle } from '../game/src/play/autopilot.js';
 import { nearestRoadPlace, stepTheGame } from '../game/src/play/step-the-game.js';
-import { newGame } from '../game/src/play/new-game.js';
+import { FIGURES } from '../game/src/discovery/overhead-figures.js';
+import { LANDMARKS } from '../game/src/landmarks/landmark-list.js';
+import { newGame, whatToSave } from '../game/src/play/new-game.js';
 import { wayRound } from '../game/src/rules/the-map-is-the-world-unrolled.js';
 import { openBrowser } from './headless-browser.mjs';
 import { serveFolder } from './serve-folder.mjs';
@@ -47,6 +49,30 @@ for (const find of FINDS) {
 wrong += missed.length;
 console.log(`${missed.length ? 'FAIL' : 'ok  '} ${FINDS.length - missed.length} of ${FINDS.length} hidden things are reached on foot from the nearest road, the longest walk ${longest.toFixed(0)} s`);
 for (const words of missed) console.log(`  ${words}`);
+
+// the last thing noticed prints the stamp, once and never again
+{
+  const game = newGame({ houses, plants });
+  const last = FINDS.at(-1);
+  Object.assign(game.discovery, { read: FIGURES.map(({ id }) => id), climbed: LANDMARKS.map(({ id }) => id), found: FINDS.slice(0, -1).map(({ id }) => id) });
+  let printed = 0;
+  const play = (seconds) => {
+    for (let t = 0; t < seconds; t += STEP) {
+      stepTheGame(game, idle(), STEP);
+      printed += game.events.splice(0).filter(({ kind }) => kind === 'printed').length;
+    }
+  };
+  play(1);
+  const early = printed;
+  Object.assign(game.rider, { around: last.around, along: last.along });
+  play(6);
+  const again = newGame({ houses, plants, saved: JSON.parse(JSON.stringify(whatToSave(game))) });
+  for (let t = 0; t < 1; t += STEP) stepTheGame(again, idle(), STEP);
+  const twice = again.events.some(({ kind }) => kind === 'printed');
+  const isGood = early === 0 && printed === 1 && !twice && game.land.changes['own-stamp'] === 1 && again.land.changes['own-stamp'] === 1;
+  if (!isGood) wrong++;
+  console.log(`${isGood ? 'ok  ' : 'FAIL'} whoever has noticed everything is printed on the land: ${early} times too early, ${printed} time then, ${twice ? 'and again' : 'not again'} on the next day`);
+}
 
 const server = await serveFolder(join(here, 'game'));
 const browser = await openBrowser({ width: 1280, height: 800 });

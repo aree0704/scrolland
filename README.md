@@ -68,6 +68,8 @@ reading glass comes out; hold a wood still in it, and the thing it points at beg
 one thing worth looking for: a wood that is a picture from where they stand, or a parcel that fell off a cart. It goes on your map.
 A sun-lamp travels along the middle of the tube, so day is a place that moves: some doors open only in the light, some only
 after dark. Sit down on the step of a shut door (E) and the lamp slides over the land until it opens.
+Read every wood, find every hidden thing and climb every landmark, and the land prints you on its fields: a postage stamp
+eighty metres tall.
 
 ## The land
 

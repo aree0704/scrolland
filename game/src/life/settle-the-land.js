@@ -6,11 +6,16 @@ import { CropsInTheFields } from '../districts/crops-in-the-fields.js';
 import { GrassByTheRoad } from '../districts/grass-by-the-road.js';
 import { hideTheFinds } from '../discovery/hide-the-finds.js';
 import { openTheDoors } from '../letters/doors-and-post-office.js';
+import { CHANGES, OWN_STAMP } from '../letters/what-each-delivery-changes.js';
 import { bringThePeople } from '../people/folk.js';
+import { howFar } from '../rules/a-delivery-changes-the-map-for-good.js';
 import { THINGS_TO_USE } from '../travel/things-to-use.js';
 import { sendOutTheCarts } from './carts-on-the-roads.js';
 import { letTheGeeseFly } from './geese-in-the-middle.js';
 import { hangTheWashing } from './washing-on-the-lines.js';
+
+/** What letters paint on the fields: crops make room for it. */
+const PICTURES = [...CHANGES, OWN_STAMP].filter(({ kind }) => kind === 'paint');
 
 /** Adds people, carts, geese, washing, doors, finds and punts. Returns { counts, live(game, time, centre) }. */
 export function settleTheLand(stage, world) {
@@ -46,7 +51,7 @@ export function settleTheLand(stage, world) {
       geese.fly(game?.time ?? time, centre);
       const { rider } = game;
       grass.grow(rider.around, rider.along, stage.roll > 0.9995 && rider.height < 70);
-      crops.grow(rider.around, rider.along, stage.roll > 0.9995 && rider.height < 90);
+      crops.grow(rider.around, rider.along, stage.roll > 0.9995 && rider.height < 90, PICTURES.filter(({ id }) => howFar(game.land, id) > 0.15));
       const letter = game.letterInHand;
       doors.mark(letter, rider, time, centre);
       finds.show(game.discovery, time);
