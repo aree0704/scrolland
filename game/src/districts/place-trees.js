@@ -36,9 +36,9 @@ const inTheWord = ({ around, along }) => Math.abs(wayRound(PASTURE.around, aroun
 /** Or on a field that a letter will turn into a picture: a hare, a star, a sun? */
 const onAPicture = ({ around, along }) => Object.values(PICTURES).some((p) => Math.hypot(wayRound(p.around, around), along - p.along) < p.size + 3);
 
-/** A length of hedge is straight: where the ground drops under one end of it, none grows. */
-const hangsOverACliff = ({ kind, around, along, turn }) => {
-  if (kind !== 'hedge') return false;
+/** A length of hedge is straight: where the ground drops under one end of it, none grows. Nor does a tree with half its foot in the air. */
+const hangsOverACliff = ({ kind, around, along, height, scale, turn }) => {
+  if (kind !== 'hedge') return [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, l]) => height - groundHeight(tidy(around + a * scale), along + l * scale) > 1.4);
   const [a, l] = [Math.cos(turn) * 2.4, Math.sin(turn) * 2.4];
   return Math.abs(groundHeight(tidy(around + a), along + l) - groundHeight(tidy(around - a), along - l)) > 2.2;
 };
