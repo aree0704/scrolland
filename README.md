@@ -94,8 +94,9 @@ number that goes from 1 (a closed tube) to 0 (a flat sheet). Light and shadow ar
   nobody falls out of the world or stays hanging; `node tools/press-anything.mjs` presses random buttons for hours of play, and
   `node tools/hear-the-sounds.mjs` measures every sound. `node tools/clumsy-player.mjs` rides and flies with slow hands and
   whole buttons only, W held down nearly all the time: the first letter must still arrive within a minute, and every journey
-  the page offers by canal, rail, rope or across must reach its door by following the red line and the prompts. `tools/play-test.mjs` presses the real buttons in the real page, and
-  `tools/play-the-round.mjs` delivers all 24 letters in it. `tools/come-back-tomorrow.mjs` closes the page, opens it again and
+  the page offers by canal, rail, rope or across must reach its door by following the red line and the prompts.
+  `node tools/look-and-find.mjs` walks to all 16 hidden things and counts the places on the roads from which each wood is read.
+  `tools/play-test.mjs` presses the real buttons in the real page, and `tools/play-the-round.mjs` delivers all 24 letters in it. `tools/come-back-tomorrow.mjs` closes the page, opens it again and
   checks that the day is as it was, that a new map is really new, and that every page answers to the keyboard.
 - `node tools/shoot.mjs` draws the four pictures again (`CHROME=<path to a headless Chrome>`). The numbers in them are the
   game's own state.
