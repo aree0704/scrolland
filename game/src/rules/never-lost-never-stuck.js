@@ -5,7 +5,8 @@ export function noticeTrouble(rider, ground, trying, seconds) {
   if (!Number.isFinite(rider.around + rider.along + rider.height)) return 'outside';
   if (rider.mode !== 'air' && rider.mode !== 'punt' && ground.wet && rider.height < 0.2) return 'water';
   // only wheels and feet can be wedged: a punt, a trolley, a rope or a ladder holds its own traveller
-  const moved = Math.hypot(rider.speedAround, rider.speedAlong) > 0.4 || !['bike', 'walk'].includes(rider.mode);
+  // and leaning on the railing of a landmark's top is no trouble at all
+  const moved = Math.hypot(rider.speedAround, rider.speedAlong) > 0.4 || !['bike', 'walk'].includes(rider.mode) || rider.isOnTop;
   rider.wedged = trying && !moved ? (rider.wedged ?? 0) + seconds : 0;
   return rider.wedged > 4 ? 'stuck' : null;
 }

@@ -23,7 +23,7 @@ export class OtherCarrier {
     const [top, door] = ROUND[this.turn++ % ROUND.length];
     const mark = landmarkById[top];
     this.door = LETTERS[door];
-    Object.assign(this.game.rider, newRider({ around: mark.top[0], along: mark.top[1] - 2, height: topHeight(mark), spring: 1, heading: this.door.along > mark.top[1] ? 0 : Math.PI }));
+    Object.assign(this.game.rider, newRider({ around: mark.standAt[0], along: mark.standAt[1], height: topHeight(mark), spring: 1, heading: this.door.along > mark.top[1] ? 0 : Math.PI }));
     this.wait = 3;
     this.held = 0;
   }

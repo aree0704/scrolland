@@ -17,7 +17,9 @@ function feetOfTheLandmarks() {
     const { around, along } = landmarkById[id];
     return { around, along, reach, top: topHeight(landmarkById[id]) - 2.5 };
   });
-  const { crane, pear, needle } = landmarkById;
+  const { crane, mill, pear, needle } = landmarkById;
+  // the tower of the mill goes on above its gallery, and a leap from there goes up along it
+  solids.push({ around: mill.around, along: mill.along, reach: 13.6, from: mill.foot + 36, top: mill.foot + 74 });
   for (const x of [-5.6, 5.6]) for (const z of [-5.6, 5.6]) solids.push({ around: crane.around + x, along: crane.along + z, reach: 0.7, top: crane.foot + 28 });
   solids.push(asPlinth({ ...crane, half: [7.5, 7.5], high: 0.8 }));
   // the still of the cider house, whose chimney warms the air
@@ -31,6 +33,8 @@ function feetOfTheLandmarks() {
   for (const around of [1120, 480]) {
     const foot = groundHeight(around, 1180);
     for (const [x, wide, deep] of PIERS) solids.push(asBlock({ around: around + x, along: 1180, half: [wide, deep], top: topHeight(landmarkById.viaduct) - 2.5 }));
+    // and the piers of the storey that stands on the platform
+    for (const x of [-6.2, 6.2]) solids.push(asBlock({ around: around + x, along: 1180, half: [1.9, 5], from: topHeight(landmarkById.viaduct) - 2.4, top: topHeight(landmarkById.viaduct) + 36 }));
     solids.push(asPlinth({ around, along: 1180, foot, half: [33, 12], high: 1.6 }));
   }
   return solids;

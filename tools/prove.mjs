@@ -163,7 +163,7 @@ function leapFrom(mark, letter, load) {
   game.post.satchel = Object.keys(LETTERS).filter((id) => id !== letter.id).slice(0, load);
   game.post.inHand = null;
   const { rider } = game;
-  Object.assign(rider, { around: mark.top[0], along: mark.top[1] - 2, height: topHeight(mark), mode: 'bike', spring: 1, speed: 0, heading: letter.along > mark.top[1] ? 0 : Math.PI });
+  Object.assign(rider, { around: mark.standAt[0], along: mark.standAt[1], height: topHeight(mark), mode: 'bike', spring: 1, speed: 0, heading: letter.along > mark.top[1] ? 0 : Math.PI });
   for (let n = 0; n < 16; n++) stepTheGame(game, { ...idle(), leap: true }, STEP);
   let crossed = false;
   for (let t = 0; t < 130; t += STEP) {

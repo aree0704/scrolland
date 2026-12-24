@@ -70,7 +70,7 @@ function fly([markId, letterId], { late, glance, seed }) {
   const mark = landmarkById[markId];
   const letter = LETTERS[letterId];
   game.post.satchel = [letterId, 'forester', 'miller'].slice(0, 3);
-  Object.assign(rider, { around: mark.top[0], along: mark.top[1] - 2, height: topHeight(mark), spring: 1, heading: letter.along > mark.top[1] ? 0 : Math.PI });
+  Object.assign(rider, { around: mark.standAt[0], along: mark.standAt[1], height: topHeight(mark), spring: 1, heading: letter.along > mark.top[1] ? 0 : Math.PI });
   for (let n = 0; n < 40; n++) stepTheGame(game, { ...idle(), leap: true }, STEP);
   const pressed = [];
   let held = idle();
@@ -150,6 +150,8 @@ function goBy(kind, letterId, [around, along]) {
     else if (['climb', 'punt', 'trolley', 'rope'].includes(rider.mode)) wish.push = rider.mode === 'climb' && steps.includes('rope') ? -1 : 1;
     else if (thing && (thing.kind === WAYS[kind] || (kind === 'rope' && thing.kind === 'ladder' && !thing.down)) && !steps.includes(WAYS[kind])) wish.use = true;
     else if (thing?.kind === 'ladder' && thing.down && steps.includes('rope')) wish.use = true;
+    // no ladder at hand: over the railing, with a tap on Space
+    else if (rider.isOnTop && rider.isAtRailing) wish.leap = !rider.held;
     else {
       const door = LETTERS[letterId];
       const points = game.line?.points ?? [];

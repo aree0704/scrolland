@@ -32,7 +32,7 @@ export function frameTheLandOverhead(camera, rider, look, seconds) {
   const wanted = rider.heading + look.yaw - camera.yaw;
   const turn = Math.atan2(Math.sin(wanted), Math.cos(wanted));
   // on foot the camera only drifts round behind you while you walk away from it
-  const follow = onFoot ? (rider.speed > 0.5 ? 1.5 * Math.max(0, Math.cos(turn)) : 0) : 3.6;
+  const follow = onFoot ? (rider.looksOut > 0 ? 3 : rider.speed > 0.5 ? 1.5 * Math.max(0, Math.cos(turn)) : 0) : 3.6;
   camera.yaw += turn * (1 - Math.exp(-seconds * follow)) + (onFoot ? look.turned ?? 0 : 0);
   camera.tilt += (-(rider.lean + rider.bank) * 0.22 - camera.tilt) * ease;
   camera.shake = Math.max(0, camera.shake - seconds * 2.4);

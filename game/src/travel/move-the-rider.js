@@ -13,6 +13,7 @@ import { glideOnWings, judgeTheLanding } from '../rules/wings-glide-stall-and-fl
 import { isOpenNow } from '../rules/a-delivery-changes-the-map-for-good.js';
 import { CANAL_LENGTH, CANAL_RING, RAIL_WAY } from '../routes/canal-rail-and-ropes.js';
 import { slideAlongTheKerb } from './bridges-have-kerbs.js';
+import { holdAtTheRailing } from './railings-round-the-tops.js';
 import { WARM_AIR } from './warm-air-places.js';
 import { orARoof, slipOnTheTiles, whatIsUnderfoot } from './what-is-underfoot.js';
 
@@ -78,6 +79,8 @@ function moveOnGround(game, controls, seconds, events) {
   rider.around += rider.speedAround * seconds;
   rider.along += rider.speedAlong * seconds;
   slipOnTheTiles(rider, under, seconds);
+  rider.isOnTop = rider.surface === 'deck' && Boolean(holdAtTheRailing(rider, before));
+  if (!rider.isOnTop) rider.cameByRope = false;
   const bump = Math.max(rider.surface === 'deck' ? slideAlongTheKerb(rider, before, seconds) : 0, game.walls.pushOut(rider));
   if (bump > 3) events.push({ kind: 'bump', hard: bump });
   whatIsUnderfoot(land, rider.around, rider.along, rider.height + 0.9, under);
@@ -183,7 +186,7 @@ function moveOnALine({ rider, post }, controls, seconds, events) {
   if (done === 'end' || (done === 'start' && rider.mode === 'rope' && controls.push < 0)) {
     if (rider.mode === 'rope') {
       const end = done === 'end' ? ride.to : ride.from;
-      Object.assign(rider, { around: end.around, along: end.along, height: end.height, mode: 'walk', speedAround: 0, speedAlong: 0, speedUp: 0, speed: 0, rise: 0 });
+      Object.assign(rider, { around: end.around, along: end.along, height: end.height, mode: 'walk', surface: 'deck', cameByRope: true, speedAround: 0, speedAlong: 0, speedUp: 0, speed: 0, rise: 0 });
       events.push({ kind: 'rope-end', mark: end.mark });
     }
   }

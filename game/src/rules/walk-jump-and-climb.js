@@ -3,7 +3,8 @@ import { weightAtHeight } from './weight-fades-with-height.js';
 
 /** One step on foot. The body turns the way it walks; look is where the camera faces. */
 export function walkOnFoot(rider, controls, look, seconds) {
-  const wants = Math.hypot(controls.push, controls.turn) > 0.1;
+  // whoever has just come off a ladder looks about first, even with the button still held
+  const wants = Math.hypot(controls.push, controls.turn) > 0.1 && !(rider.looksOut > 0);
   const top = controls.hard ? 7.6 : 4.4;
   const way = look + Math.atan2(controls.turn, controls.push);
   const goal = wants ? top : 0;
@@ -17,6 +18,7 @@ export function walkOnFoot(rider, controls, look, seconds) {
   rider.speed = Math.hypot(rider.speedAround, rider.speedAlong);
   rider.stride += rider.speed * seconds * 2.3;
   rider.lean *= Math.exp(-seconds * 6);
+  rider.looksOut = Math.max(0, (rider.looksOut ?? 0) - seconds);
   rider.pedalling = 0;
   return rider;
 }
@@ -60,6 +62,9 @@ export function climbTheLadder(rider, ladder, controls, seconds) {
     rider.height = ladder.to;
     [rider.around, rider.along] = ladder.end;
     rider.mode = 'walk';
+    // at the top you turn to the open side: the view is what you climbed for
+    rider.heading = ladder.looksOut ?? rider.heading;
+    rider.looksOut = 1.4;
     return true;
   }
   if (rider.height <= ladder.from) {

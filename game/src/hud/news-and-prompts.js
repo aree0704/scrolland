@@ -97,6 +97,7 @@ export class NewsAndPrompts {
     const { rider } = game;
     const leap = game.options.find((option) => option.kind === 'leap');
     if (leap?.high && rider.mode !== 'air' && rider.crouch < 0.9 && leap.cost.endsWith('LEAP')) return ['SPACE', `HOLD, LET GO, LEAP ACROSS${game.near ? ' · E CLIMB DOWN' : ''}`];
+    if (rider.isOnTop && rider.isAtRailing) return ['SPACE', `HOP OVER THE RAILING${game.near ? ` · E ${game.near.label}` : ''}`];
     if (game.near) return ['E', game.near.label];
     if (timeToStepOff(game)) return ['E', rider.mode === 'punt' ? 'STEP ASHORE: THE RED LINE LEAVES THE WATER' : 'STEP OFF: THE LINE ENDS HERE'];
     if (TRAVEL[rider.mode]) return ['W', TRAVEL[rider.mode]];

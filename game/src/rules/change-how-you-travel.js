@@ -13,8 +13,8 @@ export function nearestThingToUse(rider, spots, wayRound, isOpen) {
     if (Math.abs((spot.height ?? rider.height) - rider.height) > 4) continue;
     const away = Math.hypot(wayRound(spot.around, rider.around), spot.along - rider.along);
     if (away > (spot.reach ?? 5)) continue;
-    // whoever has just climbed up to a rope wants the rope, not the ladder down
-    const rank = spot.kind === 'rope' ? away - 6 : away;
+    // whoever has climbed up to a rope wants the rope, and whoever came by it the ladder down
+    const rank = spot.kind === (rider.cameByRope ? 'ladder' : 'rope') ? away - 6 : away;
     if (!best || rank < best.rank) best = { spot, rank };
   }
   return best?.spot ?? null;

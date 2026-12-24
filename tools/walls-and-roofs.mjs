@@ -7,6 +7,7 @@ import { newGame } from '../game/src/play/new-game.js';
 import { stepTheGame } from '../game/src/play/step-the-game.js';
 import { ROAD_LINES } from '../game/src/roads/road-curves.js';
 import { AROUND, wayRound } from '../game/src/rules/the-map-is-the-world-unrolled.js';
+import { LADDERS } from '../game/src/travel/things-to-use.js';
 import { groundHeight } from '../game/src/world/ground.js';
 
 const STEP = 1 / 60;
@@ -58,6 +59,21 @@ houses.forEach((house, n) => {
   else say(house, 'never comes down from the roof');
 });
 
+// up every landmark with W held down, and ten seconds more: the railing holds, in every direction you can look
+let held = 0;
+for (const ladder of LADDERS) for (const look of [ladder.faces, 0, 1.6, 3.1, 4.7]) {
+  const game = newGame({ houses });
+  const { rider } = game;
+  Object.assign(rider, { around: ladder.around, along: ladder.along, height: ladder.from, mode: 'walk' });
+  stepTheGame(game, { ...idle(), use: true }, STEP);
+  if (rider.mode !== 'climb') faults.push(`${ladder.id}: the ladder cannot be taken`);
+  for (let t = 0; t < 40 && rider.mode === 'climb'; t += STEP) stepTheGame(game, { ...idle(), push: 1, hard: true }, STEP);
+  for (let t = 0; t < 10; t += STEP) stepTheGame(game, { ...idle(), push: 1, look, hard: true }, STEP);
+  const isUp = rider.mode === 'walk' && Math.abs(rider.height - ladder.to) < 0.5;
+  if (isUp && !game.walls.isInside(rider.around, rider.along, rider.height + 0.5, 0.3)) held++;
+  else faults.push(`${ladder.id}, looking ${look.toFixed(1)}: ${rider.mode} at ${(rider.height - ladder.to).toFixed(1)} m from the top`);
+}
+console.log(`${held} of ${LADDERS.length * 5} climbs end safely behind the railing`);
 // nothing solid may stand on a road: asked at the middle of every road and near both its edges
 const { walls } = newGame({ houses });
 let asked = 0;
