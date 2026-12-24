@@ -1,0 +1,209 @@
+// The one paint everything is drawn with: lit and shaded on the flat map, then bent into the tube on its way to the screen.
+import * as THREE from 'three';
+import { ALONG, AROUND, RADIUS } from '../rules/the-map-is-the-world-unrolled.js';
+
+/** Values shared by every painted thing. The lamp shines from over the left shoulder of someone who looks along. */
+export const SUN_SLANT = { around: -0.52, along: -0.36 };
+const blank = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
+blank.needsUpdate = true;
+export const shared = {
+  uMid: { value: 0 },
+  uBend: { value: 1 / RADIUS },
+  uTime: { value: 0 },
+  uSun: { value: new THREE.Vector3(SUN_SLANT.around, 1, -SUN_SLANT.along).normalize() },
+  uSunColor: { value: new THREE.Color(1.0, 0.92, 0.75).multiplyScalar(1.5) },
+  uSkyColor: { value: new THREE.Color(0.7, 0.84, 1.0).multiplyScalar(0.46) },
+  uBounce: { value: new THREE.Color(0.95, 0.84, 0.64).multiplyScalar(0.36) },
+  uAir: { value: new THREE.Color(0.6, 0.77, 0.84) },
+  uAirThick: { value: 0.00088 },
+  uLamp: { value: 620 },
+  uLampReach: { value: 760 },
+  uShadeWide: { value: blank },
+  uShadeNear: { value: blank },
+  uNearWindow: { value: new THREE.Vector4(0, 0, 70, 1) },
+  uShadeOn: { value: 0 },
+  uPrint: { value: blank },
+  uPrintInk: { value: new THREE.Color('#2b2a33') },
+  uPrintStrength: { value: 0.72 },
+  uGrain: { value: blank },
+  uTownLights: { value: 1 },
+  uTownLit: { value: new THREE.Vector2(0, 0) },
+};
+
+const VERTEX = /* glsl */ `
+uniform float uMid, uBend, uTime;
+#ifdef ACTOR
+uniform vec3 uOrigin;
+#endif
+#ifdef WIDEN
+attribute vec3 aSide;
+#endif
+varying vec3 vFlat; varying vec3 vNormal; varying vec3 vPaint; varying float vGlow; varying vec3 vBent; varying float vTurn; varying vec2 vUv;
+vec3 bendPoint(vec3 p) {
+  float t = (p.x - uMid) * uBend; float h = sin(t * .5);
+  return vec3(sin(t) / uBend - p.y * sin(t), 2. * h * h / uBend + p.y * cos(t), p.z);
+}
+void main() {
+  vec4 at = vec4(position, 1.); vec3 n = normal; vec3 origin = vec3(0.);
+  #ifdef SWAY
+    float bendy = at.y * at.y * .0035;
+    vec4 seed = vec4(0.);
+    #ifdef USE_INSTANCING
+      seed = instanceMatrix[3];
+    #endif
+    at.x += sin(uTime * 1.6 + seed.x * .3 + seed.z * .21) * bendy; at.z += cos(uTime * 1.2 + seed.x * .17) * bendy * .6;
+  #endif
+  #ifdef USE_INSTANCING
+    at = instanceMatrix * at; n = mat3(instanceMatrix) * n; origin = instanceMatrix[3].xyz;
+  #endif
+  at = modelMatrix * at; n = normalize(mat3(modelMatrix) * n); origin = (modelMatrix * vec4(origin, 1.)).xyz;
+  vFlat = at.xyz; vNormal = n; vUv = uv;
+  #if defined(RIGID) || defined(ACTOR)
+    #ifdef ACTOR
+      origin = uOrigin;
+    #endif
+    float t = (origin.x - uMid) * uBend; vec3 d = at.xyz - origin; float s = sin(t), c = cos(t);
+    vBent = bendPoint(origin) + vec3(c * d.x - s * d.y, s * d.x + c * d.y, d.z); vTurn = t;
+  #else
+    vBent = bendPoint(at.xyz); vTurn = (at.x - uMid) * uBend;
+  #endif
+  vPaint = vec3(1.); vGlow = 0.;
+  #ifdef USE_COLOR_ALPHA
+    vPaint = color.rgb; vGlow = 1. - color.a;
+  #elif defined(USE_COLOR)
+    vPaint = color;
+  #endif
+  #ifdef USE_INSTANCING_COLOR
+    vPaint *= instanceColor;
+  #endif
+  #ifdef WIDEN
+    vec3 toEye = bendPoint(at.xyz - aSide) - cameraPosition; float away = length(toEye);
+    vBent = bendPoint(at.xyz - aSide + aSide * max(1., away * WIDEN)) - normalize(toEye) * min(away * .014, 5.);
+  #endif
+  gl_Position = projectionMatrix * viewMatrix * vec4(vBent, 1.);
+}`;
+
+const FRAGMENT = /* glsl */ `
+uniform vec3 uSun, uSunColor, uSkyColor, uBounce, uAir, uPaint, uPrintInk, uGlowColor;
+uniform float uTime, uAirThick, uLamp, uLampReach, uShadeOn, uPrintStrength, uGloss, uGlow, uTownLights, uClear, uFill;
+uniform sampler2D uShadeWide, uShadeNear, uPrint, uGrain; uniform vec4 uNearWindow; uniform vec2 uTownLit;
+#ifdef LAND
+uniform sampler2D uLandPaint;
+#endif
+varying vec3 vFlat; varying vec3 vNormal; varying vec3 vPaint; varying float vGlow; varying vec3 vBent; varying float vTurn; varying vec2 vUv;
+const vec2 SIZE = vec2(${AROUND.toFixed(1)}, ${ALONG.toFixed(1)});
+float shadeTap(sampler2D map, vec2 uv, float h, float size) {
+  vec2 p = uv * size - .5; vec2 f = fract(p); vec2 b = (floor(p) + .5) / size; float e = 1. / size;
+  vec4 s = vec4(texture2D(map, b).r, texture2D(map, b + vec2(e, 0.)).r, texture2D(map, b + vec2(0., e)).r, texture2D(map, b + vec2(e)).r);
+  s = step(s, vec4(h));
+  return mix(mix(s.x, s.y, f.x), mix(s.z, s.w, f.x), f.y);
+}
+float landShade(vec3 p, vec3 n) {
+  if (uShadeOn < .5) return 1.;
+  vec3 q = p + n * .12; vec2 slid = vec2(q.x, -q.z) - q.y * vec2(uSun.x, -uSun.z) / uSun.y;
+  vec2 w = (slid - uNearWindow.xy) / uNearWindow.z * .5; w.x -= floor(w.x * 2. * uNearWindow.z / SIZE.x + .5) * SIZE.x / (2. * uNearWindow.z);
+  float inNear = smoothstep(.5, .44, max(abs(w.x), abs(w.y)));
+  float near = 1., wide = 1.;
+  if (inNear > 0.) {
+    vec2 e = vec2(1.1 / NEAR_SIZE); near = 0.;
+    for (int i = 0; i < 4; i++) near += shadeTap(uShadeNear, w + .5 + e * vec2(i == 0 || i == 3 ? -.8 : .8, i < 2 ? -.8 : .8), q.y + .1, NEAR_SIZE);
+    near *= .25;
+  }
+  if (inNear < 1.) wide = shadeTap(uShadeWide, vec2(slid.x / SIZE.x, slid.y / SIZE.y), q.y + .9, WIDE_SIZE);
+  return mix(wide, near, inNear);
+}
+void main() {
+  vec3 n = normalize(vNormal);
+  #ifdef TWO_SIDED
+    if (!gl_FrontFacing) n = -n;
+  #endif
+  vec3 paint = uPaint * vPaint; float gloss = uGloss; float away = length(vBent - cameraPosition);
+  vec2 here = vec2(vFlat.x, -vFlat.z);
+  #ifdef LAND
+    vec3 land = texture2D(uLandPaint, here / SIZE).rgb; paint *= land;
+    vec3 g1 = texture2D(uGrain, here * .43).rgb, g2 = texture2D(uGrain, here * .061).rgb;
+    float close = exp(-away * .018), middle = exp(-away * .0035);
+    paint *= 1. + (g1.r - .5) * .55 * close + (g2.g - .5) * .3 * middle;
+    n = normalize(n + vec3(g1.g - .5, 0., g1.b - .5) * .5 * close);
+  #endif
+  #ifdef GRAINY
+    vec3 g = texture2D(uGrain, vec2(vFlat.x + vFlat.y * .7, vFlat.y - vFlat.z) * .21).rgb;
+    paint *= 1. + (g.r - .5) * .22 * exp(-away * .012) + (g.g - .5) * .16;
+  #endif
+  float lampAway = abs(here.y - uLamp) / uLampReach; float day = 1. - smoothstep(.62, 1.12, lampAway);
+  #ifdef WATER
+    float shore = vPaint.r; float t = uTime;
+    #ifdef FILLING
+      if (abs(vUv.x) > uFill) discard;
+    #endif
+    vec3 w1 = texture2D(uGrain, here * .045 + vec2(t * .012, t * .019)).rgb, w2 = texture2D(uGrain, here * .11 - vec2(t * .021, t * .013)).rgb;
+    n = normalize(vec3((w1.g + w2.g - 1.) * .5, 1., (w1.b + w2.b - 1.) * .5));
+    paint = mix(vec3(.16, .52, .55), vec3(.035, .27, .35), smoothstep(.0, 1., shore));
+    float foam = smoothstep(.16, .02, shore + (w1.r - .5) * .12); paint = mix(paint, vec3(.86, .95, .92), foam * .75); gloss = .9;
+  #endif
+  #ifdef PRINTED
+    float ink = texture2D(uPrint, here / SIZE).r; ink = smoothstep(.44, .56, ink) * smoothstep(.15, .6, n.y) * smoothstep(40., 170., away);
+    paint = mix(paint, uPrintInk * .55 + paint * .12, ink * uPrintStrength);
+  #endif
+  float shade = landShade(vFlat, n); float face = max(dot(n, uSun), 0.);
+  #ifdef SOFT
+    face = max((dot(n, uSun) + .35) / 1.35, 0.);
+  #endif
+  float up = n.y * .5 + .5;
+  vec3 light = uSunColor * face * shade * day + mix(uBounce, uSkyColor, up) * mix(vec3(.2, .27, .42), vec3(1.), day);
+  vec3 color = paint * light;
+  float ct = cos(vTurn), st = sin(vTurn); vec3 e = cameraPosition - vBent; vec3 eye = normalize(vec3(ct * e.x + st * e.y, -st * e.x + ct * e.y, e.z));
+  if (gloss > 0.) {
+    vec3 h = normalize(eye + uSun); float s = pow(max(dot(n, h), 0.), mix(12., 240., gloss)); float fr = pow(1. - max(dot(n, eye), 0.), 4.);
+    color += uSunColor * s * gloss * shade * day * 1.4 + uAir * fr * gloss * .75 * (day * .8 + .2);
+  }
+  #ifdef RIM
+    float edge = pow(1. - max(dot(n, eye), 0.), 3.); color += (uSkyColor * .5 + paint * .8) * edge * RIM * (.35 + .65 * day);
+  #endif
+  // windows are lit after dark; Inkwell and the far margins stay black until their letters arrive
+  float inInk = (1. - smoothstep(150., 190., abs(here.x - 150.))) * smoothstep(800., 850., here.y) * (1. - smoothstep(1110., 1160., here.y)); float inMargin = smoothstep(1190., 1225., here.y);
+  float lit = mix(mix(1., uTownLit.x, inInk), uTownLit.y, inMargin) * uTownLights; float evening = max(1. - day, .3 * max(inInk * uTownLit.x, inMargin * uTownLit.y));
+  color += uGlowColor * paint * uGlow + vec3(1., .72, .32) * vGlow * evening * 2.6 * lit;
+  float fog = 1. - exp(-pow(away * uAirThick, 1.25));
+  vec3 air = mix(uAir * vec3(.3, .4, .6), uAir, .25 + .75 * day);
+  color = mix(color, air, fog * (1. - uClear));
+  gl_FragColor = vec4(color, 1.);
+  #ifdef GLASSY
+    gl_FragColor.a = GLASSY;
+  #endif
+}`;
+
+export const SHADE_SIZE = { near: 2048, wide: 4096 };
+
+/**
+ * Makes a painted material. bend: 'land' bends every point, 'rigid' turns the thing as a whole about its own foot,
+ * 'actor' turns it about a shared origin that moves with the body.
+ */
+export function landPaint(options = {}) {
+  const defines = { NEAR_SIZE: SHADE_SIZE.near.toFixed(1), WIDE_SIZE: SHADE_SIZE.wide.toFixed(1), ...(options.defines ?? {}) };
+  if (options.bend === 'rigid') defines.RIGID = 1;
+  if (options.bend === 'actor') defines.ACTOR = 1;
+  if (options.printed) defines.PRINTED = 1;
+  if (options.grainy) defines.GRAINY = 1;
+  if (options.side === THREE.DoubleSide) defines.TWO_SIDED = 1;
+  const uniforms = {
+    ...shared,
+    uPaint: { value: new THREE.Color(options.color ?? '#ffffff') },
+    uGloss: { value: options.gloss ?? 0 },
+    uGlow: { value: options.glow ?? 0 },
+    uGlowColor: { value: new THREE.Color(options.glowColor ?? '#ffffff') },
+    uClear: { value: options.clear ?? 0 },
+    uFill: { value: 1 },
+    ...(options.uniforms ?? {}),
+  };
+  const material = new THREE.ShaderMaterial({
+    vertexShader: VERTEX, fragmentShader: FRAGMENT, defines, uniforms,
+    side: options.side ?? THREE.FrontSide, vertexColors: options.vertexColors ?? false, transparent: options.transparent ?? false,
+  });
+  if (options.lift) {
+    material.polygonOffset = true;
+    material.polygonOffsetFactor = -options.lift;
+    material.polygonOffsetUnits = -options.lift * 2;
+  }
+  return material;
+}

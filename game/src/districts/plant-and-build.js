@@ -1,0 +1,78 @@
+// Puts all houses, trees and hedges on the land as instanced meshes, square by square.
+import * as THREE from 'three';
+import { landPaint } from '../drawing/land-shader.js';
+import { DISTRICTS } from './district-list.js';
+import { HOUSE_SHAPES } from './house-shapes.js';
+import { TREE_SHAPES } from './tree-shapes.js';
+
+const SQUARE = 160;
+const CLOSE_TREES = 190;
+const matrix = new THREE.Matrix4();
+const place = new THREE.Vector3();
+const turn = new THREE.Quaternion();
+const size = new THREE.Vector3();
+const upright = new THREE.Vector3(0, 1, 0);
+const tint = new THREE.Color();
+const other = new THREE.Color();
+
+function bySquare(things, name) {
+  const squares = new Map();
+  for (const thing of things) {
+    const key = `${Math.floor(thing.around / SQUARE)},${Math.floor(thing.along / SQUARE)},${name(thing)}`;
+    if (!squares.has(key)) squares.set(key, []);
+    squares.get(key).push(thing);
+  }
+  return squares;
+}
+
+function fillInstances(mesh, things, color) {
+  things.forEach((thing, n) => {
+    turn.setFromAxisAngle(upright, thing.turn);
+    const s = thing.scale;
+    matrix.compose(place.set(thing.around, thing.height, -thing.along), turn, size.set(s, s * (thing.tall ?? 1), s));
+    mesh.setMatrixAt(n, matrix);
+    mesh.setColorAt(n, color(thing));
+    (thing.meshes ??= []).push({ mesh, slot: n });
+  });
+}
+
+/** Houses of eight kinds. */
+export function buildHouses(pieces, houses) {
+  const paint = landPaint({ vertexColors: true, bend: 'rigid', printed: true, grainy: true });
+  const shapes = DISTRICTS.map((district) => HOUSE_SHAPES[district.id]());
+  for (const [name, list] of bySquare(houses, (house) => house.kind)) {
+    const [i, j, kind] = name.split(',').map(Number);
+    const mesh = new THREE.InstancedMesh(shapes[kind], paint, list.length);
+    fillInstances(mesh, list, (house) => tint.setRGB(0.86 + house.tint * 0.2, 0.87 + ((house.tint * 7) % 1) * 0.16, 0.86 + ((house.tint * 13) % 1) * 0.16));
+    const high = list.reduce((most, house) => Math.max(most, house.height), 0);
+    pieces.add(mesh, (i + 0.5) * SQUARE, (j + 0.5) * SQUARE, 124 + high * 0.6, { height: high * 0.6 });
+  }
+}
+
+/** Trees and hedges: a full shape near by and a plain one beyond. Returns the pieces of each wood, by its name. */
+export function buildTrees(pieces, plants) {
+  const paint = landPaint({ vertexColors: true, bend: 'rigid', printed: true, defines: { SOFT: 1, SWAY: 1 } });
+  const far = landPaint({ vertexColors: true, bend: 'rigid', printed: true, defines: { SOFT: 1 } });
+  const shapes = Object.fromEntries(Object.entries(TREE_SHAPES).map(([kind, { close, far: plain }]) => [kind, { close: close(), far: plain() }]));
+  const greens = DISTRICTS.map((district) => district.tree.map((hex) => new THREE.Color(hex)));
+  const color = (plant) => {
+    const [a, b] = greens[plant.district];
+    tint.copy(a).lerp(other.copy(b), plant.shade).multiplyScalar(1.25);
+    if (plant.kind === 'hedge') tint.multiplyScalar(0.86);
+    if (plant.wood) tint.multiplyScalar(0.74);
+    return tint;
+  };
+  const woods = {};
+  for (const [name, list] of bySquare(plants, (plant) => `${plant.kind},${plant.wood ?? ''}`)) {
+    const [i, j, kind, wood] = name.split(',');
+    const middle = [(Number(i) + 0.5) * SQUARE, (Number(j) + 0.5) * SQUARE];
+    const near = new THREE.InstancedMesh(shapes[kind].close, paint, list.length);
+    const plain = new THREE.InstancedMesh(shapes[kind].far, far, list.length);
+    fillInstances(plain, list, color);
+    fillInstances(near, list, color);
+    const limit = kind === 'hedge' ? 150 : CLOSE_TREES;
+    const both = [pieces.add(near, ...middle, 122, { height: 12, far: limit }), pieces.add(plain, ...middle, 122, { height: 12, close: limit })];
+    if (wood) (woods[wood] ??= []).push(...both);
+  }
+  return woods;
+}

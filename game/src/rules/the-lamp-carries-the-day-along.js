@@ -1,0 +1,36 @@
+// Day is a place, not an hour: a sun-lamp rides a wire down the middle of the tube, and the dark comes along behind it.
+
+const FIRST = 150;
+const LAST = 1290;
+export const LAMP_SPEED = 2.4;
+
+/** Moves the lamp to and fro along its wire. */
+export function moveTheLamp(lamp, seconds) {
+  lamp.along += lamp.way * LAMP_SPEED * seconds;
+  if (lamp.along > LAST) lamp.way = -1;
+  if (lamp.along < FIRST) lamp.way = 1;
+  return lamp.along;
+}
+
+/** How bright it is at a place along the land: 1 in full day, 0 in the dark. */
+export function daylightAt(lampAlong, along) {
+  const away = Math.abs(along - lampAlong);
+  return 1 - Math.max(0, Math.min(1, (away - 470) / 380));
+}
+
+/** Some doors keep lamp hours: 'light' opens by day, 'dark' only after the lamp has gone by. */
+export function isDoorOpen(hours, lampAlong, along) {
+  if (!hours) return true;
+  const light = daylightAt(lampAlong, along);
+  return hours === 'light' ? light > 0.4 : light < 0.6;
+}
+
+/** Seconds until the light at a place changes sides, for the note on a shut door. */
+export function secondsUntilOpen(hours, lamp, along) {
+  const copy = { ...lamp };
+  for (let t = 0; t < 1200; t += 5) {
+    if (isDoorOpen(hours, copy.along, along)) return t;
+    moveTheLamp(copy, 5);
+  }
+  return 1200;
+}
