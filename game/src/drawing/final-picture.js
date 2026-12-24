@@ -24,7 +24,7 @@ const GROW = /* glsl */ `
 const FINISH = /* glsl */ `
   uniform sampler2D uPicture, uBloom, uDepth, uCorners; uniform float uCornerInk; uniform vec2 uStep; uniform float uNear, uFar, uInk, uSoft; varying vec2 vUv;
   float far(vec2 p) { float d = texture2D(uDepth, p).r; return uNear * uFar / (uFar - d * (uFar - uNear)); }
-  vec3 tone(vec3 c) { c *= .86; vec3 low = min(c, vec3(.62)); vec3 high = max(c - .62, 0.); return low + .38 * (1. - exp(-high / .42)); }
+  vec3 tone(vec3 c) { c *= .82; vec3 low = min(c, vec3(.62)); vec3 high = max(c - .62, 0.); return low + .38 * (1. - exp(-high / .42)); }
   vec3 toScreen(vec3 c) { return mix(c * 12.92, 1.055 * pow(max(c, vec3(1e-5)), vec3(1. / 2.4)) - .055, step(.0031308, c)); }
   void main() {
     vec3 c = texture2D(uPicture, vUv).rgb;
@@ -36,8 +36,8 @@ const FINISH = /* glsl */ `
     c = mix(c, c * vec3(.22, .2, .26), edge * uInk);
     c += texture2D(uBloom, vUv).rgb * uSoft;
     c = tone(c); vec2 q = vUv - .5; c *= 1. - dot(q, q) * .22;
-    c = max(mix(vec3(dot(c, vec3(.3, .59, .11))), c, 1.24), 0.);
-    vec3 s = toScreen(clamp(c, 0., 1.)); s = mix(s, s * s * (3. - 2. * s), .34);
+    c = max(mix(vec3(dot(c, vec3(.3, .59, .11))), c, 1.29), 0.);
+    vec3 s = toScreen(clamp(c, 0., 1.)); s = mix(s, s * s * (3. - 2. * s), .52);
     gl_FragColor = vec4(s, 1.);
   }`;
 
