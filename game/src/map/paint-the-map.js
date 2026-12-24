@@ -5,7 +5,7 @@ import { districtAt } from '../districts/which-district.js';
 import { pullIn } from '../districts/lay-out-fields.js';
 import { ROAD_LINES } from '../roads/road-curves.js';
 import { bankDistance, CELL, COLUMNS, groundHeight, groundSlope, heightGrid, ROWS } from '../world/ground.js';
-import { ORCHARD, PLAZA, QUARRY } from '../world/land-features.js';
+import { canalAlong, ORCHARD, PLAZA, QUARRY } from '../world/land-features.js';
 import { hashPair, seededRandom } from '../world/seeded-random.js';
 import { layeredNoise } from '../world/smooth-noise.js';
 import { wayRound } from '../rules/the-map-is-the-world-unrolled.js';
@@ -132,7 +132,10 @@ function drawContours(sheet, every) {
 /** Water and its shore lines, drawn under the real water so that shallows look right. */
 function paintShores(sheet) {
   const { pen } = sheet;
-  const bands = [[-2.8, 'rgba(255,248,222,0.9)', new Path2D()], [-1.5, '#5fb0b4', new Path2D()]];
+  const sand = [-2.8, 'rgba(255,248,222,0.9)', new Path2D()];
+  const shallows = [-1.5, '#5fb0b4', new Path2D()];
+  const mud = [-1.5, '#a97f52', new Path2D()];
+  const wetMud = [2.2, '#8d6640', new Path2D()];
   const step = 2.5;
   const block = 20;
   for (let l = 0; l < ALONG; l += block) {
@@ -141,14 +144,35 @@ function paintShores(sheet) {
       for (let along = l; along < l + block; along += step) {
         for (let around = a; around < a + block; around += step) {
           const corners = [[0, 0], [step, 0], [step, step], [0, step]].map(([x, y]) => [around + x, along + y, bankDistance(around + x, along + y).best]);
-          for (const [level, , path] of bands) addWetPart(path, corners, level, sheet);
+          const dry = bankDistance(around + step / 2, along + step / 2).kind === 'canal';
+          for (const [level, , path] of dry ? [sand, mud, wetMud] : [sand, shallows]) addWetPart(path, corners, level, sheet);
         }
       }
     }
   }
-  for (const [, color, path] of bands) {
+  for (const [, color, path] of [sand, shallows, mud, wetMud]) {
     pen.fillStyle = color;
     pen.fill(path);
+  }
+  crackTheBed(sheet);
+}
+
+/** The bed of the canal before the water comes: mud dried into plates, with cracks between them. */
+function crackTheBed(sheet) {
+  const wide = 6.4;
+  for (let n = 0; n * 3 < AROUND; n++) {
+    const around = n * 3;
+    if (bankDistance(around, canalAlong(around)).kind !== 'canal') continue;
+    const across = [];
+    for (let k = 0; k <= 6; k++) {
+      const x = around + (hashPair(n, k, 61) - 0.5) * 2.6;
+      across.push([x, canalAlong(x) + (k / 3 - 1) * wide]);
+    }
+    sheet.line(across, '#5d4128', 0.34, { alpha: 0.6 });
+    for (let k = 1; k < 6; k++) {
+      const next = [across[k][0] + 3, canalAlong(across[k][0] + 3) + ((k + hashPair(n, k, 62) - 0.5) / 3 - 1) * wide];
+      if (hashPair(n, k, 63) > 0.35) sheet.line([across[k], next], '#5d4128', 0.26, { alpha: 0.5 });
+    }
   }
 }
 

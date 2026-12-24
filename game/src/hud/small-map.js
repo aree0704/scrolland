@@ -1,5 +1,7 @@
 // The small map, top right: the painted land itself, opened flat about the rider, with the same red line and the same doors.
 import { ALONG, AROUND, wayRound } from '../rules/the-map-is-the-world-unrolled.js';
+import { howFar } from '../rules/a-delivery-changes-the-map-for-good.js';
+import { CANAL, canalAlong } from '../world/land-features.js';
 import { LANDMARKS } from '../landmarks/landmark-list.js';
 import { LETTERS } from '../letters/letter-list.js';
 import { part } from './printed-parts.js';
@@ -45,6 +47,14 @@ export class SmallMap {
     const px = (around) => WIDE / 2 - wayRound(rider.around, ((around % AROUND) + AROUND) % AROUND) * SCALE;
     const py = (along) => along * SCALE;
     pen.lineJoin = pen.lineCap = 'round';
+    const reached = howFar(game.land, 'canal-fills') * (AROUND / 2);
+    if (reached > 0) {
+      // the canal turns blue as far as the water has come
+      pen.fillStyle = '#35a9bd';
+      for (let away = 0; away < reached; away += 4) {
+        for (const around of [CANAL.sluice - away, CANAL.sluice + away]) pen.fillRect(px(around) - 1, py(canalAlong(((around % AROUND) + AROUND) % AROUND)) - 3, 3, 6);
+      }
+    }
     for (const mark of LANDMARKS) {
       const [x, y] = [px(mark.around), py(mark.along)];
       pen.fillStyle = '#26252e';

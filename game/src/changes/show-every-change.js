@@ -13,6 +13,7 @@ import { printYourName } from './print-your-name.js';
 import { sailTheRegatta } from './sail-the-regatta.js';
 import { spellWithSheep } from './spell-with-sheep.js';
 import { stringTheRopes } from './string-the-ropes.js';
+import { runTheHeadOfTheWater } from './the-head-of-the-water.js';
 
 const gone = new THREE.Matrix4().makeScale(0, 0, 0);
 const white = new THREE.Color('#fff4f0').multiplyScalar(1.5);
@@ -22,6 +23,7 @@ const pink = new THREE.Color('#f6c9cf').multiplyScalar(1.5);
 export function showEveryChange(stage, roads, plants) {
   const { pieces, scene } = stage;
   const canal = fillTheCanal(pieces);
+  const heads = runTheHeadOfTheWater(scene);
   const railway = layTheRailway(pieces);
   const chimneys = lightTheChimneys(pieces, scene);
   const lamps = lightTheTowns(pieces);
@@ -96,6 +98,7 @@ export function showEveryChange(stage, roads, plants) {
         this.printed = printed;
       }
       chimneys.smoke(time, lit, wrapTo);
+      heads.run(lit('canal-fills'), time, wrapTo);
       regatta.sail(time, Math.min(lit('regatta'), lit('canal-fills') >= 1 ? 1 : 0), wrapTo);
       flock.walk(lit('sheep-spell'), time);
       const { rider } = game;

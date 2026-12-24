@@ -143,11 +143,11 @@ export const MOMENTS = {
     // then down to the bank by Ink Lock, to see the two heads of the water run up the wall towards each other
     const [around, along] = [wish('a', 119), wish('l', 718)];
     Object.assign(game.rider, { around, along, height: groundHeight(around, along), heading: wish('face', 2.4), speedAround: 0, speedAlong: 0, speed: 0 });
-    day.look.pitch = wish('pitch', 0.21);
+    day.look.pitch = wish('pitch', 0.29);
     day.look.aside = wish('aside', 1.3);
     day.camera.settle(game.rider, day.look);
-    playOn(() => idle(), () => game.land.changes['canal-fills'] >= wish('water', 0.88), 60);
-    day.camera.frame.yaw = wish('yaw', 1.08);
+    playOn(() => idle(), () => game.land.changes['canal-fills'] >= wish('water', 0.935), 60);
+    day.camera.frame.yaw = wish('yaw', 1.24);
     day.camera.sense.turn = around / RADIUS;
     playOn(() => idle(), null, 0.05);
     quiet();

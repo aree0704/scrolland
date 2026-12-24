@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { landPaint } from '../drawing/land-shader.js';
 import { puntShape } from '../changes/sail-the-regatta.js';
+import { CropsInTheFields } from '../districts/crops-in-the-fields.js';
 import { GrassByTheRoad } from '../districts/grass-by-the-road.js';
 import { hideTheFinds } from '../discovery/hide-the-finds.js';
 import { openTheDoors } from '../letters/doors-and-post-office.js';
@@ -21,6 +22,7 @@ export function settleTheLand(stage, world) {
   const finds = hideTheFinds(stage);
 
   const grass = new GrassByTheRoad(stage);
+  const crops = new CropsInTheFields(stage, world.fields, world.houses);
 
   const wood = landPaint({ vertexColors: true, bend: 'rigid' });
   const model = puntShape();
@@ -43,6 +45,7 @@ export function settleTheLand(stage, world) {
       geese.fly(time, centre);
       const { rider } = game;
       grass.grow(rider.around, rider.along, stage.roll > 0.9995 && rider.height < 70);
+      crops.grow(rider.around, rider.along, stage.roll > 0.9995 && rider.height < 90);
       const letter = game.letterInHand;
       doors.mark(letter, rider, time, centre);
       finds.show(game.discovery, time);
