@@ -2,6 +2,7 @@
 import { part, show, write } from '../hud/printed-parts.js';
 import { HOOK } from '../hud/print-the-page.js';
 import { countsInWords } from '../hud/true-counts.js';
+import { onYourKeys } from '../input/letters-on-your-keys.js';
 import { BUTTONS } from './pause-page.js';
 
 export class TitlePage {
@@ -21,7 +22,7 @@ export class TitlePage {
     this.buttons = part(this.sheet, '');
     this.keys = part(this.sheet, 'keys');
     for (const [button, words] of BUTTONS.slice(0, 6)) {
-      part(this.keys, '', 'b', button);
+      part(this.keys, '', 'b', onYourKeys(button));
       part(this.keys, '', 'span', words);
     }
   }

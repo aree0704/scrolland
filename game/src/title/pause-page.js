@@ -1,5 +1,6 @@
 // The pause page: the buttons, the options, carry on, or start again with a clean map.
 import { part, show } from '../hud/printed-parts.js';
+import { onYourKeys } from '../input/letters-on-your-keys.js';
 
 export const BUTTONS = [
   ['W S', 'pedal, brake; nose down, up'], ['A D', 'steer, bank'], ['SPACE', 'hold and let go: leap. In the air: wings'], ['M', 'unroll the world'], ['V', 'look up'], ['E', 'climb, punt, rope, trolley'],
@@ -13,7 +14,7 @@ export class PausePage {
     part(sheet, '', 'h2', 'THE LETTERS CAN WAIT');
     const keys = part(sheet, 'keys');
     for (const [button, words] of BUTTONS) {
-      part(keys, '', 'b', button);
+      part(keys, '', 'b', onYourKeys(button));
       part(keys, '', 'span', words);
     }
     const slider = (words, name, low, high) => {

@@ -33,6 +33,7 @@ import { grindTheInkFirst } from './drawing/grind-the-ink-first.js';
 import { openTheStage } from './drawing/open-the-stage.js';
 import { PrintedPage } from './hud/print-the-page.js';
 import { countsInShort, countTheLeaps } from './hud/true-counts.js';
+import { readTheLettersOnYourKeys } from './input/letters-on-your-keys.js';
 import { playToTheMoment } from './shot-mode/play-to-the-moment.js';
 import { TitlePage } from './title/title-page.js';
 import { openAgainWhenThePictureIsLost, sayWhyItCannotStart } from './title/when-it-cannot-start.js';
@@ -46,7 +47,7 @@ async function startTheGame() {
   const shot = query.get('shot');
   const surface = document.getElementById('land');
   const screen = document.getElementById('screen');
-  await Promise.all([document.fonts.load('40px "Alfa Slab One"'), document.fonts.load('700 20px "Barlow Condensed"'), document.fonts.load('500 20px "Barlow Condensed"'), countTheLeaps()]);
+  await Promise.all([document.fonts.load('40px "Alfa Slab One"'), document.fonts.load('700 20px "Barlow Condensed"'), document.fonts.load('500 20px "Barlow Condensed"'), countTheLeaps(), readTheLettersOnYourKeys()]);
   document.title = `${TITLE} | ${countsInShort()}`;
   const title = new TitlePage(screen);
   const stage = openTheStage(surface, { still: Boolean(shot) });

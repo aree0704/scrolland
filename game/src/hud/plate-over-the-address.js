@@ -3,6 +3,7 @@ import { RADIUS, straightAcross, wayRound } from '../rules/the-map-is-the-world-
 import { whereItHangs } from '../rules/the-next-address-is-overhead.js';
 import { groundHeight } from '../world/ground.js';
 import { LETTERS } from '../letters/letter-list.js';
+import { onYourKeys } from '../input/letters-on-your-keys.js';
 import { metres, part, show, write } from './printed-parts.js';
 
 export class PlateOverTheAddress {
@@ -25,7 +26,7 @@ export class PlateOverTheAddress {
     const [w, h] = [window.innerWidth, window.innerHeight];
     write(this.far, `${metres(away)} ${whereItHangs(turn, rider.height)}`);
     const isSeen = seen.shown && seen.y > h * 0.1 && seen.y < h * 0.84;
-    write(this.who, isSeen || Math.abs(turn) < 70 ? `NEXT LETTER: ${letter.to}` : `NEXT LETTER: ${letter.to} · HOLD V TO LOOK UP`);
+    write(this.who, isSeen || Math.abs(turn) < 70 ? `NEXT LETTER: ${letter.to}` : onYourKeys(`NEXT LETTER: ${letter.to} · HOLD V TO LOOK UP`));
     this.plate.classList.toggle('away', !isSeen);
     // out of the picture the plate waits at the edge on the side where the address is
     const half = this.plate.offsetWidth / 2 || 120;

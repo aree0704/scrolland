@@ -4,6 +4,7 @@ import { howFar } from '../rules/a-delivery-changes-the-map-for-good.js';
 import { CANAL, canalAlong } from '../world/land-features.js';
 import { LANDMARKS } from '../landmarks/landmark-list.js';
 import { LETTERS } from '../letters/letter-list.js';
+import { onYourKeys } from '../input/letters-on-your-keys.js';
 import { part } from './printed-parts.js';
 
 const WIDE = 372;
@@ -16,7 +17,7 @@ export class SmallMap {
     this.canvas = part(this.plate, '', 'canvas');
     this.canvas.width = WIDE;
     this.canvas.height = HIGH;
-    part(this.plate, 'key', 'div', 'M  UNROLL THE WORLD');
+    part(this.plate, 'key', 'div', `${onYourKeys('M')}  UNROLL THE WORLD`);
     this.pen = this.canvas.getContext('2d');
     this.wait = 0;
     this.draw(sheet);

@@ -6,6 +6,7 @@ import { whoHears } from '../rules/ring-the-bell-and-ask.js';
 import { wayRound } from '../rules/the-map-is-the-world-unrolled.js';
 import { PEOPLE } from '../discovery/what-people-know.js';
 import { ANSWERS } from '../letters/answers-they-write.js';
+import { onYourKeys } from '../input/letters-on-your-keys.js';
 import { part, show, write } from './printed-parts.js';
 
 const TRAVEL = {
@@ -68,7 +69,7 @@ export class NewsAndPrompts {
     const news = headline(event, game);
     if (!news) return;
     write(this.title, news[0]);
-    write(this.note, news[1]);
+    write(this.note, onYourKeys(news[1]));
     write(this.extra, news[3] ?? '');
     show(this.extra, Boolean(news[3]));
     this.left = news[2];
@@ -81,9 +82,9 @@ export class NewsAndPrompts {
     const [button, words] = isPlanning ? this.planning(game) : this.advice(game);
     show(this.prompt, Boolean(words) && (!isMapOpen || isPlanning));
     this.prompt.classList.toggle('planning', isPlanning);
-    write(this.button, button);
+    write(this.button, onYourKeys(button));
     show(this.button, Boolean(button));
-    write(this.what, words ?? '');
+    write(this.what, onYourKeys(words ?? ''));
   }
 
   /** What can be done on the open map. */

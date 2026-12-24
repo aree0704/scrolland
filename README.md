@@ -95,29 +95,29 @@ number that goes from 1 (a closed tube) to 0 (a flat sheet). Light and shadow ar
 - `game/src/world/`, `districts/`, `roads/`, `landmarks/`, `letters/`, `changes/`, `discovery/`, `people/`, `life/`: the land and
   all that is on it, built in code. There are no picture or model files.
 - `game/src/drawing/`, `lighting/`, `camera/`, `map/`, `hud/`, `audio/`, `input/`, `saving/`, `title/`, `play/`, `shot-mode/`.
-- `node tools/prove.mjs` plays without drawing: it delivers all 24 letters by road and flies every leap from a landmark top to
-  a door on the far side with one, three and six letters. The count of proven leaps on the page is its result.
-- `node tools/cross-everywhere.mjs` sends riders off in every direction, over the seam and through the middle, and checks that
-  nobody falls out of the world or stays hanging; `node tools/press-anything.mjs` presses random buttons for hours of play, and
-  `node tools/hear-the-sounds.mjs` measures every sound. `node tools/clumsy-player.mjs` rides and flies with slow hands and
-  whole buttons only, W held down nearly all the time: the first letter must still arrive within a minute, and every journey
-  the page offers by canal, rail, rope or across must reach its door by following the red line and the prompts.
-  `node tools/look-and-find.mjs` walks to all 16 hidden things and counts the places on the roads from which each wood is read.
-  `tools/play-test.mjs` presses the real buttons in the real page, and `tools/play-the-round.mjs` delivers all 24 letters in it. `tools/come-back-tomorrow.mjs` closes the page, opens it again and
-  checks that the day is as it was, that a new map is really new, and that every page answers to the keyboard.
-  `tools/walls-and-roofs.mjs` runs at every house and drops on every roof, and `tools/eye-and-walls.mjs` checks that the camera
-  never settles inside a wall. `tools/press-in-the-page.mjs` presses random real keys in the real page, and
-  `tools/play-for-long.mjs` watches that a long day leaves nothing piling up in memory. `tools/see-the-changes.mjs` compares the
-  land before and after each of the 24 changes, from nearby and from the far side, and `tools/eyes-follow-the-change.mjs`
-  checks that the view finds every one of them. `tools/doors-with-lamp-hours.mjs` measures the wait at doors that keep hours,
-  and `tools/watch-the-goose.mjs` how often the other carrier crosses your picture. `tools/fast-screens.mjs` plays at 30 to 360
-  frames a second: no press may be lost, and every leap must reach the middle in the same time. `tools/no-hitches.mjs` watches
-  that no shader is put together in the middle of a ride, and `tools/bare-browser.mjs` plays inside a frame of another page,
-  without storage, sound or a held mouse, and with the graphics card taken away for a while. `tools/worst-views.mjs` travels every
-  road both ways, the canal, the railway and a rope, and lists the places where something fills or darkens the picture;
-  `tools/where-the-time-goes.mjs` tells which functions a frame spends its time in.
 - `node tools/shoot.mjs` draws the four pictures again (`CHROME=<path to a headless Chrome>`). The numbers in them are the
   game's own state.
+
+## How it is tried out
+
+`node tools/<name>.mjs` runs each of these; most take less than a minute.
+
+| Tool | What it makes sure of |
+| --- | --- |
+| `prove` | All 24 letters arrive by road, and every leap on offer lands with one, three and six letters. The proven leaps are the count on the page. |
+| `clumsy-player` | Slow hands and whole buttons only: the first letter arrives within a minute, and every journey on offer reaches its door. |
+| `play-the-round` | The whole round of 24 letters is played with what each delivery opens. |
+| `cross-everywhere`, `press-anything` | Nobody falls out of the world or stays hanging, over the seam, through the middle, or with buttons pressed at random for hours. |
+| `walls-and-roofs`, `eye-and-walls` | Every wall stops you, every roof can be landed on, the camera never settles inside a house. |
+| `look-and-find` | All 16 hidden things can be reached, and each wood can be read from the roads. |
+| `see-the-changes`, `eyes-follow-the-change` | Each of the 24 changes can be seen from nearby and from the far side, and the view finds it. |
+| `doors-with-lamp-hours`, `watch-the-goose` | No door keeps you waiting for long, and the other carrier crosses your picture. |
+| `play-test`, `press-in-the-page`, `play-for-long` | The real page, with real keys: every button works, nothing goes wrong, nothing piles up in memory. |
+| `come-back-tomorrow` | A kept day comes back as it was, and a new map is really new. |
+| `fast-screens`, `no-hitches`, `what-flickers` | From 30 to 360 frames a second no press is lost, no picture halts for a shader, and nothing far away flickers. |
+| `bare-browser`, `other-keyboards` | It plays inside a frame of another page, without storage or sound, and names the letters printed on your own keys. |
+| `worst-views`, `count-triangles`, `where-the-time-goes` | Every road both ways: where something fills or darkens the picture, and what a frame costs. |
+| `hear-the-sounds` | Every sound is there, and none is too loud. |
 
 ## Libraries and typefaces
 
