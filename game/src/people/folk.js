@@ -23,7 +23,7 @@ const STANDS = { heron: '#e9a23a', magpie: '#3a3f4a' };
 const WALKERS = 11;
 const SEEN_FROM = 210;
 const BANKS = [
-  ['magpie', 124, 1], ['magpie', 127.4, 1], ['magpie', 66, -1], ['magpie', 68.6, -1], ['ram', 133, -1], ['magpie', 178, 1], ['pig', 440, 1], ['pig', 452, 1], ['badger', 446, -1],
+  ['magpie', 124, 1], ['magpie', 127.4, 1], ['magpie', 65.6, -0.74], ['magpie', 68.8, -0.78], ['ram', 133, -1], ['magpie', 178, 1], ['pig', 440, 1], ['pig', 452, 1], ['badger', 446, -1],
   ['heron', 772, 1], ['heron', 784, 1], ['hare', 758, -1], ['mole', 1090, 1], ['otter', 1010, -1], ['otter', 1018, -1], ['mole', 1108, 1],
 ];
 
@@ -59,7 +59,7 @@ export function bringThePeople(stage) {
   // those who wait for a letter stand at their own door, a little larger, and wave when theirs is in hand
   for (const { id, people, stand, turn } of DOORS) crowd[people].push({ letter: id, ...stand, turn, size: 1.25, phase: random() * 6 });
   // some stand on the banks of the canal and cheer when the water comes
-  for (const [kind, around, bank] of BANKS) crowd[kind].push({ banks: true, around, along: canalAlong(around) + bank * 10.5, turn: bank > 0 ? Math.PI : 0, size: 1.1 + random() * 0.15, phase: random() * 6 });
+  for (const [kind, around, bank] of BANKS) crowd[kind].push({ banks: true, around, along: canalAlong(around) + bank * 10.5, turn: bank > 0 ? Math.PI : 0, size: 1.35 + random() * 0.15, phase: random() * 6 });
   // behind every stall stands its keeper, and before it somebody who cannot decide
   for (const { around, along, turn, district } of STALLS) {
     const [sin, cos] = [Math.sin(turn), Math.cos(turn)];
@@ -149,9 +149,11 @@ export function bringThePeople(stage) {
           matrix.compose(spot.set(stage.nearCopy(flat, centre), height + 0.12 + bob, -along), turn, size.setScalar(ducks ? 0.001 : one.size));
           body.setMatrixAt(n, matrix);
           for (const side of [-1, 1]) {
-            const up = wave && side > 0;
+            // on the banks they cheer with both arms, wide of the head, so that it can be seen from the water
+            const up = wave && (side > 0 || one.banks);
             const swing = step ? Math.sin(step) * 0.7 * side : 0.1;
-            tip.set(up ? -0.15 : swing, 0, up ? -0.45 - Math.sin(time * 8 + one.phase) * 0.4 : side > 0 ? Math.PI + 0.35 : Math.PI - 0.35);
+            const wide = (one.banks ? 0.8 : 0.45) + Math.sin(time * 8 + one.phase) * (one.banks ? 0.25 : 0.4);
+            tip.set(up ? -0.15 : swing, 0, up ? -side * wide : Math.PI + side * 0.35);
             limb.makeRotationFromEuler(tip).setPosition(side * 0.27, 0.98, 0);
             arms.setMatrixAt(n * 2 + (side > 0 ? 1 : 0), limb.premultiply(matrix));
           }
