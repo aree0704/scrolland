@@ -11,20 +11,24 @@ export const shared = {
   uBend: { value: 1 / RADIUS },
   uTime: { value: 0 },
   uSun: { value: new THREE.Vector3(SUN_SLANT.around, 1, -SUN_SLANT.along).normalize() },
-  uSunColor: { value: new THREE.Color(1.0, 0.92, 0.75).multiplyScalar(1.72) },
+  uSunColor: { value: new THREE.Color(1.0, 0.92, 0.75).multiplyScalar(1.56) },
   uSkyColor: { value: new THREE.Color(0.7, 0.84, 1.0).multiplyScalar(0.46) },
   uBounce: { value: new THREE.Color(0.95, 0.84, 0.64).multiplyScalar(0.36) },
-  uAir: { value: new THREE.Color(0.6, 0.77, 0.84) },
+  uAir: { value: new THREE.Color(0.62, 0.79, 0.9) },
   uAirThick: { value: 0.00088 },
   uLamp: { value: 620 },
   uLampReach: { value: 760 },
+  // 1 when the lamp burns low at the far end: golden near it, and a true night where it does not reach
+  uEvening: { value: 0 },
   uShadeWide: { value: blank },
   uShadeNear: { value: blank },
   uNearWindow: { value: new THREE.Vector4(0, 0, 70, 1) },
   uShadeOn: { value: 0 },
   uPrint: { value: blank },
   uPrintInk: { value: new THREE.Color('#2b2a33') },
+  // the names on the land are faint while you ride; only the one you are bound for is printed in full ink
   uPrintStrength: { value: 0.86 },
+  uPrintBound: { value: new THREE.Vector2(-9999, -9999) },
   uGrain: { value: blank },
   uTownLights: { value: 1 },
   uSheetHalf: { value: 1e6 },
@@ -100,7 +104,8 @@ void main() {
   #endif
   #ifdef WIDEN
     vec3 toEye = bendPoint(at.xyz - aSide) - cameraPosition; float away = length(toEye);
-    vBent = bendPoint(at.xyz - aSide + aSide * max(1., away * WIDEN)) - normalize(toEye) * min(away * .014, 5.);
+    // on the open map it is drawn twice as thick: there it is read from high above
+    vBent = bendPoint(at.xyz - aSide + aSide * max(1., away * WIDEN * (2. - uBend * ${RADIUS.toFixed(2)}))) - normalize(toEye) * min(away * .014, 5.);
   #endif
   vec3 drawn = vBent;
   #ifdef WATER
@@ -113,8 +118,8 @@ void main() {
 const FRAGMENT = /* glsl */ `
 uniform vec3 uSun, uSunColor, uSkyColor, uBounce, uAir, uPaint, uPrintInk, uGlowColor;
 uniform float uMid, uSheetHalf;
-uniform float uTime, uAirThick, uLamp, uLampReach, uShadeOn, uPrintStrength, uGloss, uGlow, uTownLights, uClear, uFill;
-uniform sampler2D uShadeWide, uShadeNear, uPrint, uGrain; uniform vec4 uNearWindow, uRider; uniform vec2 uTownLit;
+uniform float uTime, uAirThick, uLamp, uLampReach, uEvening, uShadeOn, uPrintStrength, uGloss, uGlow, uTownLights, uClear, uFill;
+uniform sampler2D uShadeWide, uShadeNear, uPrint, uGrain; uniform vec4 uNearWindow, uRider; uniform vec2 uTownLit, uPrintBound;
 #ifdef LAND
 uniform sampler2D uLandPaint;
 #endif
@@ -228,7 +233,9 @@ void main() {
   #ifdef PRINTED
     vec3 print = texture2D(uPrint, here / SIZE).rgb; float seen = smoothstep(.15, .6, n.y) * smoothstep(40., 170., away);
     float ink = smoothstep(.44, .56, print.r) * seen, rim = smoothstep(.4, .6, print.b) * seen;
-    paint = mix(paint, vec3(.98, .94, .82), rim * .62); paint = mix(paint, uPrintInk * .5 + paint * .08, ink * uPrintStrength);
+    float round = abs(here.x - uPrintBound.x); round = min(round, SIZE.x - round);
+    float full = max(uPrintStrength, .86 * step(round, 175.) * step(abs(here.y - uPrintBound.y), 40.));
+    paint = mix(paint, vec3(.98, .94, .82), rim * .72 * full); paint = mix(paint, uPrintInk * .5 + paint * .08, ink * full);
   #endif
   float shade = landShade(vFlat, n); float face = max(dot(n, uSun), 0.);
   #ifdef SOFT
@@ -240,7 +247,9 @@ void main() {
   #endif
   float up = n.y * .5 + .5;
   // in the dark a cool light still comes from the far bright end, enough to tell a wall from a roof
-  vec3 light = face * shade * mix(vec3(.3, .42, .66), uSunColor, day) + mix(uBounce, uSkyColor, up) * mix(vec3(.27, .36, .55), vec3(1.), day);
+  vec3 light = face * shade * mix(vec3(.3, .42, .66) * (1. - .68 * uEvening), uSunColor, day) + mix(uBounce, uSkyColor, up) * mix(vec3(.27, .36, .55) * (1. - .42 * uEvening), vec3(1.), day);
+  // whoever travels by night carries a lantern: a warm round of light goes along with them
+  float carried = length(vBent - uRider.xyz); light += vec3(1., .72, .46) * (.85 * uRider.w * (1. - day) * uTownLights / (1. + carried * carried * .011));
   vec3 color = paint * light;
   float ct = cos(vTurn), st = sin(vTurn); vec3 e = cameraPosition - vBent; vec3 eye = normalize(vec3(ct * e.x + st * e.y, -st * e.x + ct * e.y, e.z));
   // never a hair over 1: the power of a negative number is a black speck on the picture
@@ -259,8 +268,13 @@ void main() {
   float inInk = (1. - smoothstep(150., 190., abs(here.x - 150.))) * smoothstep(800., 850., here.y) * (1. - smoothstep(1110., 1160., here.y)); float inMargin = smoothstep(1190., 1225., here.y);
   float lit = mix(mix(1., uTownLit.x, inInk), uTownLit.y, inMargin) * uTownLights; float evening = max(1. - day, .3 * max(inInk * uTownLit.x, inMargin * uTownLit.y));
   color += uGlowColor * paint * uGlow + vec3(1., .72, .32) * vGlow * evening * 2.6 * lit;
-  float fog = 1. - exp(-pow(away * uAirThick, 1.25));
-  vec3 air = mix(uAir * vec3(.3, .4, .6), uAir, .25 + .75 * day);
+  #ifndef ACTOR
+    // the ground at your feet is printed in the strongest ink
+    float close_ = smoothstep(190., 12., away) * uAirThick * 555.; float grey = dot(color, vec3(.3, .59, .11)); color = mix(color, max(mix(vec3(grey), color, 1.06), 0.) * .62, close_);
+  #endif
+  // clear close by, then quickly paler: the road, the walls, the land overhead and the far end are four steps of brightness
+  float fog = 1. - exp(-pow(away * uAirThick, 1.6));
+  vec3 air = mix(mix(uAir * vec3(.3, .4, .6), vec3(.045, .085, .19), uEvening), uAir, mix(.25, .0, uEvening) + mix(.75, 1., uEvening) * day);
   color = mix(color, air, fog * (1. - uClear));
   gl_FragColor = vec4(color, 1.);
   #ifdef GLASSY

@@ -1,6 +1,6 @@
 // The first page: the name, the rule, what there is to do, and two buttons.
 import { part, show, write } from '../hud/printed-parts.js';
-import { HOOK } from '../hud/print-the-page.js';
+import { HOOK } from '../hud/the-headline.js';
 import { countsInWords } from '../hud/true-counts.js';
 import { onYourKeys } from '../input/letters-on-your-keys.js';
 import { BUTTONS } from './pause-page.js';

@@ -1,6 +1,7 @@
 // Gathers everything that lives on the land and moves it once a frame.
 import * as THREE from 'three';
 import { landPaint } from '../drawing/land-shader.js';
+import { paper, post } from '../changes/hang-lanterns-along-the-canal.js';
 import { puntShape } from '../changes/sail-the-regatta.js';
 import { CropsInTheFields } from '../districts/crops-in-the-fields.js';
 import { GrassByTheRoad } from '../districts/grass-by-the-road.js';
@@ -44,6 +45,14 @@ export function settleTheLand(stage, world) {
   const own = new THREE.Mesh(model, wood);
   own.frustumCulled = false;
   own.visible = false;
+  // a lantern at the bow, for the night
+  const glow = landPaint({ vertexColors: true, bend: 'rigid', glow: 0.9, glowColor: '#ffb45c', clear: 0.5 });
+  const bow = [new THREE.Mesh(post(), wood), new THREE.Mesh(paper(), glow)];
+  for (const part of bow) {
+    part.frustumCulled = false;
+    part.visible = false;
+    stage.scene.add(part);
+  }
   stage.scene.add(own);
 
   return {
@@ -66,6 +75,13 @@ export function settleTheLand(stage, world) {
       if (own.visible) {
         own.position.set(rider.around, rider.height - 0.95, -rider.along);
         own.rotation.y = -rider.heading;
+      }
+      for (const part of bow) {
+        part.visible = own.visible;
+        if (!own.visible) continue;
+        part.position.set(rider.around + Math.sin(rider.heading) * 1.9, rider.height - 0.6, -(rider.along + Math.cos(rider.heading) * 1.9));
+        part.rotation.y = -rider.heading;
+        part.scale.setScalar(0.72);
       }
     },
   };

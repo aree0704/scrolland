@@ -3,9 +3,12 @@ import * as THREE from 'three';
 import { AROUND, wayRound } from '../rules/the-map-is-the-world-unrolled.js';
 import { howFar } from '../rules/a-delivery-changes-the-map-for-good.js';
 import { shared } from '../drawing/land-shader.js';
+import { LIT_BY, lightsSeenFromAfar } from '../lighting/lights-seen-from-afar.js';
 import { roadById } from '../roads/road-curves.js';
+import { groundHeight } from '../world/ground.js';
 import { clearTheLine } from './clear-the-line.js';
 import { fillTheCanal } from './fill-the-canal.js';
+import { hangLanternsAlongTheCanal } from './hang-lanterns-along-the-canal.js';
 import { layTheRailway } from './lay-the-railway.js';
 import { lightTheChimneys } from './light-the-chimneys.js';
 import { lightTheTowns } from './light-the-towns.js';
@@ -21,8 +24,18 @@ const gone = new THREE.Matrix4().makeScale(0, 0, 0);
 const white = new THREE.Color('#fff4f0').multiplyScalar(1.5);
 const pink = new THREE.Color('#f6c9cf').multiplyScalar(1.5);
 
+/** Every light of the night as a point: a window or two to each house, the street lamps, the lanterns by the water. */
+function everyLight(houses, streets, lanterns) {
+  const inTown = (house) => (house.kind === 4 && house.around < 340 ? LIT_BY.inkwell : house.along > 1205 ? LIT_BY.margins : LIT_BY.home);
+  return [
+    ...houses.map((house, n) => ({ around: house.around, along: house.along, height: house.height + 3 + (n % 3) * 1.3, size: 1.5 + house.tint, by: inTown(house), warm: (n * 0.618) % 1 })),
+    ...Object.entries(streets).flatMap(([town, spots]) => spots.map(({ around, along }) => ({ around, along, height: groundHeight(around, along) + 5, size: 1.4, by: LIT_BY[town], warm: 0.5 }))),
+    ...lanterns.map(({ around, along, height }) => ({ around, along, height: height + 2.8, size: 1.9, by: LIT_BY.canal, warm: 0.15 })),
+  ];
+}
+
 /** Builds everything that can change and returns { update(game, time, wrapTo) }. */
-export function showEveryChange(stage, roads, plants) {
+export function showEveryChange(stage, roads, plants, houses) {
   const { pieces, scene } = stage;
   const canal = fillTheCanal(pieces);
   const heads = runTheHeadOfTheWater(scene);
@@ -31,6 +44,8 @@ export function showEveryChange(stage, roads, plants) {
   track.clear(0);
   const chimneys = lightTheChimneys(pieces, scene);
   const lamps = lightTheTowns(pieces);
+  const lanterns = hangLanternsAlongTheCanal(pieces);
+  const farLights = lightsSeenFromAfar(scene, everyLight(houses, lamps.spots, lanterns.spots));
   const pictures = { ...paintTheFields(pieces), 'own-stamp': [printYourStamp(pieces)] };
   const regatta = sailTheRegatta(stage);
   const flock = spellWithSheep(pieces);
@@ -66,7 +81,7 @@ export function showEveryChange(stage, roads, plants) {
     }
   };
   const show = {
-    'canal-fills': (share) => canal.fill(share),
+    'canal-fills': (share) => { canal.fill(share); lanterns.light(share); },
     'bridge-street': (share) => { bridgeDown = share * share * (3 - 2 * share); },
     'the-avenue': (share) => openRoad('the-avenue', share),
     'stone-causeway': (share) => openRoad('stone-causeway', share),
@@ -96,6 +111,7 @@ export function showEveryChange(stage, roads, plants) {
         shown[id] = share;
       }
       const lit = (id) => howFar(game.land, id);
+      farLights.shine({ inkwell: lit('inkwell-lights'), margins: lit('far-lights'), canal: lit('canal-fills') }, stage.roll > 0.9995);
       const printed = lit('last-page') > 0.3 ? game.name : null;
       if (printed !== this.printed) {
         if (this.name) pieces.remove(this.name);

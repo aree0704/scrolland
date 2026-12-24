@@ -1,11 +1,16 @@
-// While you look up, every landmark in the picture gets a small flag with its name, how far it is and whether you have climbed it.
+// Small flags name the landmarks in the picture: the two that stand out while you ride, every one of them while you look up.
 import { landmarksInView } from '../rules/a-landmark-in-every-view.js';
-import { straightAcross } from '../rules/the-map-is-the-world-unrolled.js';
+import { AROUND, straightAcross, wayRound } from '../rules/the-map-is-the-world-unrolled.js';
 import { LANDMARKS } from '../landmarks/landmark-list.js';
+import { LETTERS } from '../letters/letter-list.js';
 import { metres, part, show, write } from './printed-parts.js';
 
-/** How steeply you must look up before the names come out. */
+/** How steeply you must look up before all the names come out, and how many are out before that. */
 const LOOKING_UP = 0.45;
+const WHILE_RIDING = 2;
+/** How far apart those two stand, in heights of the picture, and from what share of the way round a landmark hangs. */
+const APART = 0.34;
+const HANGING = 0.27;
 
 export class NamesOfTheLandmarks {
   constructor(page) {
@@ -17,22 +22,36 @@ export class NamesOfTheLandmarks {
     }));
   }
 
-  update(game, camera, lookUp, isMapOpen) {
-    const isUp = lookUp > LOOKING_UP && !isMapOpen;
+  /** address is the red plate: no flag may lie on it. */
+  update(game, camera, lookUp, isMapOpen, address = null) {
     const { rider } = game;
-    const seen = isUp ? landmarksInView(LANDMARKS, (mark) => camera.view({ around: mark.around, along: mark.along, height: mark.foot + mark.top[2] }), (mark) => straightAcross(rider, { ...mark, height: mark.foot })) : [];
+    const isLooking = lookUp > LOOKING_UP;
+    const seen = isMapOpen ? [] : landmarksInView(LANDMARKS, (mark) => camera.view({ around: mark.around, along: mark.along, height: mark.foot + mark.top[2] }), (mark) => straightAcross(rider, { ...mark, height: mark.foot }));
+    const bound = game.flag ? null : LETTERS[game.post.inHand]?.place ?? '';
     const shown = new Set();
     const taken = [];
     const [w, h] = [window.innerWidth, window.innerHeight];
     const you = camera.view({ around: rider.around, along: rider.along, height: rider.height }, 1.6);
+    // while you ride: two that stand well apart, the outermost first, so that the middle stays open
+    if (!isLooking) seen.sort((a, b) => Math.abs(b.x - w / 2) - Math.abs(a.x - w / 2));
+    const red = address?.getBoundingClientRect();
     for (const { mark, metres: away, x, y } of seen) {
+      // the red plate already names the one you are bound for
+      if (bound?.startsWith(mark.name)) continue;
+      if (!isLooking && (shown.size >= WHILE_RIDING || taken.some((other) => Math.abs(other.x - x) < h * APART))) continue;
+      // what hangs overhead points down, and its flag hangs from the tip
+      const hangs = Math.abs(wayRound(rider.around, mark.around)) > AROUND * HANGING;
+      const [top, bottom] = hangs ? [y + h * 0.02, y + h * 0.08] : [y - h * 0.08, y - h * 0.02];
+      if (red?.width && x + h * 0.15 > red.left && x - h * 0.15 < red.right && bottom > red.top && top < red.bottom) continue;
       if (Math.abs(x - you.x) < h * 0.17 && y > you.y - h * 0.22) continue;
       // nothing over the panels at the edges, and no flag over another
-      if (away < 60 || x < w * 0.25 || x > w * 0.74 || y < h * 0.12 || y > h * 0.74) continue;
+      const isBesideAPlate = (x < w * 0.25 || x > w * 0.74) && (y < h * 0.36 || y > h * 0.72);
+      if (away < 60 || x < w * 0.07 || x > w * 0.93 || isBesideAPlate || y < h * 0.14 || y > h * 0.74) continue;
       if (taken.some((other) => Math.abs(other.x - x) < h * 0.2 && Math.abs(other.y - y) < h * 0.07)) continue;
       taken.push({ x, y });
       shown.add(mark.id);
       const { flag, name, far } = this.flags.get(mark.id);
+      flag.classList.toggle('hangs', hangs);
       write(name, mark.name.toUpperCase());
       write(far, `${metres(away)}${game.discovery.climbed.includes(mark.id) ? ' · climbed' : ''}`);
       flag.style.left = `${x.toFixed(1)}px`;

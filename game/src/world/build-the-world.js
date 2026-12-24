@@ -37,7 +37,8 @@ export async function buildTheWorld(stage, tell) {
     ['Ploughing the fields', () => { world.fields = layOutFields(); }],
     ['Painting the map', () => { world.sheet = paintTheMap(world.fields); }],
     ['Printing the names', () => {
-      shared.uPrint.value = sheetTexture(printTheNames(), false);
+      world.names = { overhead: sheetTexture(printTheNames(true), false), onTheMap: sheetTexture(printTheNames(false), false) };
+      shared.uPrint.value = world.names.overhead;
       shared.uGrain.value = grainTexture();
     }],
     ['Building the towns', () => {
@@ -60,7 +61,7 @@ export async function buildTheWorld(stage, tell) {
     }],
     ['Waking the people', () => {
       world.lamp = hangTheLamp(stage.scene);
-      world.changes = showEveryChange(stage, world.roads, world.plants);
+      world.changes = showEveryChange(stage, world.roads, world.plants, world.houses);
       world.life = settleTheLand(stage, world);
     }],
   ];

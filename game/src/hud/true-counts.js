@@ -26,9 +26,14 @@ export const countsInWords = () => trueCounts().map(([n, words]) => `${n} ${word
 /** The same counts in the fewest words, for the name of the page. */
 export const countsInShort = () => trueCounts().map(([n, words]) => `${n} ${words.toLowerCase().replace(/ (to buy|that change the map)$|^(proven|hidden) /, '')}`).join(', ');
 
+/** The five that matter while you ride, in the words that fit. */
+const onTheFoot = () => [
+  [LETTER_COUNT, 'LETTERS CHANGE THE MAP'], [ROADS.length, 'ROADS'], [provenLeaps, 'PROVEN LEAPS'], [LANDMARKS.length, 'LANDMARKS TO CLIMB'], [WAYS_TO_TRAVEL.length, 'WAYS TO TRAVEL'],
+];
+
 export function printTheCounts(page) {
   const line = part(page, 'counts');
-  for (const [n, words] of trueCounts()) {
+  for (const [n, words] of onTheFoot()) {
     const item = part(line, '', 'span');
     part(item, '', 'b', String(n));
     item.append(words);

@@ -22,9 +22,22 @@ export function sitUntilTheLampHasGoneBy(waiting, lamp, isDisturbed, seconds) {
   return { ...waiting, hurry };
 }
 
+const ease = (from, to, value) => {
+  const t = Math.max(0, Math.min(1, (value - from) / (to - from)));
+  return t * t * (3 - 2 * t);
+};
+
+/**
+ * Towards the far end of its wire the lamp burns low. evening: 0 to 1, how golden its light has become;
+ * reach: how much of its full reach is left. At the very end most of the world lies in the night, and lanterns are lit.
+ */
+export function theLampBurnsLow(lampAlong) {
+  return { evening: ease(700, 940, lampAlong), reach: 1 - 0.52 * ease(900, 1130, lampAlong) };
+}
+
 /** How bright it is at a place along the land: 1 in full day, 0 in the dark. */
 export function daylightAt(lampAlong, along) {
-  const away = Math.abs(along - lampAlong);
+  const away = Math.abs(along - lampAlong) / theLampBurnsLow(lampAlong).reach;
   return 1 - Math.max(0, Math.min(1, (away - 470) / 380));
 }
 

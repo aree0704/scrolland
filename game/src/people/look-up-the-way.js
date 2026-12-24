@@ -1,7 +1,8 @@
 // Where the hare looks: up along the way to the address, at a goose close by, or wherever the player turns the view.
 import { RADIUS, wayRound } from '../rules/the-map-is-the-world-unrolled.js';
 
-const within = (low, high, value) => Math.max(low, Math.min(high, value));
+const IN_SIGHT = 0.95;
+const within =(low, high, value) => Math.max(low, Math.min(high, value));
 /** An angle as the shorter turn, from minus half a round to half a round. */
 const shorter = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle));
 
@@ -16,12 +17,13 @@ export function lookUpTheWay(head, { rider, letter, goose, look }, seconds) {
     turn = within(-1.05, 1.05, shorter(way) * 0.85);
     up = Math.min(0.5, Math.abs(across) * 0.2);
   }
-  // a goose close beside is worth a look
+  // a goose close by is worth a look, unless she is so far round that the road would be lost from sight
   const aside = wayRound(rider.around, goose.around);
   const ahead = goose.along - rider.along;
   const near = Math.hypot(aside, ahead, goose.height - rider.height);
-  if (near < 24) {
-    turn = within(-1.35, 1.35, shorter(Math.atan2(aside, ahead) - rider.heading));
+  const towards = shorter(Math.atan2(aside, ahead) - rider.heading);
+  if (near < 24 && Math.abs(towards) < IN_SIGHT) {
+    turn = towards;
     up = within(-0.1, 0.6, (goose.height - rider.height) / Math.max(6, near));
   }
   const ease = 1 - Math.exp(-seconds * 4);

@@ -6,10 +6,9 @@ import { HeightShadows } from './height-shadows.js';
 import { shared } from './land-shader.js';
 import { WrappedPieces } from './wrapped-pieces.js';
 
-const AIR = 0.00058;
+const AIR = 0.0018;
 const REACH = 760;
 const spot = { x: 0, y: 0, z: 0 };
-const rolledAir = new THREE.Color(0.6, 0.77, 0.84);
 const tableTop = new THREE.Color(0.5, 0.66, 0.7);
 
 /** Everything the drawing needs, sized to the window. */
@@ -18,7 +17,7 @@ export function openTheStage(canvas, { still = false } = {}) {
   renderer.info.autoReset = false;
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
   const scene = new THREE.Scene();
-  scene.background = rolledAir.clone();
+  scene.background = shared.uAir.value.clone();
   const camera = new THREE.PerspectiveCamera(66, 1.6, 0.12, 4200);
   const pieces = new WrappedPieces(scene);
   const shadows = new HeightShadows(renderer, scene, pieces);
@@ -47,8 +46,10 @@ export function openTheStage(canvas, { still = false } = {}) {
     shared.uSheetHalf.value = roll > 0.9995 ? 1e6 : AROUND / 2;
     shared.uAirThick.value = AIR * Math.pow(roll, 3);
     shared.uLampReach.value = REACH + open * 9000;
-    scene.background.copy(rolledAir).lerp(tableTop, Math.min(1, open * 1.6));
   };
+
+  /** What lies behind everything: the air of this hour, or the table when the map is open. */
+  stage.fillTheAir = () => scene.background.copy(shared.uAir.value).lerp(tableTop, Math.min(1, (1 - stage.roll) * 1.6));
 
   /** The copy of a place that lies nearest to the middle of what is drawn. */
   stage.nearCopy = (around, centre) => centre + wayRound(((centre % AROUND) + AROUND) % AROUND, around);

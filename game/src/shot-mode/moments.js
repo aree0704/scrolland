@@ -4,7 +4,9 @@ import { AROUND, RADIUS, straightAcross, wayRound } from '../rules/the-map-is-th
 import { isDoorOpen } from '../rules/the-lamp-carries-the-day-along.js';
 import { landmarkById, topHeight } from '../landmarks/landmark-list.js';
 import { CANAL_LENGTH, RAIL_WAY, ROPES } from '../routes/canal-rail-and-ropes.js';
-import { ladderAt, ladderRound } from '../rules/walk-jump-and-climb.js';
+import { newGlance } from '../camera/look-at-what-you-changed.js';
+import { lookUpTheWay } from '../people/look-up-the-way.js';
+import { ladderAt,ladderRound } from '../rules/walk-jump-and-climb.js';
 import { LADDERS } from '../travel/things-to-use.js';
 import { groundHeight } from '../world/ground.js';
 
@@ -66,22 +68,25 @@ export const MOMENTS = {
     playOn(() => idle(), null, 7);
   },
 
-  /** Riding the ring road out of Three Ways: the red line climbs the wall and goes over the top to the mill. */
-  cover({ day, wish, playOn, rideOn, quiet }) {
+  /** Down the lane from the post office: the red line runs ahead, climbs the wall and goes over the top to the mill. */
+  cover({ day, wish, playOn, rideOn, letter, quiet }) {
     const { game } = day;
     game.post.inHand = 'miller';
-    day.look.yaw = wish('yaw', -0.58);
-    day.look.pitch = wish('pitch', 0.18);
-    day.look.aside = wish('aside', 1.15);
-    const [from, start] = [22, 52];
-    Object.assign(game.rider, { around: from, along: start, height: groundHeight(from, start), heading: 1.2, speed: 6 });
-    const stop = wish('stop', 50);
-    playOn(rideOn, ({ rider }) => rider.around > stop && rider.around < 600, 20);
+    Object.assign(day.look, { yaw: wish('yaw', -0.2), pitch: 0, aside: wish('aside', 1.5) });
+    const [from, start] = [wish('a', 15), wish('l', 88)];
+    Object.assign(game.rider, { around: from, along: start, height: groundHeight(from, start), heading: wish('face', 0.1), speed: 6 });
+    const stop = wish('stop', 144);
+    playOn(rideOn, ({ rider }) => rider.along > stop, 20);
     game.askAgain = 0;
     playOn(rideOn, null, 0.1);
     game.time = Math.max(game.time, 20);
-    gooseBeside(day, { right: wish('gx', 3.6), ahead: wish('gz', 4.2), high: wish('gy', 2.7), heading: wish('gh', -2.85), up: 4, bank: wish('gb', 0.06) });
-    day.gooseHead = wish('ghead', 0.85);
+    game.lamp.along = wish('lamp', game.lamp.along);
+    // a wide view from low down, so that the road, the wall and the mill overhead are one sweep
+    const wide = { fov: 92, back: 5, lift: 1, tilt: day.camera.frame.tilt, pitch: 0.52 };
+    for (const [name, value] of Object.entries(wide)) day.camera.frame[name] = wish(name, value);
+    gooseBeside(day, { right: wish('gx', -6.4), ahead: wish('gz', 3.1), high: wish('gy', 2.5), heading: wish('gh', 1.15), up: 4, bank: wish('gb', 0.1) });
+    day.gooseHead = wish('ghead', 0.5);
+    lookUpTheWay(day.head, { rider: game.rider, letter: letter('miller'), goose: day.other.game.rider, look: { yaw: 0, pitch: 0 } }, 9);
     quiet();
   },
 
@@ -94,69 +99,68 @@ export const MOMENTS = {
     day.play(idle(), 0.1);
     day.camera.settle(game.rider, day.look);
     day.map.wanted = true;
-    Object.assign(day.mapLook, { across: 0, along: wish('down', 0), near: wish('near', 0.22) });
+    Object.assign(day.mapLook, { across: 0, along: wish('down', 90), near: wish('near', 0.2) });
     const stop = wish('open', 0.41);
     for (let t = 0; t < 3 && day.map.open < stop; t += 1 / 60) day.play(idle(), 1 / 60);
     quiet();
   },
 
-  /** From the top of Helter Hill across the middle to the Great Mill, wings out: the way the cover offers. */
+  /** Evening, from the top of Helter Hill across the middle to the halt under the mill, wings out; the canal is full by now. */
   leap({ day, wish, playOn, quiet }) {
     const { game } = day;
     const mark = landmarkById.hill;
-    game.post.inHand = 'miller';
+    game.land.changes['canal-fills'] = 1;
+    game.post.delivered = ['miller'];
+    game.post.satchel = ['station-master', 'rope-maker'];
+    game.post.inHand = 'station-master';
     game.choice = 'leap';
     // two of the lost balloons were caught on an earlier flight
     game.discovery.found.push('afloat-longspan', 'afloat-tierwick');
-    Object.assign(game.rider, { around: mark.top[0], along: mark.top[1] + 1, height: topHeight(mark), spring: wish('spring', 16.6 / 19), heading: 0, speed: 0 });
+    Object.assign(game.rider, { around: mark.top[0], along: mark.top[1] + 1, height: topHeight(mark), spring: wish('spring', 16.6 / 19), heading: wish('face', 0.6), speed: 0 });
     day.camera.settle(game.rider, day.look);
     playOn(() => ({ ...idle(), leap: true }), null, 0.6);
-    const high = wish('high', 189);
-    let crossed = false;
-    // nose down along the land until the middle is passed, then the wings go out
-    playOn(({ rider }) => ({ ...idle(), push: 1, leapNow: crossed && !rider.wantsWings }), ({ rider }) => {
-      crossed ||= Math.abs(wayRound(mark.around, rider.around)) > 320;
-      return crossed && rider.height < high && rider.wings > 0.95;
+    // the wings go out just before the middle, so that they are full where there is no weight
+    const early = wish('open', 176);
+    let isTime = false;
+    playOn(({ rider }) => ({ ...idle(), push: 1, leapNow: isTime && !rider.wantsWings }), ({ rider }) => {
+      isTime ||= rider.height > early;
+      return isTime && rider.wings > 0.9;
     }, 60);
-    // seen from in front: two faces, four wings, and the mill opening like a flower below
-    day.look.yaw = wish('yaw', 2.55);
-    day.look.pitch = wish('pitch', 0.2);
-    day.look.aside = wish('aside', -1.4);
-    day.look.near = wish('near', 0.2);
-    game.lamp.along = wish('lamp', 800);
-    playOn(() => ({ ...idle(), turn: wish('turn', 0.25) }), null, 1.4);
-    gooseBeside(day, { right: wish('gx', 5.4), ahead: wish('gz', -0.6), high: wish('gy', -0.6), heading: wish('gh', 0.2), up: 1, bank: wish('gb', 0.25) });
-    day.gooseHead = wish('ghead', 0.6);
+    game.lamp.along = wish('lamp', 905);
+    // seen from the side, along the tube: the land lies below, above and all round, and the lamp goes down behind the wings
+    playOn(() => {
+      day.look.yaw = wish('yaw', 0.3) - game.rider.heading;
+      return { ...idle(), turn: wish('turn', -0.4) };
+    }, null, wish('wait', 0.5));
+    const { frame } = day.camera;
+    const side = { fov: 88, back: 5, lift: 0.4, pitch: 0.05, aside: 0, yaw: wish('yaw', 0.3), tilt: 0 };
+    for (const [name, value] of Object.entries(side)) frame[name] = wish(name, value);
     quiet();
   },
 
-  /** On foot at the miller's door while the canal fills all the way round the world. */
+  /** The night after the miller had his letter: by punt on the canal that it filled, lanterns all the way round the world. */
   change({ day, wish, wishes, playOn, rideOn, letter, quiet }) {
     const { game } = day;
-    const id = wishes.who ?? 'miller';
-    const door = letter(id);
-    let told = null;
-    day.listeners.push((event) => { if (event.kind === 'delivered') told = event; });
-    game.post.inHand = id;
+    const door = letter('miller');
+    game.post.inHand = 'miller';
     playOn(rideOn, () => day.distanceTo(door) < 34);
-    playOn(({ rider }) => goStraightTo(rider, door, 5), () => game.post.delivered.includes(id), 30);
-    if (id !== 'miller') game.post.inHand = 'miller';
-    playOn(() => ({ ...idle(), push: -1 }), null, 0.6);
-    playOn((_, t) => ({ ...idle(), mount: t === 0 }), null, 0.3);
-    // then down to the bank by Ink Lock, to see the two heads of the water run up the wall towards each other
-    const [around, along] = [wish('a', 119), wish('l', 718)];
-    Object.assign(game.rider, { around, along, height: groundHeight(around, along), heading: wish('face', 2.4), speedAround: 0, speedAlong: 0, speed: 0 });
-    day.look.pitch = wish('pitch', 0.29);
-    day.look.aside = wish('aside', 1.3);
-    day.camera.settle(game.rider, day.look);
-    playOn(() => idle(), () => game.land.changes['canal-fills'] >= wish('water', 0.935), 60);
-    day.camera.frame.yaw = wish('yaw', 1.24);
-    day.camera.sense.turn = around / RADIUS;
-    playOn(() => idle(), null, 0.05);
+    playOn(({ rider }) => goStraightTo(rider, door, 5), () => game.post.delivered.includes('miller'), 30);
+    for (const id of ['canal-fills', 'inkwell-lights']) game.land.changes[id] = 1;
+    game.post.inHand = wishes.hand ?? 'smoker';
+    game.choice = wishes.choice ?? 'canal';
+    // the lamp has gone to the far end of its wire and burns low
+    game.lamp.along = wish('lamp', 1140);
+    const around = wish('a', 59);
+    Object.assign(game.rider, { mode: 'punt', around, speed: 2, ride: { at: CANAL_LENGTH * (around / AROUND), length: Infinity, speed: 2 } });
+    day.look.yaw = wish('yaw', 0.42);
+    playOn(() => ({ ...idle(), push: 1 }), null, 1.2);
+    day.glance = newGlance();
+    game.changedPlace = null;
+    const { frame } = day.camera;
+    const low = { fov: 92, back: 5.2, lift: 0.6, pitch: 0.48, aside: 2.2, tilt: 0 };
+    for (const [name, value] of Object.entries(low)) frame[name] = wish(name, value);
+    frame.yaw = game.rider.heading + wish('yaw', 0.42);
     quiet();
-    // the headline of the delivery stays up while the water runs
-    day.page.tell(told, game);
-    day.page.news.left = 5;
   },
 };
 

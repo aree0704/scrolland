@@ -100,8 +100,8 @@ export function openTheDay(day, title, surface, screen) {
     const { mapLook } = day;
     mapLook.near = Math.max(0, Math.min(1, mapLook.near - input.drag.wheel * 0.0012));
     const reach = 1.5 - mapLook.near;
-    mapLook.across = Math.max(-560, Math.min(560, mapLook.across - input.drag.x * reach));
-    mapLook.along = Math.max(-600, Math.min(600, mapLook.along + input.drag.y * reach));
+    mapLook.across = Math.max(-560, Math.min(560, mapLook.across + input.drag.x * reach));
+    mapLook.along = Math.max(-600, Math.min(600, mapLook.along - input.drag.y * reach));
     input.drag.x = input.drag.y = 0;
   };
 

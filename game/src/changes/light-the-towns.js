@@ -61,6 +61,7 @@ export function lightTheTowns(pieces) {
     }
   }
   return {
+    spots,
     count: spots.inkwell.length + spots.margins.length,
     light(town, share) {
       lights[town].uniforms.uGlow.value = share * 4.5;

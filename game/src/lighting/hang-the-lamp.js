@@ -1,9 +1,20 @@
 // Hangs the sun-lamp on its wire along the middle of the tube, and closes both ends of the land with printed end-papers.
 import * as THREE from 'three';
 import { ALONG, RADIUS } from '../rules/the-map-is-the-world-unrolled.js';
+import { theLampBurnsLow } from '../rules/the-lamp-carries-the-day-along.js';
 import { landPaint, shared } from '../drawing/land-shader.js';
 import { shape } from '../models/shape-kit.js';
 import { printTheEndPaper } from './print-the-end-papers.js';
+
+/** The colours of the light by day, and when the lamp burns low at the far end of its wire. */
+const NOON = {
+  sun: shared.uSunColor.value.clone(), sky: shared.uSkyColor.value.clone(), air: shared.uAir.value.clone(),
+  end: new THREE.Color(1.75, 1.75, 1.7), behind: new THREE.Color(0.86, 0.87, 0.9), lamp: new THREE.Color(5.2, 4.4, 2.9),
+};
+const EVENING = {
+  sun: new THREE.Color(1.0, 0.6, 0.3).multiplyScalar(1.75), sky: new THREE.Color(0.62, 0.55, 0.92).multiplyScalar(0.48), air: new THREE.Color(0.96, 0.58, 0.42),
+  end: new THREE.Color(2, 1.25, 0.66), behind: new THREE.Color(0.035, 0.05, 0.1), lamp: new THREE.Color(5.6, 3.1, 1.2),
+};
 
 const lantern = () => shape((kit) => {
   for (let n = 0; n < 8; n++) {
@@ -16,8 +27,7 @@ const lantern = () => shape((kit) => {
 
 /** One round end of the roll, facing inwards. */
 function endOfTheRoll(along, bright) {
-  const light = bright ? new THREE.Color(1.15, 1.12, 1.05) : new THREE.Color(0.86, 0.87, 0.9);
-  const paper = new THREE.Mesh(new THREE.CircleGeometry(RADIUS + 1, 96), new THREE.MeshBasicMaterial({ map: printTheEndPaper(bright), color: light }));
+  const paper = new THREE.Mesh(new THREE.CircleGeometry(RADIUS + 1, 96), new THREE.MeshBasicMaterial({ map: printTheEndPaper(bright) }));
   paper.position.set(0, RADIUS, -along);
   if (!bright) paper.rotation.y = Math.PI;
   return paper;
@@ -42,7 +52,9 @@ export function hangTheLamp(scene) {
   lamp.add(glass, halo);
   lamp.scale.setScalar(2.4);
   cage.scale.setScalar(2.4);
-  const airborne = [cage, lamp, wire, endOfTheRoll(0, false), endOfTheRoll(ALONG, true)];
+  const farEnd = endOfTheRoll(ALONG, true);
+  const nearEnd = endOfTheRoll(0, false);
+  const airborne = [cage, lamp, wire, nearEnd, farEnd];
   for (const thing of airborne) {
     thing.userData.noShadow = true;
     thing.frustumCulled = false;
@@ -51,8 +63,18 @@ export function hangTheLamp(scene) {
   // the cage is painted by the land shader, which bends it: hang it from the ground at around 0, a radius up
   cage.material.defines.RIGID = 1;
   return {
-    moveLamp(along) {
+    /** rolled: 1 in the closed tube; the open map is always read by daylight. */
+    moveLamp(along, rolled = 1) {
+      const { evening, reach } = theLampBurnsLow(along);
       shared.uLamp.value = along;
+      shared.uLampReach.value *= reach;
+      const gold = shared.uEvening.value = evening * rolled ** 3;
+      shared.uSunColor.value.copy(NOON.sun).lerp(EVENING.sun, gold);
+      shared.uSkyColor.value.copy(NOON.sky).lerp(EVENING.sky, gold);
+      shared.uAir.value.copy(NOON.air).lerp(EVENING.air, gold);
+      nearEnd.material.color.copy(NOON.behind).lerp(EVENING.behind, gold);
+      farEnd.material.color.copy(NOON.end).lerp(EVENING.end, gold);
+      glass.material.color.copy(NOON.lamp).lerp(EVENING.lamp, gold);
       lamp.position.set(0, RADIUS, -along);
       cage.position.set(0, RADIUS, -along);
     },

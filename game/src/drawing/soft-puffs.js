@@ -8,15 +8,16 @@ const spot = { x: 0, y: 0, z: 0 };
 
 const puffPaint = (light, shade, close) => new THREE.ShaderMaterial({
   transparent: true, depthWrite: false,
-  uniforms: { uHigh: shared.uPixelsHigh, uAir: shared.uAir, uLight: { value: new THREE.Vector3(...light) }, uShade: { value: new THREE.Vector3(...shade) }, uClose: { value: new THREE.Vector2(...close) } },
+  uniforms: { uHigh: shared.uPixelsHigh, uAir: shared.uAir, uLamp: shared.uLamp, uLampReach: shared.uLampReach, uLight: { value: new THREE.Vector3(...light) }, uShade: { value: new THREE.Vector3(...shade) }, uClose: { value: new THREE.Vector2(...close) } },
   vertexShader: /* glsl */ `
-    attribute vec2 aPuff; attribute float aSeed; uniform float uHigh; varying float vThick; varying float vAway; varying float vSeed;
+    attribute vec2 aPuff; attribute float aSeed; uniform float uHigh, uLamp, uLampReach; varying float vThick; varying float vAway; varying float vSeed; varying float vDay;
     void main() {
+      vDay = 1. - smoothstep(.62, 1.12, abs(-position.z - uLamp) / uLampReach);
       vec4 at = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * at; vThick = aPuff.y; vAway = -at.z; vSeed = aSeed;
       gl_PointSize = min(900., aPuff.x * 3. * projectionMatrix[1][1] * uHigh * .5 / max(.5, -at.z));
     }`,
   fragmentShader: /* glsl */ `
-    uniform vec3 uAir, uLight, uShade; uniform vec2 uClose; varying float vThick; varying float vAway; varying float vSeed;
+    uniform vec3 uAir, uLight, uShade; uniform vec2 uClose; varying float vThick; varying float vAway; varying float vSeed; varying float vDay;
     void main() {
       vec2 p = gl_PointCoord * 2. - 1.; float high = -1., body = 0.; vec2 lean = vec2(0.);
       for (int i = 0; i < 7; i++) {
@@ -26,8 +27,8 @@ const puffPaint = (light, shade, close) => new THREE.ShaderMaterial({
         if (z > high) { high = z; lean = q / wide; }
       }
       if (body < .01) discard;
-      vec3 c = mix(uShade, uLight, smoothstep(-.75, .45, -lean.y * .8 - lean.x * .35 - p.y * .45));
-      gl_FragColor = vec4(mix(c, uAir, .4 * (1. - exp(-vAway * .002))), body * vThick * smoothstep(uClose.x, uClose.y, vAway));
+      vec3 c = mix(uShade, uLight, smoothstep(-.75, .45, -lean.y * .8 - lean.x * .35 - p.y * .45)) * mix(vec3(.14, .18, .3), vec3(1.), vDay);
+      gl_FragColor = vec4(mix(c, uAir * (.1 + .9 * vDay), .4 * (1. - exp(-vAway * .002))), body * vThick * smoothstep(uClose.x, uClose.y, vAway));
     }`,
 });
 

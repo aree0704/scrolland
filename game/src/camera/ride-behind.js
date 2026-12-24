@@ -95,7 +95,7 @@ export class RideBehind {
     camera.position.y = RADIUS + (camera.position.y - RADIUS) * fit;
   }
 
-  /** Blends from the rider's shoulder to a place high over the opened sheet, names the right way up. */
+  /** Blends from the rider's shoulder to a place high over the opened sheet; what lay ahead of the rider is now up. */
   riseAboveTheMap(rider, open, mapLook) {
     const { camera } = this.stage;
     // the eye is up there well before the sheet lies flat, so that you see it open
@@ -107,14 +107,14 @@ export class RideBehind {
     // when it lies flat the whole sheet is on the table, from edge to edge
     const flat = Math.max(0, open * 2 - 1) * (1 - mapLook.near);
     const high = (1420 * tall) * (1 - mapLook.near * 0.62) * (1 + flat * 0.13);
-    const along = ALONG / 2 + (rider.along - ALONG / 2) * mapLook.near + mapLook.along + flat * 45;
-    eyeAt.set(mapLook.across, high * Math.sin(-pitch), -along - high * Math.cos(pitch));
+    const along = ALONG / 2 + (rider.along - ALONG / 2) * mapLook.near + mapLook.along - flat * 45;
+    eyeAt.set(mapLook.across, high * Math.sin(-pitch), -along + high * Math.cos(pitch));
     flatEye.copy(camera.quaternion);
     const from = camera.position.clone();
     const fov = camera.fov;
     camera.fov = fov + (58 - fov) * t;
     camera.updateProjectionMatrix();
-    turnTheCamera(camera, 0, Math.PI, pitch, 0);
+    turnTheCamera(camera, 0, 0, pitch, 0);
     camera.quaternion.slerpQuaternions(flatEye, camera.quaternion.clone(), Math.min(1, t * 1.25));
     // rise first, then move out over the sheet: the path never cuts through the rolling land
     const rise = Math.min(1, open * 1.5);

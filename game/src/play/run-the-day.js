@@ -8,6 +8,8 @@ import { isInTheHat } from '../camera/keep-out-of-houses.js';
 import { leadTheLook, lookAtWhatYouChanged, newGlance, somethingChanged } from '../camera/look-at-what-you-changed.js';
 import { RideBehind } from '../camera/ride-behind.js';
 import { FIGURES } from '../discovery/overhead-figures.js';
+import { DISTRICTS } from '../districts/district-list.js';
+import { districtAt } from '../districts/which-district.js';
 import { shared } from '../drawing/land-shader.js';
 import { drawThemLargerThanLife, moveTheLandmarks } from '../landmarks/raise-the-landmarks.js';
 import { topHeight } from '../landmarks/landmark-list.js';
@@ -99,8 +101,8 @@ export class TheDay {
       game.changedPlace = null;
       return;
     }
-    const { title, at: [around, along], high = 2, reach = 0 } = glance.change;
-    this.lastPlace = game.changedPlace = { title, reach, around, along, height: groundHeight(around, along) + high, wasSeen: glance.wasSeen };
+    const { title, was, now, at: [around, along], high = 2, reach = 0 } = glance.change;
+    this.lastPlace = game.changedPlace = { title, was, now, reach, around, along, height: groundHeight(around, along) + high, wasSeen: glance.wasSeen };
   }
 
   /** Looks for figures in the picture that is being shown. */
@@ -163,6 +165,18 @@ export class TheDay {
     this.lineAgain.lay(near.map(([a, l, h]) => [a - Math.sign(far) * AROUND, l, h]), 5);
   }
 
+  /** Names lie faintly on the land; looking up or unrolling the map inks them all, and the next address has its own inked always. */
+  inkTheNames(bound, isOpen) {
+    const lookedUp = Math.max(0, Math.min(1, (this.look.pitch - 0.35) / 0.4));
+    // as the map opens the names fade in again the right way up for whoever reads it
+    shared.uPrint.value = isOpen ? this.world.names.onTheMap : this.world.names.overhead;
+    shared.uPrintStrength.value = isOpen ? 0.86 * Math.min(1, this.map.open * 5) : 0.16 + 0.6 * lookedUp;
+    // from the middle of the tube the land is so near on every side that a name in full ink would hide it
+    const isHigh = this.game.rider.height > 70;
+    const [around, along] = bound && !isOpen && !isHigh ?DISTRICTS[districtAt(bound.around, bound.along).index].nameAt : [-9999, -9999];
+    shared.uPrintBound.value.set(around, along);
+  }
+
   /** Draws the present moment. */
   show(seconds) {
     const { stage, world, game, camera, time } = this;
@@ -172,7 +186,9 @@ export class TheDay {
     const isOpen = this.map.open > 0;
     stage.rollTo(this.map.roll, isOpen ? rider.around : 0);
     const nearCopy = (around) => stage.nearCopy(around, rider.around);
-    world.lamp.moveLamp(game.lamp.along);
+    this.inkTheNames(bound, isOpen);
+    world.lamp.moveLamp(game.lamp.along, stage.roll);
+    stage.fillTheAir();
     world.lamp.showEnds(!isOpen);
     world.changes.ropes.show(!isOpen);
     this.table.show(this.map.open, this.map.roll);

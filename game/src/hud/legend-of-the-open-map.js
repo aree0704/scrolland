@@ -9,6 +9,9 @@ import { LETTERS } from '../letters/letter-list.js';
 import { COUNTERS } from '../travel/things-to-use.js';
 import { part, show, write } from './printed-parts.js';
 
+/** From here on the sheet lies still enough to be read: names and lists come out. */
+const FLAT = 0.9;
+
 export class LegendOfTheOpenMap {
   constructor(page) {
     this.left = part(page, 'plate mapside left');
@@ -21,6 +24,13 @@ export class LegendOfTheOpenMap {
     this.findsNote = part(this.right, '', 'p');
     part(this.right, '', 'h2', 'AT THE MARKETS');
     this.gear = part(this.right, 'gear', 'ul');
+    // while the land still unrolls there are only a few large figures beside it
+    this.figuresOf = Object.fromEntries([['delivered', this.left, 'LETTERS DELIVERED'], ['carried', this.left, 'IN THE SATCHEL'], ['read', this.right, 'WOODS READ'], ['found', this.right, 'THINGS FOUND'], ['climbed', this.right, 'LANDMARKS CLIMBED']].map(([id, side, words]) => {
+      const row = part(side, 'figure');
+      const many = part(row, 'slab', 'b');
+      part(row, '', 'span', words);
+      return [id, many];
+    }));
     this.marks = part(page, '');
     this.you = part(this.marks, 'mapmark you', 'div', 'YOU');
     this.pins = new Map();
@@ -43,7 +53,12 @@ export class LegendOfTheOpenMap {
     const isOpen = open > 0.02;
     this.all.forEach((one) => show(one, isOpen));
     if (!isOpen) return;
-    for (const one of [this.left, this.right]) one.style.opacity = Math.min(1, open * 2.2).toFixed(2);
+    const isFlat = open > FLAT;
+    for (const one of [this.left, this.right]) {
+      one.style.opacity = Math.min(1, open * 2.4).toFixed(2);
+      one.classList.toggle('unrolling', !isFlat);
+    }
+    this.marks.className = isFlat ? '' : 'unrolling';
     this.list(game);
     const used = new Set();
     const rem = Math.min(window.innerWidth * 0.0125, window.innerHeight * 0.02);
@@ -57,7 +72,13 @@ export class LegendOfTheOpenMap {
         return;
       }
       // a name that would lie on another one stands on a longer stem
-      const big = element.classList.contains('you') ? 1.5 : 1;
+      const isYou = element.classList.contains('you');
+      if (!isFlat && !isYou) {
+        // on the moving sheet the other letters are only seals, without a name
+        element.style.cssText = `left:${seen.x.toFixed(1)}px;top:${seen.y.toFixed(1)}px`;
+        return;
+      }
+      const big = isYou ? (isFlat ? 1.5 : 2.4) : 1;
       const half = (element.textContent.length * 0.29 + 0.6) * rem * big;
       const tall = 1.75 * rem * big;
       let stem = 0.8 * rem;
@@ -107,6 +128,8 @@ export class LegendOfTheOpenMap {
     const state = `${post.satchel.join()}|${post.delivered.join()}|${post.inHand}|${discovery.read.join()}|${discovery.found.length}|${discovery.climbed.length}|${post.gear.length}`;
     if (state === this.state) return;
     this.state = state;
+    const figures = { delivered: post.delivered.length, carried: post.satchel.length, read: discovery.read.length, found: discovery.found.length, climbed: discovery.climbed.length };
+    for (const [id, many] of Object.entries(figures)) write(this.figuresOf[id], String(many));
     this.letters.replaceChildren();
     for (const id of post.satchel) part(this.letters, id === post.inHand ? 'hand' : '', 'li', LETTERS[id].place);
     for (const id of post.delivered.slice(-6).reverse()) part(this.letters, 'done', 'li', LETTERS[id].place);

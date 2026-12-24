@@ -7,16 +7,16 @@ import { groundHeight } from '../world/ground.js';
 const REACH = 11;
 const SIDES = 12;
 
-/** Lays one pool per lamp into a single piece of geometry that follows the ground. */
-function poolShape(lamps) {
+/** Lays one pool per lamp into a single piece of geometry that follows the ground, or lies level on water. */
+function poolShape(lamps, reach, level) {
   const position = [];
   const uv = [];
   const index = [];
   for (const { around, along } of lamps) {
     const first = position.length / 3;
     const lay = (x, y) => {
-      const [a, l] = [around + x * REACH, along + y * REACH];
-      position.push(a, groundHeight(((a % AROUND) + AROUND) % AROUND, l) + 0.3, -l);
+      const [a, l] = [around + x * reach, along + y * reach];
+      position.push(a, level ?? groundHeight(((a % AROUND) + AROUND) % AROUND, l) + 0.3, -l);
       uv.push(x, y);
     };
     lay(0, 0);
@@ -39,12 +39,12 @@ function poolShape(lamps) {
 }
 
 /** Adds the pools of one town, square by square. Returns the paint, whose glow is the strength of the lamps. */
-export function layPoolsOfLight(pieces, squares) {
+export function layPoolsOfLight(pieces, squares, { reach = REACH, level = null } = {}) {
   const light = landPaint({ glow: 0, lift: 2, side: THREE.DoubleSide, transparent: true, defines: { POOL: 1 } });
   light.blending = THREE.AdditiveBlending;
   light.depthWrite = false;
   for (const { lamps, middle } of squares) {
-    const mesh = new THREE.Mesh(poolShape(lamps), light);
+    const mesh = new THREE.Mesh(poolShape(lamps, reach, level), light);
     mesh.renderOrder = 2;
     pieces.add(mesh, ...middle, 124, { height: 8, shadow: false });
   }

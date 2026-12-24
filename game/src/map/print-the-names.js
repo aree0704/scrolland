@@ -1,9 +1,12 @@
-// Prints the district names over fields and roofs alike, turned so that the people overhead can read them.
+// Prints the district names over fields and roofs alike: one sheet for the people overhead, one for the unrolled map.
 import { DISTRICTS } from '../districts/district-list.js';
 import { openMapCanvas } from './map-canvas.js';
 
-/** A sheet that is black where there is no ink and white where a letter lies. */
-export function printTheNames() {
+/**
+ * A sheet that is black where there is no ink and white where a letter lies. forOverhead: turned half round, for whoever
+ * looks up at it from the other side; otherwise the right way up for a reader of the unrolled map.
+ */
+export function printTheNames(forOverhead) {
   const sheet = openMapCanvas(1.6);
   const { pen, perMetre, px, py } = sheet;
   pen.fillStyle = '#000';
@@ -14,7 +17,7 @@ export function printTheNames() {
     const wide = slip.width / 2 / perMetre;
     sheet.acrossSeam(around - wide, around + wide, () => {
       pen.translate(Math.round(px(around)), Math.round(py(along)));
-      pen.rotate(Math.PI);
+      if (forOverhead) pen.rotate(Math.PI);
       pen.drawImage(slip, -slip.width / 2, -slip.height / 2);
     });
   }

@@ -23,7 +23,7 @@ const STANDS = { heron: '#e9a23a', magpie: '#3a3f4a' };
 const WALKERS = 11;
 const SEEN_FROM = 210;
 const BANKS = [
-  ['magpie', 124, 1], ['magpie', 127.4, 1], ['ram', 133, -1], ['magpie', 178, 1], ['pig', 440, 1], ['pig', 452, 1], ['badger', 446, -1],
+  ['magpie', 124, 1], ['magpie', 127.4, 1], ['magpie', 66, -1], ['magpie', 68.6, -1], ['ram', 133, -1], ['magpie', 178, 1], ['pig', 440, 1], ['pig', 452, 1], ['badger', 446, -1],
   ['heron', 772, 1], ['heron', 784, 1], ['hare', 758, -1], ['mole', 1090, 1], ['otter', 1010, -1], ['otter', 1018, -1], ['mole', 1108, 1],
 ];
 
@@ -124,7 +124,10 @@ export function bringThePeople(stage) {
           } else if (game && one.banks) {
             const water = game.land.changes['canal-fills'] ?? 0;
             const toRider = Math.hypot(wayRound(one.around, game.rider.around), game.rider.along - one.along);
-            wave = (water > 0 && water < 1) || toRider < 12 ? 1 : 0;
+            // and to everyone who comes by in a punt they turn and wave
+            const isPassing = game.rider.mode === 'punt' && toRider < 40;
+            wave = (water > 0 && water < 1) || toRider < 12 || isPassing ? 1 : 0;
+            if (isPassing) facing = Math.atan2(wayRound(one.around, game.rider.around), game.rider.along - one.along);
           } else if (game) {
             const toRider = Math.hypot(wayRound(one.around, game.rider.around), game.rider.along - one.along);
             const waits = Boolean(one.letter) && (game.post.satchel.includes(one.letter) || game.post.inHand === one.letter);
