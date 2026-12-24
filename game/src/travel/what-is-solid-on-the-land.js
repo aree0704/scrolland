@@ -24,6 +24,8 @@ function feetOfTheLandmarks() {
   solids.push({ around: mill.around, along: mill.along, reach: 13.6, from: mill.foot + 36, top: mill.foot + 74 });
   for (const x of [-5.6, 5.6]) for (const z of [-5.6, 5.6]) solids.push({ around: crane.around + x, along: crane.along + z, reach: 0.7, top: crane.foot + 28 });
   solids.push(asPlinth({ ...crane, half: [7.5, 7.5], high: 0.8 }));
+  // the pier that carries its front over the end of Crane Street
+  solids.push(asBlock({ around: crane.around, along: crane.along - 3.6, half: [7.1, 3.5], top: crane.foot - 0.9 }));
   // the still of the cider house, whose chimney warms the air
   solids.push({ around: pear.around + 27, along: pear.along + 9, reach: 3.2, top: pear.foot + 22 });
   solids.push(asPlinth({ ...needle, half: [11.4, 11.4], high: needle.base, isRound: true }));

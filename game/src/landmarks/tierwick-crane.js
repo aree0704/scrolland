@@ -7,6 +7,8 @@ const BEAM = '#7a4c2b';
 export function buildTierwickCrane() {
   const frame = shape((kit) => {
     kit.box(15, 1.6, 15, { at: [0, -0.8, 0], paint: '#d9a878' });
+    // the pier below it: the front of the slab stands over the end of Crane Street, ten metres down
+    for (let n = 0; n < 4; n++) kit.box(14 + n * 0.2, 2.6, 14 + n * 0.1, { at: [0, -3.4 - n * 2.6, 0], paint: n % 2 ? '#c48f62' : '#d09c6e', top: '#e4bd92' });
     const leg = (x, z) => kit.bar([x * 6, 0, z * 6], [x * 2.6, 33, z * 2.6], 0.62, { paint: BEAM, square: true });
     for (const x of [-1, 1]) for (const z of [-1, 1]) leg(x, z);
     for (let n = 0; n < 5; n++) {

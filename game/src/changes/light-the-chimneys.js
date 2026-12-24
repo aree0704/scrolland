@@ -12,6 +12,9 @@ const PUFFS = 26;
 const TOP = 17;
 
 const chimneyShape = () => shape((kit) => {
+  // footings of stone below both halves, for the ones that stand on a slope
+  kit.box(8.6, 2.6, 6.6, { at: [2.6, -2.55, 0], paint: '#a99a78', top: '#cbbd98' });
+  kit.box(5.2, 2.6, 5.2, { at: [-3.4, -2.55, 0], paint: '#a99a78', top: '#cbbd98' });
   kit.box(8.4, 4.4, 6.4, { at: [2.6, 0, 0], paint: '#d9a585', foot: 0.3 });
   kit.gable(7.6, 3, 9.2, { at: [2.6, 4.3, 0], turn: [0, Math.PI / 2, 0], paint: '#8f5b50', top: '#b0766a' });
   kit.box(1.4, 2.4, 0.2, { at: [3.4, 0, 3.24], paint: '#5b3a2a' });

@@ -47,6 +47,12 @@ function seatsOfTierwick(houses, random) {
   }
 }
 
+/** Would one corner of its walls hang lower than its stone footing reaches, as beside the cut of Crane Street? */
+function hangsOverAnEdge({ around, along, height, turn, scale }) {
+  const [sin, cos] = [Math.sin(turn) * 3 * scale, Math.cos(turn) * 3 * scale];
+  return [[-1, -1], [-1, 1], [1, -1], [1, 1]].some(([x, z]) => height - groundHeight((around + x * cos + z * sin + AROUND) % AROUND, along + x * sin - z * cos) > 2.5 * scale);
+}
+
 /** Every house: { around, along, height, turn, kind (district index), scale, tint }. */
 export function placeHouses() {
   const random = seededRandom(404);
@@ -93,7 +99,7 @@ export function placeHouses() {
   return houses.filter((house) => {
     const room = HOUSE_ROOM[DISTRICTS[house.kind].id] * house.scale;
     // the seats of the quarry were set out before the steep street was cut through them
-    if (roadDistance(house.around, house.along) < room * 0.6) return false;
+    if (roadDistance(house.around, house.along) < room * 0.6 || hangsOverAnEdge(house)) return false;
     return !lodgeNear(house.around, house.along, room + LODGE_ROOM) && !stallNear(house.around, house.along, room + 2);
   });
 }
