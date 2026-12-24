@@ -1,5 +1,9 @@
 # SCROLLAND: the world is a rolled-up map, look up and pick your road | 8 districts, 8 landmarks, 24 letters, 48 roads, 46 leaps, 8 upgrades, 24 finds, 8 ways to travel
 
+[![make.fun · best-open-world-game-20261224-0000](https://make.fun/badge/best-open-world-game-20261224-0000.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
+[![rank](https://make.fun/badge/best-open-world-game-20261224-0000/aree0704/scrolland/rank.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
+[![reward](https://make.fun/badge/best-open-world-game-20261224-0000/aree0704/scrolland/reward.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
+
 An open world game for a desktop browser. **The one rule: the land is a map rolled into a tube, and you live on the
 inside.** Fields, rivers, towns and roads climb both walls and close over your head, upside down to you and right side up
 to the people who live there.
