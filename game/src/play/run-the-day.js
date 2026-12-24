@@ -2,6 +2,7 @@
 import { AROUND, RADIUS, unrollTheWorld, wayRound } from '../rules/the-map-is-the-world-unrolled.js';
 import { readTheFigures } from '../rules/figures-only-seen-from-overhead.js';
 import { weightAtHeight } from '../rules/weight-fades-with-height.js';
+import { landInARing, newDust, throwDustAndWater } from '../rules/wheels-throw-dust-and-water.js';
 import { RideBehind } from '../camera/ride-behind.js';
 import { FIGURES } from '../discovery/overhead-figures.js';
 import { roomOfHouse } from '../districts/house-room.js';
@@ -9,6 +10,7 @@ import { shared } from '../drawing/land-shader.js';
 import { drawThemLargerThanLife, moveTheLandmarks } from '../landmarks/raise-the-landmarks.js';
 import { topHeight } from '../landmarks/landmark-list.js';
 import { LETTERS } from '../letters/letter-list.js';
+import { DustBehindTheWheel } from '../life/dust-behind-the-wheel.js';
 import { paintRoad } from '../map/paint-the-map.js';
 import { setTheTable } from '../map/the-table-under-the-map.js';
 import { OtherCarrier } from '../people/goose-on-her-round.js';
@@ -34,6 +36,7 @@ export class TheDay {
     this.line = new RedLine(stage.scene);
     this.lineAgain = new RedLine(stage.scene);
     this.beads = new BeadsOfTheLeap(stage.scene);
+    this.dustDrawn = new DustBehindTheWheel(stage.scene);
     this.table = setTheTable(stage.scene);
     this.look = { yaw: 0, pitch: 0, turned: 0 };
     this.mapLook = { across: 0, along: 0, near: 0 };
@@ -46,6 +49,7 @@ export class TheDay {
     this.other = new OtherCarrier(this.game.land);
     this.map = { open: 0, roll: 1, wanted: false };
     this.lineLaid = -1;
+    this.dust = newDust();
     this.head = { turn: 0, up: 0 };
     this.camera.settle(this.game.rider, this.look);
   }
@@ -58,6 +62,7 @@ export class TheDay {
       let first = true;
       while (this.owed >= STEP) {
         stepTheGame(game, first ? controls : { ...controls, leapNow: false, use: false, mount: false, nextLetter: false, choose: undefined }, STEP);
+        throwDustAndWater(this.dust, game.rider, STEP);
         this.other.step(STEP);
         this.camera.step(game.rider, this.look, STEP);
         this.look.turned = 0;
@@ -86,7 +91,10 @@ export class TheDay {
   }
 
   tell(event) {
-    if (event.kind === 'landed') this.camera.frame.shake = Math.min(1.4, event.drop * 0.08);
+    if (event.kind === 'landed') {
+      this.camera.frame.shake = Math.min(1.4, event.drop * 0.08);
+      landInARing(this.dust, this.game.rider, event.drop);
+    }
     if (event.kind === 'bump') this.camera.frame.shake = 0.7;
     if (event.kind === 'delivered' && roadById[event.change.id]) {
       paintRoad(this.world.sheet, roadById[event.change.id]);
@@ -167,6 +175,7 @@ export class TheDay {
     const other = this.other.game.rider;
     poseTheRider(this.goose, other, { around: nearCopy(other.around), time: time + 5, seconds, over: this.gooseOver ?? 0, headTurn: this.gooseHead ?? 0.3 });
     this.goose.root.visible = !isOpen;
+    this.dustDrawn.draw(this.dust, rider, time, !isOpen);
     this.layTheLine();
     this.lineAgain.mesh.visible = isOpen && this.line.mesh.visible;
 

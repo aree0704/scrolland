@@ -4,6 +4,7 @@ import './rules/weight-fades-with-height.js';
 import './rules/bicycle-has-momentum.js';
 import './rules/freewheeling-winds-the-spring.js';
 import './rules/wings-glide-stall-and-flare.js';
+import './rules/wheels-throw-dust-and-water.js';
 import './rules/follow-the-red-line-over-the-top.js';
 import './rules/a-landmark-in-every-view.js';
 import './rules/the-next-address-is-overhead.js';
