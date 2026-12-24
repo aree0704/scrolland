@@ -6,7 +6,7 @@ import { HeightShadows } from './height-shadows.js';
 import { shared } from './land-shader.js';
 import { WrappedPieces } from './wrapped-pieces.js';
 
-const AIR = 0.0007;
+const AIR = 0.00058;
 const REACH = 760;
 const spot = { x: 0, y: 0, z: 0 };
 const rolledAir = new THREE.Color(0.6, 0.77, 0.84);

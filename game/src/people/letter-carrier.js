@@ -43,7 +43,7 @@ export class LetterCarrier {
     const common = { bend: 'actor', vertexColors: true, uniforms: { uOrigin: this.origin, uActorAt: this.actorAt, uActorTurn: this.actorTurn } };
     const cloth = landPaint({ ...common, defines: { RIM: '0.5' } });
     const shiny = landPaint({ ...common, gloss: 0.55, defines: { RIM: '0.35' } });
-    const sheet = landPaint({ ...common, side: THREE.DoubleSide, glow: 0.16, glowColor: '#fff0d8', defines: { SOFT: 1, THIN: 1, RIM: '0.3' } });
+    const sheet = landPaint({ ...common, side: THREE.DoubleSide, glow: 0.3, glowColor: '#fff0d8', defines: { SOFT: 1, THIN: 1, RIM: '0.3' } });
     const plain = (color) => landPaint({ ...common, vertexColors: false, color, defines: { RIM: '0.5' } });
     const mesh = (geometry, paint = cloth) => {
       const part = new THREE.Mesh(geometry, paint);
