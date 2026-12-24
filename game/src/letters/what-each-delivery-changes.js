@@ -2,7 +2,7 @@
 
 /** kind says how it is drawn; opens names the new way to travel, if there is one. seconds: how long it takes to grow. */
 export const CHANGES = [
-  { id: 'canal-fills', kind: 'canal', title: 'THE CANAL FILLS', note: 'Water runs both ways round the world and meets itself. You can punt now.', opens: 'canal', seconds: 26, at: [958, 690] },
+  { id: 'canal-fills', kind: 'canal', title: 'THE CANAL FILLS', note: 'Water runs both ways round the world. Where it meets, you can punt.', opens: 'canal', seconds: 26, at: [958, 690] },
   { id: 'bridge-street', kind: 'bridge', title: 'THE DRAWBRIDGE COMES DOWN', note: 'Bridge Street carries the ring road again.', opens: 'road', seconds: 6, at: [958, 330] },
   { id: 'the-avenue', kind: 'road', title: 'THE WOOD OPENS', note: 'An avenue runs straight from Low Meadow to Inkwell.', opens: 'road', seconds: 5, at: [130, 640] },
   { id: 'stone-causeway', kind: 'road', title: 'A CAUSEWAY IS LAID', note: 'The Needle and the Cutting are neighbours now.', opens: 'road', seconds: 5, at: [960, 955] },

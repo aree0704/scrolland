@@ -75,6 +75,17 @@ try {
   await press('KeyW', 1200);
   const after = await state();
   check('W walks', Math.hypot(after.around - before.around, after.along - before.along) > 1.5);
+  // stand where the letter i hangs overhead, look up and hold still
+  await browser.evaluate(`(() => { const { day } = scrolland; const { rider } = day.game; const wood = { around: 1200, along: 584 }; let best = [9, 0];
+    const stand = (along) => { Object.assign(rider, { around: 600, along, height: 20, heading: 0, mode: 'walk' }); day.camera.settle(rider, { yaw: 0, pitch: 0.82 }); day.camera.place(rider, 0, 0); return day.camera.view(wood); };
+    for (let along = 200; along < 700; along += 10) { const seen = stand(along); if (seen.shown && seen.middle < best[0]) best = [seen.middle, along]; } stand(best[1]); })()`);
+  await key('keyDown', 'KeyV');
+  await pause(1500);
+  await picture('look-up');
+  await pause(2500);
+  await key('keyUp', 'KeyV');
+  const read = await browser.evaluate('scrolland.day.game.discovery.read.join()');
+  check('V looks up and a wood is read', read.length > 0, read);
   await press('KeyM');
   check('M unrolls the world', await until('scrolland.day.map.open === 1', 5000));
   await picture('map');

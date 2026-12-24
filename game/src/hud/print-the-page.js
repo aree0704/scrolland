@@ -5,6 +5,7 @@ import { NamesOfTheLandmarks } from './names-of-the-landmarks.js';
 import { NewsAndPrompts } from './news-and-prompts.js';
 import { PlateOverTheAddress } from './plate-over-the-address.js';
 import { part, show } from './printed-parts.js';
+import { ReadingGlass } from './reading-glass.js';
 import { SmallMap } from './small-map.js';
 import { SpeedSpringAndWeight } from './speed-spring-and-weight.js';
 import { TheWaysAndTheirCost } from './the-ways-and-their-cost.js';
@@ -18,6 +19,7 @@ export class PrintedPage {
     this.hook = part(this.root, 'hook slab');
     this.hook.append(HOOK[0]);
     part(this.hook, '', 'em', HOOK[1]);
+    this.glass = new ReadingGlass(this.root);
     this.landmarks = new NamesOfTheLandmarks(this.root);
     this.address = new PlateOverTheAddress(this.root);
     this.letter = new LetterInHand(this.root);
@@ -41,6 +43,7 @@ export class PrintedPage {
     for (const one of [this.letter, this.map, this.feel, this.ways]) show(one.plate, !isMapOpen);
     this.address.update(game, camera, isMapOpen);
     this.landmarks.update(game, camera, lookUp, isMapOpen);
+    this.glass.update(game, camera, lookUp, isMapOpen);
     if (!isMapOpen) {
       this.letter.update(game);
       this.map.update(game, seconds);

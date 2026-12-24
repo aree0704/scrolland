@@ -55,6 +55,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #cfe3ea; }
 .ways .way.chosen { background: var(--red); color: #fff; border-top-color: var(--red); }
 .ways .way.chosen .n { border-color: #fff; }
 .ways .way.shut { opacity: .5; }
+.ways .way.coming { background: var(--teal); color: #fff; border-top-color: var(--teal); }
+.ways .way.coming .n { border-color: #fff; }
 
 .counts { position: absolute; left: 0; right: 0; bottom: 0; height: 1.9rem; background: var(--ink); color: #fbf3dc; display: flex; justify-content: center; align-items: center; gap: 1.5rem; font-size: 1.12rem; font-weight: 500; white-space: nowrap; }
 .counts b { font-family: "Alfa Slab One", serif; font-weight: 400; color: #ffd24a; margin-right: .22rem; font-size: 1.14rem; }
@@ -70,6 +72,12 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #cfe3ea; }
 .landmark { position: absolute; transform: translate(-50%, -100%); background: var(--paper); border: .12rem solid var(--ink); padding: .16rem .5rem .22rem; white-space: nowrap; font-size: 1.04rem; line-height: 1.05; text-align: center; box-shadow: 0 .14rem .3rem rgba(38, 37, 46, .4); }
 .landmark b, .landmark span { display: block; }
 .landmark span { font-weight: 500; font-size: .95rem; }
+
+.glass { position: absolute; transform: translate(-50%, -50%); display: grid; place-content: center; }
+.glass::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(#ffd24a calc(var(--read, 0) * 1turn), rgba(251, 243, 220, .92) 0); -webkit-mask: radial-gradient(closest-side, transparent calc(100% - .56rem), #000 calc(100% - .5rem)); mask: radial-gradient(closest-side, transparent calc(100% - .56rem), #000 calc(100% - .5rem)); filter: drop-shadow(0 0 .12rem var(--ink)); }
+.glass.held::before { background: conic-gradient(#ffd24a calc(var(--read, 0) * 1turn), var(--ink) 0); }
+.glass .mark { font-size: 2.1rem; color: #fffaf0; text-shadow: 0 0 .3rem var(--ink), 0 .1rem .1rem var(--ink); }
+.glass.held .mark { font-size: 1rem; }
 
 .news { left: 50%; top: 5.2rem; transform: translateX(-50%); padding: .7rem 1.5rem .8rem; text-align: center; width: max-content; max-width: 38rem; transition: opacity .3s; }
 .news .title { font-size: 1.85rem; line-height: 1.05; color: var(--red); white-space: nowrap; }

@@ -78,7 +78,7 @@ export class TheDay {
     const figure = readTheFigures(game.discovery, FIGURES, { ...game.rider }, (place) => this.camera.view(place), (rider, place) => {
       const turn = wayRound(rider.around, place.around) / RADIUS;
       return Math.hypot(2 * RADIUS * Math.sin(Math.abs(turn) / 2), rider.along - place.along);
-    }, seconds);
+    }, seconds, this.look.pitch);
     if (figure) {
       game.post.stamps += 3;
       game.events.push({ kind: 'figure', figure });

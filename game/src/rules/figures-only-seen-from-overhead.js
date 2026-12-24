@@ -1,12 +1,18 @@
 // A wood is only trees while you stand in it; from the other side of the tube it is a fox, a key or an arrow. Look up to read it.
 
+/** How long a wood must be held in the middle of the view before it turns into a picture. */
+export const READING_TIME = 1.5;
+
+/** Reading is something you do: with your head up, or from the air. Nobody notices a wood while watching the road. */
+export const isReading = (rider, lookUp) => lookUp > 0.4 || (rider.mode === 'air' && rider.height > 60);
+
 /**
- * Which figure you are reading now. You must be far round the tube or high above it, and hold it near the middle of
- * your view for a moment. view(place) gives { shown, middle } for a place on the land. Returns the figure just read.
+ * Which figure you are reading now. You must be far round the tube or high above it, look up, and hold it near the
+ * middle of your view. view(place) gives { shown, middle } for a place on the land. Returns the figure just read.
  */
-export function readTheFigures(discovery, figures, rider, view, away, seconds) {
+export function readTheFigures(discovery, figures, rider, view, away, seconds, lookUp = 0) {
   let looking = null;
-  let best = 0.34;
+  let best = isReading(rider, lookUp) ? 0.3 : 0;
   for (const figure of figures) {
     if (discovery.read.includes(figure.id)) continue;
     const metres = away(rider, figure);
@@ -19,7 +25,7 @@ export function readTheFigures(discovery, figures, rider, view, away, seconds) {
   }
   discovery.gaze = looking && looking.id === discovery.gazeAt ? discovery.gaze + seconds : 0;
   discovery.gazeAt = looking?.id ?? null;
-  if (looking && discovery.gaze > 1.4) {
+  if (looking && discovery.gaze > READING_TIME) {
     discovery.read.push(looking.id);
     discovery.gazeAt = null;
     return looking;

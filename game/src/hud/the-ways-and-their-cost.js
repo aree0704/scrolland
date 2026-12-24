@@ -25,10 +25,13 @@ export class TheWaysAndTheirCost {
       if (!option) return;
       const chosen = option.open && option.kind === (game.route?.kind ?? game.choice);
       row.classList.toggle('chosen', chosen);
-      row.classList.toggle('shut', !option.open);
-      write(n, option.open ? String(i + 1) : '×');
+      // a way that a letter is opening right now counts up before your eyes
+      const coming = !option.open && option.grown > 0;
+      row.classList.toggle('shut', !option.open && !coming);
+      row.classList.toggle('coming', coming);
+      write(n, option.open ? String(i + 1) : coming ? '+' : '×');
       write(name, option.label);
-      write(far, option.metres ? metres(option.metres) : 'SHUT');
+      write(far, option.metres ? metres(option.metres) : coming ? `${Math.round(game.tools.howFar(option.kind) * 100)}%` : 'SHUT');
       write(cost, this.priceOf(option));
     });
   }

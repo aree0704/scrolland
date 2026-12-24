@@ -25,7 +25,12 @@ export function compareTheWays(from, address, letters, tools) {
     const way = tools.findWay(from, address, ['road', kind]);
     const used = way?.ids.some((id) => id.startsWith(kind));
     if (used) options.push({ kind, label, metres: way.length, cost: kind === 'canal' ? 'no hills, no hurry' : 'pump and roll', points: way.points, open: true });
-    else if (!tools.isOpen(kind)) options.push({ kind, label, metres: null, cost: dry, points: null, open: false });
+    else if (!tools.isOpen(kind)) {
+      // a way that is being made at this moment says how far it has come
+      const grown = tools.howFar(kind);
+      const coming = kind === 'canal' ? 'the water is on its way round' : 'the points are being set';
+      options.push({ kind, label, metres: null, cost: grown > 0 ? coming : dry, grown, points: null, open: false });
+    }
   }
   for (const rope of tools.ropes) {
     if (!tools.isOpen(rope.needs)) continue;

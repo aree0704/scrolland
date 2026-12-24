@@ -1,6 +1,6 @@
 // Sets out a new day on the land: the rider at the post office, the first letters, the lamp, and nothing changed yet.
 import { AROUND, straightAcross, wayRound } from '../rules/the-map-is-the-world-unrolled.js';
-import { isOpenNow } from '../rules/a-delivery-changes-the-map-for-good.js';
+import { howFar, isOpenNow } from '../rules/a-delivery-changes-the-map-for-good.js';
 import { LANDMARKS, topHeight } from '../landmarks/landmark-list.js';
 import { FIRST_LETTERS } from '../letters/letter-list.js';
 import { CANAL_WAYS, RAIL_WAY, ROPES, wayNeeds } from '../routes/canal-rail-and-ropes.js';
@@ -26,6 +26,7 @@ export function wayTools(land) {
   const isOpen = (name) => isOpenNow(land, wayNeeds[name] ?? name);
   return {
     isOpen,
+    howFar: (name) => howFar(land, wayNeeds[name] ?? name),
     round: wayRound,
     across: straightAcross,
     ropes: ROPES,

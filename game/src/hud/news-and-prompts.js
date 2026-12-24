@@ -67,6 +67,8 @@ export class NewsAndPrompts {
     }
     if (rider.crouch > 0.9) return ['SPACE', 'LET GO TO LEAP'];
     if (game.time < 9 && !game.post.delivered.length) return ['W', rider.mode === 'bike' ? 'PEDAL · FOLLOW THE RED LINE' : 'WALK · FOLLOW THE RED LINE'];
+    // once, on the way with the second letter: the land overhead has pictures in it
+    if (game.post.delivered.length === 1 && !game.discovery.read.length) return ['V', 'HOLD, AND READ THE WOODS OVERHEAD'];
     return ['', null];
   }
 }
