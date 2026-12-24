@@ -22,9 +22,9 @@ const other = new THREE.Color();
 function bySquare(things, name) {
   const squares = new Map();
   for (const thing of things) {
-    const key = `${Math.floor(thing.around / SQUARE)},${Math.floor(thing.along / SQUARE)},${name(thing)}`;
-    if (!squares.has(key)) squares.set(key, []);
-    squares.get(key).push(thing);
+    const square = `${Math.floor(thing.around / SQUARE)},${Math.floor(thing.along / SQUARE)},${name(thing)}`;
+    if (!squares.has(square)) squares.set(square, []);
+    squares.get(square).push(thing);
   }
   return squares;
 }

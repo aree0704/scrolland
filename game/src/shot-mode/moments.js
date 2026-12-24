@@ -165,5 +165,5 @@ function morning(game) {
   game.post.stamps = 41;
   game.post.gear = ['spring', 'pole'];
   for (const id of ['the-avenue', 'canal-fills', 'rope-crane-bridge', 'bridge-street', 'rail-open', 'pear-chimney']) game.land.changes[id] = 1;
-  Object.assign(game.discovery, { read: ['fox', 'arrow'], found: ['tip-fox', 'parcel-helter', 'parcel-tierwick'], climbed: ['mill', 'needle', 'hill'] });
+  Object.assign(game.discovery, { read: ['fox', 'arrow'], found: ['tip-fox', 'parcel-helter', 'parcel-tierwick'], climbed: ['mill', 'needle', 'hill'], heard: ['boat', 'parcel-midmeet'], told: ['door-cider-maker', 'stall-9'] });
 }

@@ -43,12 +43,12 @@ export function lightTheTowns(pieces) {
     lights[town] = glow;
     const squares = new Map();
     for (const spot of list) {
-      const key = `${Math.floor(spot.around / 160)},${Math.floor(spot.along / 160)}`;
-      if (!squares.has(key)) squares.set(key, []);
-      squares.get(key).push(spot);
+      const square = `${Math.floor(spot.around / 160)},${Math.floor(spot.along / 160)}`;
+      if (!squares.has(square)) squares.set(square, []);
+      squares.get(square).push(spot);
     }
-    for (const [key, group] of squares) {
-      const [i, j] = key.split(',').map(Number);
+    for (const [square, group] of squares) {
+      const [i, j] = square.split(',').map(Number);
       for (const [geometry, paint, shadow] of [[post(), iron, true], [bulb(), glow, false]]) {
         const mesh = new THREE.InstancedMesh(geometry, paint, group.length);
         group.forEach((spot, n) => mesh.setMatrixAt(n, matrix.makeRotationY(spot.turn).setPosition(spot.around, groundHeight(spot.around, spot.along), -spot.along)));
