@@ -42,7 +42,8 @@ export function settleTheLand(stage, world) {
     live(game, time, centre) {
       people.live(game, time, centre);
       carts.roll(time, centre);
-      geese.fly(time, centre);
+      // the geese keep the game's own clock: a rider in their wake has to be where they are drawn
+      geese.fly(game?.time ?? time, centre);
       const { rider } = game;
       grass.grow(rider.around, rider.along, stage.roll > 0.9995 && rider.height < 70);
       crops.grow(rider.around, rider.along, stage.roll > 0.9995 && rider.height < 90);

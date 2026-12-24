@@ -32,7 +32,7 @@ export class SpeedSpringAndWeight {
     write(this.speed, String(Math.round(speed * 3.6)));
     this.wound.style.width = `${Math.round(rider.spring * 100)}%`;
     this.spring.classList.toggle('full', rider.spring > 0.985);
-    const state = rider.mode === 'air' ? (rider.stalling ? 'STALLING' : rider.warm > 1 ? 'WARM AIR LIFTS' : rider.wings > 0.5 ? 'WINGS OPEN' : 'FALLING FREE')
+    const state = rider.mode === 'air' ? (rider.wake ? 'GEESE CARRY YOU' : rider.stalling ? 'STALLING' : rider.warm > 1 ? 'WARM AIR LIFTS' : rider.wings > 0.5 ? 'WINGS OPEN' : 'FALLING FREE')
       : rider.freewheel ? `SPRING ${Math.round(rider.spring * 100)}% WINDING` : `SPRING ${Math.round(rider.spring * 100)}%`;
     write(this.note, state);
     write(this.height, `HEIGHT ${Math.max(0, Math.round(rider.height))}\u00a0m`);

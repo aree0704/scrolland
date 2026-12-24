@@ -8,6 +8,7 @@ import { crossByRope, pumpTheTrolley, puntAlongTheCanal } from '../rules/punt-tr
 import { climbTheLadder, jump, walkOnFoot } from '../rules/walk-jump-and-climb.js';
 import { warmAirAt } from '../rules/warm-air-lifts-over-chimneys.js';
 import { breathOfTheMiddle, driftThroughTheMiddle, FULL_WEIGHT, pullDown, weightAtHeight } from '../rules/weight-fades-with-height.js';
+import { joinTheWake } from '../rules/geese-carry-you-in-their-wake.js';
 import { glideOnWings, judgeTheLanding } from '../rules/wings-glide-stall-and-flare.js';
 import { isOpenNow } from '../rules/a-delivery-changes-the-map-for-good.js';
 import { CANAL_LENGTH, CANAL_RING, RAIL_WAY } from '../routes/canal-rail-and-ropes.js';
@@ -107,8 +108,11 @@ function moveThroughAir(game, controls, seconds, events) {
   rider.warm = warmAirAt(rider, WARM_AIR, wayRound, (id) => isOpenNow(land, id), game.lamp.along);
   pullDown(rider, seconds);
   breathOfTheMiddle(rider, seconds);
-  if (rider.wings > 0.35) glideOnWings(rider, controls, rider.warm, seconds, effectOf(game.post, 'wax'));
-  else {
+  rider.wake = 0;
+  if (rider.wings > 0.35) {
+    glideOnWings(rider, controls, rider.warm, seconds, effectOf(game.post, 'wax'));
+    rider.wake = game.time === undefined ? 0 : joinTheWake(rider, controls, game.time, seconds);
+  } else {
     const sin = Math.sin(rider.heading);
     const cos = Math.cos(rider.heading);
     const nudge = rider.mode === 'hop' ? 5 : 2.2;

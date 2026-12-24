@@ -1,14 +1,9 @@
 // Skeins of wild geese that fly the length of the land through the weightless middle, some with their feet to you.
 import * as THREE from 'three';
-import { ALONG, AROUND, RADIUS } from '../rules/the-map-is-the-world-unrolled.js';
+import { AROUND, RADIUS } from '../rules/the-map-is-the-world-unrolled.js';
+import { SKEINS, whereTheGeeseAre } from '../rules/geese-carry-you-in-their-wake.js';
 import { landPaint } from '../drawing/land-shader.js';
 import { shape } from '../models/shape-kit.js';
-
-const SKEINS = [
-  { around: 210, height: 96, count: 9, pace: 9, start: 420, way: 1 },
-  { around: 860, height: 112, count: 7, pace: 8, start: 900, way: -1 },
-  { around: 1130, height: 88, count: 7, pace: 8.5, start: 150, way: 1 },
-];
 
 const body = () => shape((kit) => {
   kit.ball(0.42, { scale: [0.8, 0.75, 1.9], paint: '#cfc6b8', top: '#fffaf0', sides: 12, rows: 9 });
@@ -43,15 +38,11 @@ export function letTheGeeseFly(stage) {
     fly(time, centre) {
       birds.forEach((bird, n) => {
         const { skein } = bird;
-        const long = ALONG - 60;
-        const run = (skein.start + time * skein.pace) % (long * 2);
-        const back = run > long;
-        const along = 30 + (back ? long * 2 - run : run) - bird.behind * (back ? -1 : 1);
-        const reach = RADIUS - skein.height;
-        const drift = Math.sin(time * 0.05 + skein.start) * 40;
-        const around = (((skein.around + drift + (bird.side * RADIUS) / reach) % AROUND) + AROUND) % AROUND;
+        const leader = whereTheGeeseAre(skein, time);
+        const along = leader.along - bird.behind * leader.way;
+        const around = (leader.around + (bird.side * RADIUS) / (RADIUS - skein.height) + AROUND) % AROUND;
         const beat = Math.sin(time * 6.5 - bird.phase);
-        matrix.makeRotationY(back ? Math.PI : 0).setPosition(stage.nearCopy(around, centre), skein.height + beat * -0.12, -along);
+        matrix.makeRotationY(leader.way < 0 ? Math.PI : 0).setPosition(stage.nearCopy(around, centre), skein.height + beat * -0.12, -along);
         const own = part.makeScale(1.25, 1.25, 1.25);
         matrix.multiply(own);
         bodies.setMatrixAt(n, matrix);

@@ -14,6 +14,7 @@ import { stepTheGame } from '../game/src/play/step-the-game.js';
 import { flyTo, goStraightTo, idle, rideTheRoute } from '../game/src/play/autopilot.js';
 import { ROAD_PACE } from '../game/src/rules/beat-the-road-and-be-paid-for-it.js';
 import { heightNeededWithLetters } from '../game/src/rules/a-full-satchel-is-heavier.js';
+import { SKEINS, whereTheGeeseAre } from '../game/src/rules/geese-carry-you-in-their-wake.js';
 import { effectOf, GEAR, lettersFelt } from '../game/src/rules/stamps-buy-better-gear.js';
 import { COUNTERS } from '../game/src/travel/things-to-use.js';
 import { groundHeight } from '../game/src/world/ground.js';
@@ -146,6 +147,18 @@ function proveBell() {
   return { told: game.discovery.heard.length, twice: answers.length - new Set(answers.map((event) => event.thing.id)).size };
 }
 
+/** Opens the wings some way behind each skein and lets go of everything: how far do the geese carry a rider in half a minute? */
+function proveWake() {
+  return SKEINS.map((skein) => {
+    const game = newGame({});
+    const leader = whereTheGeeseAre(skein, 0);
+    Object.assign(game.rider, { around: leader.around + 8, along: leader.along - 30 * leader.way, height: leader.height + 7, mode: 'air', wings: 1, wantsWings: true, speedAlong: 11 * leader.way, heading: leader.way > 0 ? 0 : Math.PI });
+    const from = game.rider.along;
+    for (let t = 0; t < 30; t += STEP) stepTheGame(game, idle(), STEP);
+    return { carried: Math.round(Math.abs(game.rider.along - from)), held: game.rider.wake > 0 };
+  });
+}
+
 function leapFrom(mark, letter, load) {
   const game = newGame({});
   game.post.gear = [...gearWorn];
@@ -183,6 +196,9 @@ if (what === 'markets' || what === 'all') {
   for (const note of wrong) console.log(`  ${note}`);
   const bell = proveBell();
   console.log(`bell: ${bell.told} of ${THINGS_TO_TELL.length} hidden things are told by ${PEOPLE.length} people`);
+  const wake = proveWake();
+  console.log(`geese: carried ${wake.map((one) => `${one.carried} m`).join(', ')} in half a minute with no hand on the bars`);
+  if (wake.some((one) => !one.held || one.carried < 380)) process.exitCode = 1;
   if (wrong.length || bell.twice || bell.told < THINGS_TO_TELL.length) process.exitCode = 1;
 }
 if (what === 'leaps' || what === 'geared' || what === 'all') {

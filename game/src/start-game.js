@@ -20,6 +20,7 @@ import './rules/everyone-writes-back.js';
 import './rules/figures-only-seen-from-overhead.js';
 import './rules/ring-the-bell-and-ask.js';
 import './rules/warm-air-lifts-over-chimneys.js';
+import './rules/geese-carry-you-in-their-wake.js';
 import './rules/the-lamp-carries-the-day-along.js';
 import './rules/camera-frames-the-land-overhead.js';
 import './rules/up-turns-over-in-the-middle.js';

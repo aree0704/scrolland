@@ -47,6 +47,9 @@ height), waxed wings in Windrow, broad straps in Ringlet, brass gears in Quarter
 roller hook for the ropes in Tierwick, oil for the trolley in Midmeet, and in Inkwell a night lantern that opens every door
 at any hour. The costs on the page reckon with what you own, so what you buy first decides which roads you will pick.
 
+**The air has its own roads.** Warm air rises over chimneys and sunlit fields. Three skeins of wild geese fly the length of the
+land; open your wings behind one and its wake carries you, faster than any road, until you steer out of it.
+
 **Every letter changes the map for good.** The miller opens the sluice and a dry canal fills all the way round the world;
 the bridge-keeper lowers a drawbridge; the rope-maker strings a rope through the middle; the forester opens an avenue
 through the wood; Inkwell lights its windows; the sheep spell a word that only the other side can read. The last letter

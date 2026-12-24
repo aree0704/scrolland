@@ -1,5 +1,6 @@
 // News of what has just happened, and the one button that does something here.
 import { secondsUntilOpen } from '../rules/the-lamp-carries-the-day-along.js';
+import { geeseNearby } from '../rules/geese-carry-you-in-their-wake.js';
 import { whoHears } from '../rules/ring-the-bell-and-ask.js';
 import { wayRound } from '../rules/the-map-is-the-world-unrolled.js';
 import { PEOPLE } from '../discovery/what-people-know.js';
@@ -78,6 +79,7 @@ export class NewsAndPrompts {
     const [button, words] = this.advice(game);
     show(this.prompt, Boolean(words) && !isMapOpen);
     write(this.button, button);
+    show(this.button, Boolean(button));
     write(this.what, words ?? '');
   }
 
@@ -88,6 +90,8 @@ export class NewsAndPrompts {
     if (TRAVEL[rider.mode]) return ['W', TRAVEL[rider.mode]];
     if (rider.mode === 'air') {
       if (rider.wings < 0.3 && rider.speedUp < -2 && rider.above > 10) return ['SPACE', 'OPEN THE WINGS'];
+      if (rider.wake) return ['A D', 'STEER OUT OF THE WAKE'];
+      if (rider.wings > 0.5 && rider.above > 40 && geeseNearby(rider, game.time, 95)) return ['', 'GET BEHIND THE GEESE: THEIR WAKE CARRIES YOU'];
       if (rider.stalling) return ['W', 'NOSE DOWN FOR SPEED'];
       if (rider.above < 26 && rider.speedUp < -4 && rider.wings > 0.5) return ['S', 'FLARE TO LAND SOFTLY'];
       return ['', null];
