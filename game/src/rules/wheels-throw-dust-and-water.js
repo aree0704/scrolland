@@ -1,4 +1,4 @@
-// What moves leaves a mark: dust and pebbles behind the wheel, a cloud in a skid, a ring where you land, spray from the pole.
+// What moves leaves a mark: dust and pebbles behind the wheel, a cloud in a skid, a ring where you land, spray, torn leaves.
 
 export const MOST_BITS = 150;
 const LIGHT_PULL = 3.2;
@@ -14,12 +14,12 @@ const roll = (dust) => {
   return dust.drawn / 2147483647;
 };
 
-function throwUp(dust, kind, rider, { back = 0, side = 0, up = 1, fast = 0, sideways = 0, size = 0.3, life = 0.9 }) {
+function throwUp(dust, kind, rider, { back = 0, side = 0, high = 0.05, up = 1, fast = 0, sideways = 0, size = 0.3, life = 0.9 }) {
   const [sin, cos] = [Math.sin(rider.heading), Math.cos(rider.heading)];
   const bit = dust.bits[dust.next];
   dust.next = (dust.next + 1) % MOST_BITS;
   Object.assign(bit, {
-    kind, age: 0, life, size, ground: rider.height, height: rider.height + 0.05,
+    kind, age: 0, life, size, ground: rider.height - Math.max(0, rider.mode === 'air' ? rider.above ?? 0 : 0), height: rider.height + high,
     around: rider.around - sin * back + cos * side, along: rider.along - cos * back - sin * side,
     speedAround: sin * fast + cos * sideways, speedAlong: cos * fast - sin * sideways, speedUp: up,
   });
@@ -45,11 +45,18 @@ export function throwDustAndWater(dust, rider, seconds) {
       throwUp(dust, 'dust', rider, { back: 0.7 + roll(dust) * 0.3, side: loose() * 0.3, sideways: loose() * 1.1 * cloud, up: 0.35 + roll(dust) * 0.7, fast: speed * 0.16, size: (0.17 + roll(dust) * 0.22) * cloud, life: 0.7 + roll(dust) * 0.5 });
     }
   }
+  // whoever brushes past a hedge or a tree takes some leaves along
+  dust.shaken = Math.min(8, (dust.shaken ?? 0) + (rider.leaves ?? 0) * Math.min(12, rider.mode === 'air' ? rider.airSpeed : speed) * 5 * seconds);
+  while (dust.shaken >= 1) {
+    dust.shaken -= 1;
+    throwUp(dust, roll(dust) < 0.5 ? 'leaf' : 'pale leaf', rider, { back: loose() * 1.6, side: loose() * 1.8, high: 0.4 + roll(dust) * 1.7, sideways: loose() * 3, up: 0.6 + roll(dust) * 1.6, fast: speed * 0.35, size: 0.05 + roll(dust) * 0.045, life: 0.9 + roll(dust) * 0.8 });
+  }
   for (const bit of dust.bits) {
     if (bit.age >= bit.life) continue;
+    const isLight = bit.kind !== 'pebble' && bit.kind !== 'water';
     bit.age += seconds;
-    bit.speedUp -= (bit.kind === 'dust' ? LIGHT_PULL * 0.28 : 9.8) * seconds;
-    const drag = Math.exp(-seconds * (bit.kind === 'dust' ? 2.4 : 0.5));
+    bit.speedUp -= (isLight ? LIGHT_PULL * (bit.kind === 'dust' ? 0.28 : 0.9) : 9.8) * seconds;
+    const drag = Math.exp(-seconds * (isLight ? 2.4 : 0.5));
     bit.speedAround *= drag;
     bit.speedAlong *= drag;
     bit.around += bit.speedAround * seconds;

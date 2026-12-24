@@ -33,7 +33,7 @@ const listen = async () => {
   const out = [];
   for (const event of events) out.push(await record(`${event.kind}${event.drop ?? ''}${event.answer ?? ''}${event.thing ? ' and an answer' : ''}`, 2, (sound) => new BellsStampsAndSprings(sound).tell(event)));
   const rider = { mode: 'bike', speed: 9, airSpeed: 9, height: 2, wings: 0, spring: 0.5, surface: 'road', freewheel: false, skid: 0, bank: 0, lift: 0 };
-  const travel = { 'on the road': rider, 'on grass': { ...rider, surface: 'grass' }, 'a fast glide': { ...rider, mode: 'air', wings: 1, airSpeed: 24, speed: 24, height: 60 }, 'no weight': { ...rider, mode: 'air', wings: 1, airSpeed: 20, speed: 20, height: 203 } };
+  const travel = { 'on the road': rider, 'on grass': { ...rider, surface: 'grass' }, 'through a hedge': { ...rider, surface: 'grass', leaves: 1 }, 'a fast glide': { ...rider, mode: 'air', wings: 1, airSpeed: 24, speed: 24, height: 60 }, 'no weight': { ...rider, mode: 'air', wings: 1, airSpeed: 20, speed: 20, height: 203 } };
   for (const [name, one] of Object.entries(travel)) out.push(await record(name, 3, (sound) => new WindAndWheels(sound).hear(one, 1 - one.height / 204, 0.016, false)));
   out.push(await record('the tune', 12, (sound, tape) => {
     const tune = new TuneForTheRoad(sound);

@@ -50,7 +50,8 @@ at any hour. The costs on the page reckon with what you own, so what you buy fir
 
 **The air has its own roads.** Warm air rises over chimneys and sunlit fields. Three skeins of wild geese fly the length of the
 land; open your wings behind one and its wake carries you, faster than any road, until you steer out of it. The houses are as
-solid as they look: walls you slide along, and roofs you can land on, roll down, and leap from again.
+solid as they look: walls you slide along, and roofs you can land on, roll down, and leap from again. Hedges and woods can be
+ridden through, but leaves fly and you lose some speed; walkers and carts make way when you come.
 
 **Every letter changes the map for good.** The miller opens the sluice and a dry canal fills all the way round the world;
 the bridge-keeper lowers a drawbridge; the rope-maker strings a rope through the middle; the forester opens an avenue

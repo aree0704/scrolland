@@ -27,6 +27,7 @@ export class WindAndWheels {
     this.wind = stream(sound, 'bandpass', 500, 0.6);
     this.tyres = stream(sound, 'lowpass', 240, 0.4);
     this.canvas = stream(sound, 'bandpass', 1400, 1.4);
+    this.leaves = stream(sound, 'bandpass', 3400, 0.8);
   }
 
   /** Called every frame with the rider as they are now. */
@@ -41,6 +42,7 @@ export class WindAndWheels {
     set(this.wind, (level.wind ?? 0) * 0.27);
     this.wind.filter.frequency.setTargetAtTime(280 + rider.airSpeed * 34, now, 0.12);
     set(this.tyres, (level.tyres ?? 0) * (rider.surface === 'road' ? 0.1 : 0.14));
+    set(this.leaves, (level.leaves ?? 0) * 0.2 * (0.7 + Math.sin(now * 31) * 0.3));
     set(this.canvas, (level.canvas ?? 0) * 0.09 * (1 + Math.sin(now * 17) * 0.5));
     if (!level.ticking) return;
     this.tick -= seconds * (5 + rider.speed * 1.5);

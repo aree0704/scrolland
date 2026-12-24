@@ -2,7 +2,6 @@
 // Shows whether the bicycle can be ridden and the first letter found without practice.
 // node tools/clumsy-player.mjs [letters]
 import { readFileSync } from 'node:fs';
-import { placeHouses } from '../game/src/districts/place-houses.js';
 import { LETTERS } from '../game/src/letters/letter-list.js';
 import { landmarkById, topHeight } from '../game/src/landmarks/landmark-list.js';
 import { flyTo, idle } from '../game/src/play/autopilot.js';
@@ -12,16 +11,16 @@ import { timeToStepOff } from '../game/src/rules/change-how-you-travel.js';
 import { wayRound } from '../game/src/rules/the-map-is-the-world-unrolled.js';
 import { groundHeight } from '../game/src/world/ground.js';
 import { seededRandom } from '../game/src/world/seeded-random.js';
+import { houses, plants } from './the-whole-land.mjs';
 
 const leaps = JSON.parse(readFileSync(new URL('../game/src/routes/proven-leaps.json', import.meta.url), 'utf8'));
 const wanted =Number(process.argv[2] ?? 5);
 const STEP = 1 / 60;
-const houses = placeHouses();
 
 /** late: seconds between seeing and pressing. glance: seconds between two looks at the road. */
 function ride({ late, glance, seed }) {
   const random = seededRandom(seed);
-  const game = newGame({ houses });
+  const game = newGame({ houses, plants });
   const { rider, post } = game;
   const pressed = [];
   const told = { bump: 0, 'set-back': 0, wet: 0 };
@@ -65,7 +64,7 @@ function ride({ late, glance, seed }) {
 /** One leap from a landmark's top to a door on the far side, flown with whole buttons pressed too late. */
 function fly([markId, letterId], { late, glance, seed }) {
   const random = seededRandom(seed);
-  const game = newGame({ houses });
+  const game = newGame({ houses, plants });
   const { rider } = game;
   const mark = landmarkById[markId];
   const letter = LETTERS[letterId];
@@ -95,7 +94,7 @@ function fly([markId, letterId], { late, glance, seed }) {
 
 /** The whole of the other way: rides to the landmark, climbs its ladder, leaps with the spring as it is, and lands. */
 function goAcross(letterId, [around, along]) {
-  const game = newGame({ houses });
+  const game = newGame({ houses, plants });
   const { rider, post } = game;
   Object.assign(rider, { around, along, height: groundHeight(around, along) });
   post.inHand = letterId;
@@ -132,7 +131,7 @@ const WAYS = { canal: 'punt', rail: 'trolley', rope: 'rope' };
 
 /** By canal, rail or rope from a place to a door, doing no more than the red line, the prompts and W ask for. */
 function goBy(kind, letterId, [around, along]) {
-  const game = newGame({ houses });
+  const game = newGame({ houses, plants });
   const { rider, post, land } = game;
   for (const letter of Object.values(LETTERS)) land.changes[letter.change] = 1;
   Object.assign(rider, { around, along, height: groundHeight(around, along) });
@@ -193,7 +192,7 @@ const done = new Set();
 const bad = [];
 for (const start of [[12, 52], [330, 240], [866, 330], [800, 954], [477, 940], [1127, 1128], [149, 960], [636, 372]]) {
   for (const letterId of Object.keys(LETTERS)) {
-    const game = newGame({ houses });
+    const game = newGame({ houses, plants });
     Object.assign(game.rider, { around: start[0], along: start[1] });
     game.post.inHand = letterId;
     stepTheGame(game, idle(), STEP);

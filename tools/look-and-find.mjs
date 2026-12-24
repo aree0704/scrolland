@@ -3,22 +3,21 @@
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FINDS } from '../game/src/discovery/find-list.js';
-import { placeHouses } from '../game/src/districts/place-houses.js';
 import { idle } from '../game/src/play/autopilot.js';
 import { nearestRoadPlace, stepTheGame } from '../game/src/play/step-the-game.js';
 import { newGame } from '../game/src/play/new-game.js';
 import { wayRound } from '../game/src/rules/the-map-is-the-world-unrolled.js';
 import { openBrowser } from './headless-browser.mjs';
 import { serveFolder } from './serve-folder.mjs';
+import { houses, plants } from './the-whole-land.mjs';
 
 const here = fileURLToPath(new URL('..', import.meta.url));
 const STEP = 1 / 60;
-const houses = placeHouses();
 let wrong = 0;
 
 /** On foot, straight at it; a wall is walked round. */
 function walkTo(find) {
-  const game = newGame({ houses });
+  const game = newGame({ houses, plants });
   const { rider } = game;
   Object.assign(rider, { around: find.around, along: find.along });
   Object.assign(rider, nearestRoadPlace(game), { mode: 'walk' });

@@ -11,10 +11,11 @@ const matrix = new THREE.Matrix4();
 const place = new THREE.Vector3();
 const turn = new THREE.Quaternion();
 const straight = new THREE.Quaternion();
+const tumbling = new THREE.Euler();
 const size = new THREE.Vector3();
 const way = new THREE.Vector3();
 const forward = new THREE.Vector3(0, 0, 1);
-const TINTS = { pebble: new THREE.Color('#8a6d45'), water: new THREE.Color('#e9fbff') };
+const TINTS = { pebble: new THREE.Color('#8a6d45'), water: new THREE.Color('#e9fbff'), leaf: new THREE.Color('#5f8f35'), 'pale leaf': new THREE.Color('#9dbb4c') };
 
 function fewShapes(scene, shape, most, paint) {
   const mesh = new THREE.InstancedMesh(shape, paint, most);
@@ -43,7 +44,10 @@ export class DustBehindTheWheel {
       if (wide > 0.004 && bit.kind === 'dust') return this.dust.set(slot, around, bit.height + wide * 0.7, bit.along, wide, 0.85 * Math.min(1, (1 - bit.age / bit.life) * 2.5));
       this.dust.hide(slot);
       if (wide <= 0.004) return null;
-      matrix.compose(place.set(around, bit.height + wide * 0.6, -bit.along), straight, size.set(wide, wide * 0.86, wide));
+      const isLeaf = bit.kind.endsWith('leaf');
+      // leaves are flat and turn over as they fall
+      if (isLeaf) turn.setFromEuler(tumbling.set(bit.age * 7 + slot, slot * 1.7, bit.age * 5));
+      matrix.compose(place.set(around, bit.height + wide * 0.6, -bit.along), isLeaf ? turn : straight, size.set(wide, wide * (isLeaf ? 0.2 : 0.86), wide * (isLeaf ? 1.7 : 1)));
       this.drops.setMatrixAt(count, matrix);
       return this.drops.setColorAt(count++, TINTS[bit.kind]);
     });

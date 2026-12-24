@@ -5,6 +5,7 @@ import { LANDMARKS, topHeight } from '../landmarks/landmark-list.js';
 import { FIRST_LETTERS } from '../letters/letter-list.js';
 import { CANAL_WAYS, RAIL_WAY, ROPES, wayNeeds } from '../routes/canal-rail-and-ropes.js';
 import { findTheWay, openRoads } from '../routes/find-the-way.js';
+import { Leaves } from '../travel/leaves-brush-past-you.js';
 import { newRider } from '../travel/move-the-rider.js';
 import { Walls } from '../travel/walls-that-stop-you.js';
 import { everythingSolid } from '../travel/what-is-solid-on-the-land.js';
@@ -48,7 +49,7 @@ export function wayTools(land) {
 }
 
 /** A fresh game. saved: what an earlier visit left behind. */
-export function newGame({ houses = [], saved = null } = {}) {
+export function newGame({ houses = [], plants = [], saved = null } = {}) {
   const start = { around: 12, along: 52 };
   const land = { changes: {} };
   const game = {
@@ -60,6 +61,7 @@ export function newGame({ houses = [], saved = null } = {}) {
     lamp: { along: 520, way: 1 },
     discovery: { read: [], found: [], climbed: [], heard: [], told: [], gaze: 0, gazeAt: null },
     walls: new Walls(everythingSolid(houses)),
+    leaves: new Leaves(plants),
     tools: wayTools(land),
     options: [],
     choice: 'road',

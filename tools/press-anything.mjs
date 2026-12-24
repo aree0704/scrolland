@@ -1,7 +1,6 @@
 // A player who presses anything: random buttons held for random times, for hours of play, without drawing. Looks for numbers
 // that break, riders who leave the world, and places where nothing moves any more.
 // node tools/press-anything.mjs [days] [minutes a day] [first seed]
-import { placeHouses } from '../game/src/districts/place-houses.js';
 import { LETTERS } from '../game/src/letters/letter-list.js';
 import { LANDMARKS, topHeight } from '../game/src/landmarks/landmark-list.js';
 import { idle } from '../game/src/play/autopilot.js';
@@ -11,13 +10,13 @@ import { ALONG, AROUND, RADIUS, wayRound } from '../game/src/rules/the-map-is-th
 import { COUNTERS, THINGS_TO_USE } from '../game/src/travel/things-to-use.js';
 import { groundHeight } from '../game/src/world/ground.js';
 import { seededRandom } from '../game/src/world/seeded-random.js';
+import { houses, plants } from './the-whole-land.mjs';
 
 const days = Number(process.argv[2] ?? 40);
 const minutes = Number(process.argv[3] ?? 12);
 const STEP = 1 / 60;
 /** The bed of the estuary, where you sink before somebody fishes you out. */
 const DEEPEST = -9;
-const houses = placeHouses();
 const wrong = [];
 const seen = {};
 const places = [...THINGS_TO_USE, ...COUNTERS, ...Object.values(LETTERS), ...LANDMARKS.map((mark) => ({ around: mark.top[0], along: mark.top[1], height: topHeight(mark) }))];
@@ -25,7 +24,7 @@ const isWhole = (rider) => ['around', 'along', 'height', 'heading', 'speedAround
 
 function oneDay(seed) {
   const random = seededRandom(seed);
-  let game = newGame({ houses });
+  let game = newGame({ houses, plants });
   // some days begin with half the map already changed
   if (seed % 2) for (const letter of Object.values(LETTERS)) if (random() < 0.6) game.land.changes[letter.change] = 1;
   game.post.stamps = 200;
@@ -44,7 +43,7 @@ function oneDay(seed) {
         const place = pick(places);
         Object.assign(game.rider, { around: place.around, along: place.along, height: place.height ?? groundHeight(place.around, place.along), speed: 0, speedAround: 0, speedAlong: 0 });
       }
-      if (random() < 0.01) game = newGame({ houses, saved: JSON.parse(JSON.stringify(whatToSave(game))) });
+      if (random() < 0.01) game = newGame({ houses, plants, saved: JSON.parse(JSON.stringify(whatToSave(game))) });
     }
     stepTheGame(game, held, STEP);
     held = { ...held, leapNow: false, use: false, mount: false, nextLetter: false, bell: false, choose: undefined };

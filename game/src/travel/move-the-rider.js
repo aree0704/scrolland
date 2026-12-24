@@ -13,6 +13,7 @@ import { glideOnWings, judgeTheLanding } from '../rules/wings-glide-stall-and-fl
 import { isOpenNow } from '../rules/a-delivery-changes-the-map-for-good.js';
 import { CANAL_LENGTH, CANAL_RING, RAIL_WAY } from '../routes/canal-rail-and-ropes.js';
 import { slideAlongTheKerb } from './bridges-have-kerbs.js';
+import { brushThroughTheLeaves } from './leaves-brush-past-you.js';
 import { holdAtTheRailing } from './railings-round-the-tops.js';
 import { WARM_AIR } from './warm-air-places.js';
 import { orARoof, slipOnTheTiles, whatIsUnderfoot } from './what-is-underfoot.js';
@@ -42,6 +43,7 @@ export function moveTheRider(game, controls, seconds) {
   else if (rider.mode === 'air' || rider.mode === 'hop') moveThroughAir(game, controls, seconds, events);
   else moveOnGround(game, controls, seconds, events);
   rider.around = ((rider.around % AROUND) + AROUND) % AROUND;
+  brushThroughTheLeaves(rider, game.leaves, seconds);
   return events;
 }
 
