@@ -3,6 +3,7 @@ import { BellsStampsAndSprings } from '../audio/bells-stamps-and-springs.js';
 import { openTheSound } from '../audio/open-the-sound.js';
 import { TuneForTheRoad } from '../audio/a-tune-for-the-road.js';
 import { WindAndWheels } from '../audio/wind-and-wheels.js';
+import { KeepItSmooth } from '../drawing/keep-it-smooth.js';
 import { KeyboardAndMouse } from '../input/keyboard-and-mouse.js';
 import { forgetTheDay, keepOptions, keepTheDay, readOptions, yesterday } from '../saving/keep-the-day.js';
 import { PausePage } from '../title/pause-page.js';
@@ -17,17 +18,14 @@ export function openTheDay(day, title, surface, screen) {
   const bells = new BellsStampsAndSprings(sound);
   const tune = new TuneForTheRoad(sound);
   const input = new KeyboardAndMouse(surface, options);
+  const smooth = new KeepItSmooth(day.stage);
   let isPlaying = false;
   let last = performance.now();
   let sinceSave = 0;
 
   const apply = () => {
     sound.setLoudness(options.sound);
-    const scale = options.picture === 'full' ? 1 : 0.66;
-    if (day.stage.scale !== scale) {
-      day.stage.scale = scale;
-      day.stage.resize();
-    }
+    smooth.allow(options.picture === 'full' ? 1 : 0.66);
     keepOptions(options);
   };
   const pause = new PausePage(screen, options, {
@@ -90,6 +88,7 @@ export function openTheDay(day, title, surface, screen) {
     const seconds = Math.max(0, Math.min(0.1, (now - last) / 1000));
     last = now;
     if (document.hidden) return;
+    if (isPlaying) smooth.watch(seconds);
     if (isPlaying) turnThePage();
     const isQuiet = !isPlaying || pause.isOpen;
     if (pause.isOpen) return;
