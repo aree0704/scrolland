@@ -39,7 +39,7 @@ export class GrassByTheRoad {
     this.stage = stage;
     this.last = { around: -999, along: -999 };
     this.meshes = Object.fromEntries(Object.keys(SHAPES).map((kind) => {
-      const mesh = new THREE.InstancedMesh(SHAPES[kind](), landPaint({ vertexColors: true, bend: 'rigid', side: THREE.DoubleSide, defines: { SOFT: 1 } }), MOST[kind]);
+      const mesh = new THREE.InstancedMesh(SHAPES[kind](), landPaint({ vertexColors: true, bend: 'rigid', side: THREE.DoubleSide, defines: { SOFT: 1, TINY: 1 } }), MOST[kind]);
       mesh.setColorAt(0, new THREE.Color());
       mesh.frustumCulled = false;
       mesh.userData.noShadow = kind !== 'stone';

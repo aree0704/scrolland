@@ -62,6 +62,8 @@ export function openTheStage(canvas, { still = false } = {}) {
   /** Draws one frame through the stage camera; focus is where the sharp shadows are needed. */
   stage.draw = (focus) => {
     renderer.info.reset();
+    rollTheMapIntoATube(focus.around, focus.height + 1.2, focus.along, stage.roll, stage.middle, spot);
+    shared.uRider.value.set(spot.x, spot.y, spot.z, stage.roll > 0.98 ? 1 : 0);
     pieces.arrange(focus.around, camera, stage.roll, stage.middle);
     shadows.drawNear(focus.around, focus.along, focus.height, focus.half);
     picture.draw(scene, camera);

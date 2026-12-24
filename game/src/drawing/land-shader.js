@@ -29,10 +29,11 @@ export const shared = {
   uTownLights: { value: 1 },
   uSheetHalf: { value: 1e6 },
   uTownLit: { value: new THREE.Vector2(0, 0) },
+  uRider: { value: new THREE.Vector4(0, 0, 0, 0) },
 };
 
 const VERTEX = /* glsl */ `
-uniform float uMid, uBend, uTime;
+uniform float uMid, uBend, uTime; uniform vec4 uRider;
 #ifdef ACTOR
 uniform vec3 uOrigin, uActorAt; uniform float uActorTurn;
 #endif
@@ -66,6 +67,16 @@ void main() {
       float t = (origin.x - uMid) * uBend; vec3 spot = bendPoint(origin);
     #endif
     vec3 d = at.xyz - origin; float s = sin(t), c = cos(t);
+    #ifdef TINY
+      // a blade or a mushroom right in front of the eye would fill the picture
+      d *= smoothstep(.9, 2.6, length(spot - cameraPosition));
+    #endif
+    #ifdef DUCKS
+      // whatever stands between the eye and the rider sinks into the ground until they have passed
+      vec3 crown = spot + vec3(-s, c, 0.) * 3.6, line = uRider.xyz - cameraPosition;
+      float along = clamp(dot(crown - cameraPosition, line) / max(dot(line, line), .01), 0., .92);
+      d.y *= mix(1., smoothstep(2.9, 5., length(crown - cameraPosition - line * along)), uRider.w);
+    #endif
     vBent = spot + vec3(c * d.x - s * d.y, s * d.x + c * d.y, d.z); vTurn = t;
   #else
     vBent = bendPoint(at.xyz); vTurn = (at.x - uMid) * uBend;

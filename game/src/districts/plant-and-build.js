@@ -3,10 +3,12 @@ import * as THREE from 'three';
 import { landPaint } from '../drawing/land-shader.js';
 import { DISTRICTS } from './district-list.js';
 import { HOUSE_SHAPES } from './house-shapes.js';
+import { houseTrims } from './house-trims.js';
 import { TREE_SHAPES } from './tree-shapes.js';
 
 const SQUARE = 160;
 const CLOSE_TREES = 190;
+const TRIMS_SEEN = 200;
 const matrix = new THREE.Matrix4();
 const place = new THREE.Vector3();
 const turn = new THREE.Quaternion();
@@ -40,18 +42,24 @@ function fillInstances(mesh, things, color) {
 export function buildHouses(pieces, houses) {
   const paint = landPaint({ vertexColors: true, bend: 'rigid', printed: true, grainy: true });
   const shapes = DISTRICTS.map((district) => HOUSE_SHAPES[district.id]());
+  const trims = DISTRICTS.map((district) => houseTrims(district.id));
   for (const [name, list] of bySquare(houses, (house) => house.kind)) {
     const [i, j, kind] = name.split(',').map(Number);
     const mesh = new THREE.InstancedMesh(shapes[kind], paint, list.length);
-    fillInstances(mesh, list, (house) => tint.setRGB(0.86 + house.tint * 0.2, 0.87 + ((house.tint * 7) % 1) * 0.16, 0.86 + ((house.tint * 13) % 1) * 0.16));
+    const wash = (house) => tint.setRGB(0.86 + house.tint * 0.2, 0.87 + ((house.tint * 7) % 1) * 0.16, 0.86 + ((house.tint * 13) % 1) * 0.16);
+    fillInstances(mesh, list, wash);
     const high = list.reduce((most, house) => Math.max(most, house.height), 0);
     pieces.add(mesh, (i + 0.5) * SQUARE, (j + 0.5) * SQUARE, 124 + high * 0.6, { height: high * 0.6 });
+    // shutters, tiles and flowers are for people in the street, not for people overhead
+    const trimmed = new THREE.InstancedMesh(trims[kind], paint, list.length);
+    fillInstances(trimmed, list, wash);
+    pieces.add(trimmed, (i + 0.5) * SQUARE, (j + 0.5) * SQUARE, 124 + high * 0.6, { height: high * 0.6, far: TRIMS_SEEN });
   }
 }
 
 /** Trees and hedges: a full shape near by and a plain one beyond. Returns the pieces of each wood, by its name. */
 export function buildTrees(pieces, plants) {
-  const paint = landPaint({ vertexColors: true, bend: 'rigid', printed: true, defines: { SOFT: 1, SWAY: 1 } });
+  const paint = landPaint({ vertexColors: true, bend: 'rigid', printed: true, defines: { SOFT: 1, SWAY: 1, DUCKS: 1 } });
   const far = landPaint({ vertexColors: true, bend: 'rigid', printed: true, defines: { SOFT: 1 } });
   const shapes = Object.fromEntries(Object.entries(TREE_SHAPES).map(([kind, { close, far: plain }]) => [kind, { close: close(), far: plain() }]));
   const greens = DISTRICTS.map((district) => district.tree.map((hex) => new THREE.Color(hex)));
