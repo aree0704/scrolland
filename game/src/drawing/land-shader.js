@@ -164,7 +164,8 @@ void main() {
   #ifdef TWO_SIDED
     if (!gl_FrontFacing) n = -n;
   #endif
-  vec3 paint = uPaint * vPaint; float gloss = uGloss; float away = length(vBent - cameraPosition);
+  // on a sliver of a road's edge far away the colour runs on past its end, below nought: that would be a black speck
+  vec3 paint = uPaint * max(vPaint, vec3(.04)); float gloss = uGloss; float away = length(vBent - cameraPosition);
   vec2 here = vec2(vFlat.x, -vFlat.z);
   #ifdef LAND
     vec3 land = texture2D(uLandPaint, here / SIZE).rgb; paint *= land;
@@ -228,15 +229,17 @@ void main() {
   vec3 light = uSunColor * face * shade * day + mix(uBounce, uSkyColor, up) * mix(vec3(.2, .27, .42), vec3(1.), day);
   vec3 color = paint * light;
   float ct = cos(vTurn), st = sin(vTurn); vec3 e = cameraPosition - vBent; vec3 eye = normalize(vec3(ct * e.x + st * e.y, -st * e.x + ct * e.y, e.z));
+  // never a hair over 1: the power of a negative number is a black speck on the picture
+  float turnedAway = 1. - clamp(dot(n, eye), 0., 1.);
   if (gloss > 0.) {
-    vec3 h = normalize(eye + uSun); float s = pow(max(dot(n, h), 0.), mix(12., 240., gloss)); float fr = pow(1. - max(dot(n, eye), 0.), 4.);
+    vec3 h = normalize(eye + uSun); float s = pow(clamp(dot(n, h), 0., 1.), mix(12., 240., gloss)); float fr = pow(turnedAway, 4.);
     #ifdef WATER
       s = smoothstep(.35, 1., s) * .5; // a few sparks, not a sheet of them
     #endif
     color += uSunColor * s * gloss * shade * day * 1.4 + uAir * fr * gloss * .75 * (day * .8 + .2);
   }
   #ifdef RIM
-    float edge = pow(1. - max(dot(n, eye), 0.), 3.); color += (uSkyColor * .5 + paint * .8) * edge * RIM * (.35 + .65 * day);
+    float edge = pow(turnedAway, 3.); color += (uSkyColor * .5 + paint * .8) * edge * RIM * (.35 + .65 * day);
   #endif
   // windows are lit after dark; Inkwell and the far margins stay black until their letters arrive
   float inInk = (1. - smoothstep(150., 190., abs(here.x - 150.))) * smoothstep(800., 850., here.y) * (1. - smoothstep(1110., 1160., here.y)); float inMargin = smoothstep(1190., 1225., here.y);
