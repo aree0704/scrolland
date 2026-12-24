@@ -223,6 +223,9 @@ void main() {
   float ct = cos(vTurn), st = sin(vTurn); vec3 e = cameraPosition - vBent; vec3 eye = normalize(vec3(ct * e.x + st * e.y, -st * e.x + ct * e.y, e.z));
   if (gloss > 0.) {
     vec3 h = normalize(eye + uSun); float s = pow(max(dot(n, h), 0.), mix(12., 240., gloss)); float fr = pow(1. - max(dot(n, eye), 0.), 4.);
+    #ifdef WATER
+      s = smoothstep(.35, 1., s) * .5; // a few sparks, not a sheet of them
+    #endif
     color += uSunColor * s * gloss * shade * day * 1.4 + uAir * fr * gloss * .75 * (day * .8 + .2);
   }
   #ifdef RIM

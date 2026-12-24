@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import { AROUND, wayRound } from '../rules/the-map-is-the-world-unrolled.js';
 import { landPaint } from '../drawing/land-shader.js';
 import { lodgeNear } from '../letters/where-the-doors-face.js';
-import { bankDistance, groundHeight, roadDistance } from '../world/ground.js';
+import { RAIL_WAY } from '../routes/canal-rail-and-ropes.js';
+import { bankDistance, groundHeight, plannedRoadDistance } from '../world/ground.js';
 import { hashPair } from '../world/seeded-random.js';
 import { CROP_SHAPES } from './crop-shapes.js';
 import { pullIn } from './lay-out-fields.js';
@@ -37,6 +38,7 @@ function plantField(field, houses) {
   const gap = sheaves ? 7.5 : 4.4;
   const corners = pullIn(field.corners, 4);
   const near = houses.filter((house) => Math.hypot(house.around - field.middle[0], house.along - field.middle[1]) < 90);
+  const rails = RAIL_WAY.line.filter(([a, l]) => Math.hypot(a - field.middle[0], l - field.middle[1]) < 90);
   const [sin, cos] = [Math.sin(field.turn), Math.cos(field.turn)];
   const plants = [];
   for (let row = 0; row * gap < 180; row++) {
@@ -49,7 +51,7 @@ function plantField(field, houses) {
         const y = field.middle[1] + u * sin - v * cos;
         if (!insideField(corners, x, y)) continue;
         const flat = ((x % AROUND) + AROUND) % AROUND;
-        if (roadDistance(flat, y) < 1.6 || bankDistance(flat, y).best > -4 || lodgeNear(flat, y)) continue;
+        if (plannedRoadDistance(flat, y) < 1.6 || rails.some(([a, l]) => Math.hypot(a - flat, l - y) < 4) || bankDistance(flat, y).best > -4 || lodgeNear(flat, y)) continue;
         if (near.some((house) => Math.hypot(house.around - x, house.along - y) < 8 * house.scale)) continue;
         plants.push({ kind, color, around: flat, along: y, height: groundHeight(flat, y), size: 0.85 + chance * 0.4, turn: kind === 'vine' ? -field.turn : chance * 40 });
       }
