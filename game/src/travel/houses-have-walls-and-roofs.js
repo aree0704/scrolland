@@ -38,6 +38,23 @@ export function asSolid(house) {
   return { around: house.around, along: house.along, reach, top: house.height + form.eaves * house.scale, house, form, sin: Math.sin(house.turn), cos: Math.cos(house.turn) };
 }
 
+/** A plain block that stands square to the land: half its size across and along, from its lowest height to its eaves. */
+export function asBlock({ around, along, half, from = -Infinity, top, roof = null }) {
+  return { around, along, reach: Math.hypot(...half) + 1, from, top, house: { scale: 1, height: 0 }, form: { half, at: [0, 0], eaves: top, roof }, sin: 0, cos: 1 };
+}
+
+/** A low stone base with steps all round it: nothing stops you, you walk up on to it. */
+export function asPlinth({ around, along, foot, half, high, isRound = false }) {
+  return { around, along, reach: Math.hypot(...half) + 1, plinth: { foot, half, high, isRound } };
+}
+
+/** How high the steps of a base are at a place, or null beside it. */
+function stepsUnder({ around: middle, along: line, plinth: { foot, half, high, isRound } }, around, along) {
+  const [x, z] = [Math.abs(wayRound(middle, around)), Math.abs(along - line)];
+  const inwards = isRound ? half[0] - Math.hypot(x, z) : Math.min(half[0] - x, half[1] - z);
+  return inwards < -0.6 ? null : foot + Math.min(high, (inwards + 0.6) * 1.1);
+}
+
 /** Where a place lies beside a house, in the house's own metres: x to its right hand, z out of its front door. */
 function besideIt(solid, around, along) {
   const across = wayRound(solid.around, around) / solid.house.scale;
@@ -47,6 +64,8 @@ function besideIt(solid, around, along) {
 
 /** The height of the roof over a place on the land, or null where there is none. */
 export function roofOver(solid, around, along) {
+  if (solid.plinth) return stepsUnder(solid, around, along);
+  if (!solid.form?.roof) return null;
   const { eaves, roof, at } = solid.form;
   const [x, z] = besideIt(solid, around, along);
   const round = roof.form === 'cone';

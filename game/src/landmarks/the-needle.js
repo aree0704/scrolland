@@ -22,7 +22,8 @@ export function buildTheNeedle() {
     kit.ring(4.9, 0.22, { at: [0, 93.4, 0], turn: [Math.PI / 2, 0, 0], paint: '#fffaf0' });
     for (let n = 0; n < 12; n++) kit.pillar(0.14, 0.14, 1.5, { at: [Math.cos(n * 0.5236) * 4.9, 92, Math.sin(n * 0.5236) * 4.9], paint: '#fffaf0', sides: 5 });
     for (let n = 0; n < 4; n++) {
-      const turn = (n * Math.PI) / 2;
+      // between the four winds, where no road comes in
+      const turn = (n * Math.PI) / 2 + Math.PI / 4;
       kit.group({ at: [Math.sin(turn) * 71, 0, Math.cos(turn) * 71], turn: [0, turn, 0] }, () => {
         kit.box(5, 7, 5, { paint: '#e9e1ca', foot: 0.25 });
         kit.turned([[3.6, 0], [0.1, 6]], { at: [0, 7, 0], turn: [0, Math.PI / 4, 0], paint: n === 2 ? '#c8933f' : '#5f7687', sides: 4, flat: true });

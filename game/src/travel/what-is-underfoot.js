@@ -83,14 +83,14 @@ const STEEPEST_TILES = 0.75;
 
 /** Puts a roof underfoot where one is just below: { height, surface, slopes } in out are changed. */
 export function orARoof(walls, around, along, height, out) {
-  const roof = walls.roofOver(around, along);
-  if (roof === null || roof <= out.height || roof > height + STEP_UP) return out;
-  const steep = (one, two) => ((one ?? roof) - (two ?? roof)) / 0.8;
-  out.height = roof;
-  out.surface = 'roof';
+  const roof = walls.roofAt(around, along, height + STEP_UP);
+  if (!roof || roof.height <= out.height) return out;
+  const beside = (x, z) => walls.roofAt(around + x, along + z, height + STEP_UP + 1)?.height ?? roof.height;
+  out.height = roof.height;
+  out.surface = roof.isStone ? 'stone' : 'roof';
   out.wet = false;
-  out.around = steep(walls.roofOver(around + 0.4, along), walls.roofOver(around - 0.4, along));
-  out.along = steep(walls.roofOver(around, along + 0.4), walls.roofOver(around, along - 0.4));
+  out.around = (beside(0.4, 0) - beside(-0.4, 0)) / 0.8;
+  out.along = (beside(0, 0.4) - beside(0, -0.4)) / 0.8;
   const less = Math.min(1, STEEPEST_TILES / (Math.hypot(out.around, out.along) || 1));
   out.around *= less;
   out.along *= less;

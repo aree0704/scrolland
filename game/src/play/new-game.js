@@ -1,30 +1,14 @@
 // Sets out a new day on the land: the rider at the post office, the first letters, the lamp, and nothing changed yet.
 import { AROUND, straightAcross, wayRound } from '../rules/the-map-is-the-world-unrolled.js';
 import { howFar, isOpenNow } from '../rules/a-delivery-changes-the-map-for-good.js';
-import { STALLS } from '../districts/where-the-markets-stand.js';
 import { LANDMARKS, topHeight } from '../landmarks/landmark-list.js';
 import { FIRST_LETTERS } from '../letters/letter-list.js';
-import { DOORS } from '../letters/where-the-doors-face.js';
 import { CANAL_WAYS, RAIL_WAY, ROPES, wayNeeds } from '../routes/canal-rail-and-ropes.js';
 import { findTheWay, openRoads } from '../routes/find-the-way.js';
-import { asSolid } from '../travel/houses-have-walls-and-roofs.js';
 import { newRider } from '../travel/move-the-rider.js';
 import { Walls } from '../travel/walls-that-stop-you.js';
+import { everythingSolid } from '../travel/what-is-solid-on-the-land.js';
 import { groundHeight } from '../world/ground.js';
-
-const FOOT_REACH = { hill: 4.8, crane: 0, mill: 22, bridge: 0, quill: 19.5, pear: 15, needle: 8.4, viaduct: 0 };
-
-/** Everything a rider can run into: houses, landmark feet, tree trunks are left out so that woods can be ridden through. */
-function solidThings(houses) {
-  const solids = houses.map(asSolid);
-  for (const mark of LANDMARKS) if (FOOT_REACH[mark.id]) solids.push({ around: mark.around, along: mark.along, reach: FOOT_REACH[mark.id], top: topHeight(mark) - 2.5 });
-  for (const around of [1120, 480]) for (const x of [-24, -8, 8, 24]) solids.push({ around: around + x, along: 1180, reach: 4.6, top: 150 });
-  for (const x of [-22, 22]) for (const z of [-9, 9]) solids.push({ around: 958 + x, along: 330 + z, reach: 3.6, top: 60 });
-  for (const { lodge } of DOORS) if (lodge) solids.push({ around: lodge.around, along: lodge.along, reach: 1.7, top: groundHeight(lodge.around, lodge.along) + 4 });
-  for (const { around, along } of STALLS) solids.push({ around, along, reach: 1.5, top: groundHeight(around, along) + 3 });
-  solids.push({ around: 10, along: 27, reach: 7.5, top: 14 });
-  return solids;
-}
 
 /** The last stretch from the end of the road to the thing itself, over open ground, so that the red line leaves nobody short. */
 function onToTheVeryPlace(way, { around, along }) {
@@ -75,7 +59,7 @@ export function newGame({ houses = [], saved = null } = {}) {
     land,
     lamp: { along: 520, way: 1 },
     discovery: { read: [], found: [], climbed: [], heard: [], told: [], gaze: 0, gazeAt: null },
-    walls: new Walls(solidThings(houses)),
+    walls: new Walls(everythingSolid(houses)),
     tools: wayTools(land),
     options: [],
     choice: 'road',

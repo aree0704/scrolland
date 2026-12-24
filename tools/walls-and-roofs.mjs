@@ -5,7 +5,8 @@ import { placeHouses } from '../game/src/districts/place-houses.js';
 import { idle } from '../game/src/play/autopilot.js';
 import { newGame } from '../game/src/play/new-game.js';
 import { stepTheGame } from '../game/src/play/step-the-game.js';
-import { wayRound } from '../game/src/rules/the-map-is-the-world-unrolled.js';
+import { ROAD_LINES } from '../game/src/roads/road-curves.js';
+import { AROUND, wayRound } from '../game/src/rules/the-map-is-the-world-unrolled.js';
 import { groundHeight } from '../game/src/world/ground.js';
 
 const STEP = 1 / 60;
@@ -57,6 +58,19 @@ houses.forEach((house, n) => {
   else say(house, 'never comes down from the roof');
 });
 
+// nothing solid may stand on a road: asked at the middle of every road and near both its edges
+const { walls } = newGame({ houses });
+let asked = 0;
+for (const road of ROAD_LINES) road.line.forEach(([around, along], n) => {
+  const [a, l] = road.line[n + 1] ?? road.line[n - 1];
+  const long = Math.hypot(a - around, l - along) || 1;
+  for (const side of [-0.3, 0, 0.3].map((share) => share * road.width)) {
+    const place = [around + ((l - along) / long) * side, along - ((a - around) / long) * side];
+    asked++;
+    if (walls.isInside(((place[0] % AROUND) + AROUND) % AROUND, place[1], road.heights[n] + 0.3, 0.5)) faults.push(`something stands on ${road.id} at ${place.map((x) => x.toFixed(0))}`);
+  }
+});
+console.log(`${asked} places on ${ROAD_LINES.length} roads asked for things that stand in the way`);
 console.log(`${count.stopped} of ${count.runs} runs end outside the walls; ${count.onRoof} of ${count.drops} drops land on the roof, ${count.down} ride down again, the longest in ${count.longest.toFixed(1)} s; longest step ${count.jump.toFixed(2)} m`);
 for (const line of faults.slice(0, 12)) console.log(`  ${line}`);
 console.log(faults.length ? `FAIL: ${faults.length} faults` : 'PASS: the houses are as solid as they look');

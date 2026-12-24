@@ -42,6 +42,7 @@ export class Walls {
 
   /** How a thing is left from a place, or null when the place is outside it or over it. */
   wayOut(solid, around, along, height, room) {
+    if (solid.plinth || height < solid.from) return null;
     if (!solid.form) return height > solid.top ? null : wayOutOfARound(solid, around, along, room);
     if (height > solid.top - ONTO_THE_ROOF && height > (roofOver(solid, around, along) ?? 0) - ONTO_THE_ROOF * 2) return null;
     return wayOutOf(solid, around, along, room);
@@ -52,12 +53,12 @@ export class Walls {
     return this.near(around, along).some((solid) => this.wayOut(solid, around, along, height, room));
   }
 
-  /** The highest roof over a place, or null. */
-  roofOver(around, along) {
+  /** The highest roof or stone step at a place that is no higher than `below`: { height, isStone }, or null. */
+  roofAt(around, along, below = Infinity) {
     let best = null;
     for (const solid of this.near(around, along)) {
-      const height = solid.form ? roofOver(solid, around, along) : null;
-      if (height !== null && (best === null || height > best)) best = height;
+      const height = roofOver(solid, around, along);
+      if (height !== null && height <= below && height > (best?.height ?? -Infinity)) best = { height, isStone: Boolean(solid.plinth) };
     }
     return best;
   }

@@ -13,7 +13,7 @@ export const POST_OFFICE = { around: 10, along: 32 };
 /** The ladder of each landmark, with the place you step off at the top and at the foot. */
 export const LADDERS = LANDMARKS.map((mark) => {
   const [around, along] = mark.ladder;
-  const from = mark.id === 'bridge' ? 14 : groundHeight(around, along);
+  const from = mark.id === 'bridge' ? 14 : groundHeight(around, along) + (mark.base ?? 0);
   // where the ladder is at each height: it leans on its landmark
   const way = (mark.climb ?? []).map(([up, before]) => [mark.foot + up, mark.along - before]);
   if (way.length) way[0] = [from, along];
