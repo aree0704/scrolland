@@ -8,6 +8,7 @@ import { serveFolder } from './serve-folder.mjs';
 const here = fileURLToPath(new URL('..', import.meta.url));
 const server = await serveFolder(join(here, 'game'));
 const browser = await openBrowser({ width: 1280, height: 800 });
+const plain = await openBrowser({ width: 1280, height: 800 });
 let wrong = 0;
 const check = (words, isGood, detail = '') => {
   console.log(`${isGood ? 'ok  ' : 'FAIL'} ${words}${detail === '' ? '' : `: ${detail}`}`);
@@ -81,7 +82,20 @@ try {
   const fresh = await look();
   check('nothing is left of the old day', fresh.delivered.length === 0 && fresh.roads.length === 0 && fresh.stamps === 0 && fresh.name === 'HARE', JSON.stringify([fresh.delivered, fresh.roads, fresh.stamps, fresh.name]));
   check('no error in the console', browser.problems.length === 0, browser.problems.slice(0, 2).join(' | ').slice(0, 300));
+
+  // the graphics card forgets the picture for a moment
+  await browser.evaluate("(() => { scrolland.day.game.post.delivered = ['forester']; scrolland.isOld = true; const lose = document.getElementById('land').getContext('webgl2').getExtension('WEBGL_lose_context'); lose.loseContext(); setTimeout(() => lose.restoreContext(), 300); })()");
+  await pause(1500);
+  await browser.waitFor("window.scrolland && !scrolland.isOld && document.documentElement.dataset.ready === 'yes'", 60000);
+  check('a lost picture opens again with the day kept', (await pressTheMainButton()) === 'CARRY ON');
+
+  // another browser, one that cannot draw in three dimensions
+  await plain.call('Page.addScriptToEvaluateOnNewDocument', { source: 'HTMLCanvasElement.prototype.getContext = ((old) => function (kind, ...rest) { return /webgl/.test(kind) ? null : old.call(this, kind, ...rest); })(HTMLCanvasElement.prototype.getContext);' });
+  await plain.goto(`${server.url}/index.html`);
+  await plain.waitFor("document.body.textContent.includes('THE MAP WILL NOT UNROLL')", 30000);
+  check('without WebGL the page says why', await plain.evaluate("document.body.textContent.includes('WebGL 2')"));
 } finally {
+  await plain.close();
   await browser.close();
   server.close();
 }

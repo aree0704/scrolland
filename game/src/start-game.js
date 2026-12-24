@@ -33,6 +33,7 @@ import { PrintedPage } from './hud/print-the-page.js';
 import { countsInShort, countTheLeaps } from './hud/true-counts.js';
 import { playToTheMoment } from './shot-mode/play-to-the-moment.js';
 import { TitlePage } from './title/title-page.js';
+import { openAgainWhenThePictureIsLost, sayWhyItCannotStart } from './title/when-it-cannot-start.js';
 import { buildTheWorld } from './world/build-the-world.js';
 
 const TITLE = 'SCROLLAND: the world is a rolled-up map, look up and pick your road';
@@ -48,6 +49,7 @@ async function startTheGame() {
   const title = new TitlePage(screen);
   const stage = openTheStage(surface, { still: Boolean(shot) });
   stage.resize();
+  openAgainWhenThePictureIsLost(surface);
   const world = await buildTheWorld(stage, (text) => title.tell(text));
   const day = new TheDay(stage, world, new PrintedPage(screen, world));
   window.scrolland = { day, restage: (name, wishes) => playToTheMoment(day, name, wishes) };
@@ -58,4 +60,7 @@ async function startTheGame() {
   document.documentElement.dataset.ready = 'yes';
 }
 
-startTheGame();
+startTheGame().catch((error) => {
+  sayWhyItCannotStart(document.getElementById('screen'), error);
+  console.error(error);
+});
