@@ -8,8 +8,8 @@ import { gooseHead, hareEar, hareHead } from './carrier-heads.js';
 import { BIKE, crank, frame, satchel, steering, wheel } from './red-bicycle.js';
 
 const LOOKS = {
-  hare: { coat: '#2a4a80', coatTop: '#355a98', collar: '#e0261c', fur: '#fbf3e2', trousers: '#5a5148', bike: '#e0261c', edge: '#e0261c' },
-  goose: { coat: '#1f7f7c', coatTop: '#36a09a', collar: '#f3c23c', fur: '#ef8a24', trousers: '#4a4f5c', bike: '#1f7f7c', edge: '#1f7f7c' },
+  hare: { coat: '#2a4a80', coatTop: '#355a98', collar: '#e0261c', fur: '#fbf3e2', trousers: '#5a5148', bike: '#e0261c', panels: ['#fdf5e0', '#efdcb2', '#fdf5e0', '#efdcb2', '#e0261c'] },
+  goose: { coat: '#1f7f7c', coatTop: '#36a09a', collar: '#f3c23c', fur: '#ef8a24', trousers: '#4a4f5c', bike: '#1f7f7c', panels: ['#fffaf0', '#2f9a95', '#fffaf0', '#2f9a95', '#fffaf0'] },
 };
 const spot = { x: 0, y: 0, z: 0 };
 const from = new THREE.Vector3();
@@ -43,7 +43,7 @@ export class LetterCarrier {
     const common = { bend: 'actor', vertexColors: true, uniforms: { uOrigin: this.origin, uActorAt: this.actorAt, uActorTurn: this.actorTurn } };
     const cloth = landPaint({ ...common, defines: { RIM: '0.5' } });
     const shiny = landPaint({ ...common, gloss: 0.55, defines: { RIM: '0.35' } });
-    const sheet = landPaint({ ...common, side: THREE.DoubleSide, glow: 0.3, glowColor: '#fff0d8', defines: { SOFT: 1, THIN: 1, RIM: '0.3' } });
+    const sheet = landPaint({ ...common, side: THREE.DoubleSide, glow: 0.46, glowColor: '#fff0d8', defines: { SOFT: 1, THIN: 1, RIM: '0.3' } });
     const plain = (color) => landPaint({ ...common, vertexColors: false, color, defines: { RIM: '0.5' } });
     const mesh = (geometry, paint = cloth) => {
       const part = new THREE.Mesh(geometry, paint);
@@ -103,7 +103,7 @@ export class LetterCarrier {
     for (const leg of this.legs) this.tilt.add(leg.thigh, leg.shin, leg.joint, leg.foot);
     for (const arm of this.arms) this.tilt.add(arm.upper, arm.lower, arm.joint, arm.hand);
 
-    this.wings = [-1, 1].map((side) => new CanvasWing(side, sheet, plain('#8a5a34'), '#fbf1d8', look.edge));
+    this.wings = [-1, 1].map((side) => new CanvasWing(side, sheet, plain('#8a5a34'), look.panels));
     this.wingRoot = new THREE.Group();
     this.wingRoot.position.set(0, 1.62, 0.5);
     this.wingRoot.add(...this.wings.map((wing) => wing.group));

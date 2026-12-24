@@ -1,31 +1,32 @@
-// The canvas wings that unfold from the bicycle: five ribs a side with cloth between them, opened and shut like a fan.
+// The canvas wings that unfold from the bicycle: six ribs a side with sewn panels between them, opened and shut like a fan.
 import * as THREE from 'three';
 
 const RIBS = 6;
 const CHORD = 4;
+const PANELS = RIBS - 1;
 
-/** One wing as a soft sheet whose corners are worked out again for every amount of opening. */
+/** One wing: each panel is its own piece of cloth, so that its colour stops at the seam. */
 export class CanvasWing {
-  constructor(side, paint, ribPaint, cloth = '#fbf1d8', edge = '#e0261c') {
+  /** panels: the colours of the cloth from the shoulder to the tip. */
+  constructor(side, paint, ribPaint, panels) {
     this.side = side;
-    const count = RIBS * (CHORD + 1);
+    this.points = new Float32Array(RIBS * (CHORD + 1) * 3);
+    const count = PANELS * 2 * (CHORD + 1);
     this.position = new Float32Array(count * 3);
     const color = new Float32Array(count * 4);
-    const light = new THREE.Color(cloth);
-    const trim = new THREE.Color(edge);
-    for (let r = 0; r < RIBS; r++) {
-      for (let c = 0; c <= CHORD; c++) {
-        const tone = c === CHORD || r === RIBS - 1 ? trim : light;
-        // every other rib shows through the cloth, so that the sheet reads as stretched canvas
-        const dark = (r % 2 ? 0.74 : 0.96) - c * 0.02;
-        color.set([tone.r * dark, tone.g * dark, tone.b * dark, 1], (r * (CHORD + 1) + c) * 4);
-      }
-    }
     const index = [];
-    for (let r = 0; r < RIBS - 1; r++) for (let c = 0; c < CHORD; c++) {
-      const a = r * (CHORD + 1) + c;
-      const b = a + CHORD + 1;
-      index.push(a, b, b + 1, a, b + 1, a + 1);
+    for (let p = 0; p < PANELS; p++) {
+      const cloth = new THREE.Color(panels[p % panels.length]);
+      for (let end = 0; end < 2; end++) for (let c = 0; c <= CHORD; c++) {
+        // the rib shows through the cloth, and the cloth is darker towards its trailing edge
+        const tone = (end ? 0.9 : 1) - c * 0.035;
+        color.set([cloth.r * tone, cloth.g * tone, cloth.b * tone, 1], ((p * 2 + end) * (CHORD + 1) + c) * 4);
+      }
+      for (let c = 0; c < CHORD; c++) {
+        const a = p * 2 * (CHORD + 1) + c;
+        const b = a + CHORD + 1;
+        index.push(a, b, b + 1, a, b + 1, a + 1);
+      }
     }
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.BufferAttribute(this.position, 3));
@@ -49,7 +50,8 @@ export class CanvasWing {
 
   /** open 0..1; lift raises the tips; billow fills the cloth; time gives it a flutter. */
   shape(open, lift, billow, time) {
-    const { side, position } = this;
+    const { side, points, position } = this;
+    const row = (CHORD + 1) * 3;
     for (let r = 0; r < RIBS; r++) {
       const t = r / (RIBS - 1);
       // folded, the ribs lie together in a short roll beside the rack
@@ -65,12 +67,10 @@ export class CanvasWing {
         const x = side * (0.18 + reach);
         const y = rise + belly + flutter + Math.sin(fan) * u * long * (open < 0.5 ? 1 : 0.3);
         const z = back - 0.62 * open + u * long * Math.cos(fan * 0.72);
-        position.set([x, y, z], (r * (CHORD + 1) + c) * 3);
+        points.set([x, y, z], r * row + c * 3);
       }
-      const first = r * (CHORD + 1) * 3;
-      const last = (r * (CHORD + 1) + CHORD) * 3;
-      this.a.fromArray(position, first);
-      this.b.fromArray(position, last);
+      this.a.fromArray(points, r * row);
+      this.b.fromArray(points, r * row + CHORD * 3);
       const rib = this.ribs[r];
       rib.position.copy(this.a).add(this.b).multiplyScalar(0.5);
       rib.position.y -= 0.03;
@@ -78,6 +78,7 @@ export class CanvasWing {
       rib.quaternion.setFromUnitVectors(this.up, this.b.normalize());
       rib.scale.set(1, long3, 1);
     }
+    for (let p = 0; p < PANELS; p++) position.set(points.subarray(p * row, (p + 2) * row), p * 2 * row);
     this.mesh.geometry.attributes.position.needsUpdate = true;
     this.mesh.geometry.computeVertexNormals();
   }

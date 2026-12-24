@@ -79,7 +79,7 @@ export const MOMENTS = {
     game.askAgain = 0;
     playOn(rideOn, null, 0.1);
     game.time = Math.max(game.time, 20);
-    gooseBeside(day, { right: wish('gx', 2.4), ahead: wish('gz', 4.8), high: wish('gy', 3.3), heading: wish('gh', -2.7), up: 4, bank: wish('gb', -0.2) });
+    gooseBeside(day, { right: wish('gx', 2.65), ahead: wish('gz', 4.6), high: wish('gy', 3.15), heading: wish('gh', -2.85), up: 4, bank: wish('gb', 0.18) });
     day.gooseHead = wish('ghead', 0.5);
     quiet();
   },
