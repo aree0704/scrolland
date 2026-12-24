@@ -44,7 +44,28 @@ function groundSquare(ci, cj) {
   geometry.setAttribute('normal', new THREE.BufferAttribute(normal, 3));
   geometry.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(count * 2), 2));
   geometry.setIndex(new THREE.BufferAttribute(index, 1));
-  return { geometry, top };
+  // the same points with every second one left out, except along the edges, where squares must meet exactly
+  const plain = new THREE.BufferGeometry();
+  for (const name of ['position', 'normal', 'uv']) plain.setAttribute(name, geometry.attributes[name]);
+  plain.setIndex(coarseIndex());
+  return { geometry, plain, top };
+}
+
+let coarse = null;
+function coarseIndex() {
+  if (coarse) return coarse;
+  const index = [];
+  const point = (i, j) => j * (CELLS + 1) + i;
+  const cell = (i, j, step) => index.push(point(i, j), point(i + step, j), point(i + step, j + step), point(i, j), point(i + step, j + step), point(i, j + step));
+  for (let j = 0; j < CELLS; j += 2) {
+    for (let i = 0; i < CELLS; i += 2) {
+      const isEdge = i === 0 || j === 0 || i === CELLS - 2 || j === CELLS - 2;
+      if (isEdge) for (const [x, y] of [[0, 0], [1, 0], [0, 1], [1, 1]]) cell(i + x, j + y, 1);
+      else cell(i, j, 2);
+    }
+  }
+  coarse = new THREE.BufferAttribute(new Uint16Array(index), 1);
+  return coarse;
 }
 
 /** Still water: a flat sheet wherever the banks say so, with its depth kept in the colour. */
@@ -100,9 +121,10 @@ export function buildTheLand(pieces, landTexture) {
   const water = landPaint({ vertexColors: true, defines: { WATER: 1 }, printed: true });
   for (let cj = 0; cj < ALONG / SQUARE; cj++) {
     for (let ci = 0; ci < AROUND / SQUARE; ci++) {
-      const { geometry, top } = groundSquare(ci, cj);
+      const { geometry, plain, top } = groundSquare(ci, cj);
       const middle = [(ci + 0.5) * SQUARE, (cj + 0.5) * SQUARE];
-      pieces.add(new THREE.Mesh(geometry, paint), ...middle, 118 + top * 0.6, { height: top / 2 });
+      pieces.add(new THREE.Mesh(geometry, paint), ...middle, 118 + top * 0.6, { height: top / 2, far: 230 });
+      pieces.add(new THREE.Mesh(plain, paint), ...middle, 118 + top * 0.6, { height: top / 2, close: 230 });
       const wet = waterSquare(ci, cj, ['estuary', 'pond']);
       if (wet) pieces.add(new THREE.Mesh(wet, water), ...middle, 118, { height: 0, shadow: false });
     }

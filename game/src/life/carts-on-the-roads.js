@@ -58,7 +58,8 @@ export function sendOutTheCarts(stage) {
     count: carts.length,
     roll(time, centre) {
       for (const { mesh, list } of meshes) {
-        list.forEach((one, n) => {
+        let n = 0;
+        for (const one of list) {
           const { line, heights } = one.road;
           const last = line.length - 2;
           const run = (one.at * last * 2 + Math.max(0, time) * one.pace) % (last * 2);
@@ -75,9 +76,14 @@ export function sendOutTheCarts(stage) {
           turn.setFromEuler(tip.set(lean, -facing, Math.sin(time * 5 + n) * 0.012));
           const flat = ((a % AROUND) + AROUND) % AROUND;
           const height = heights[i] + (heights[i + 1] - heights[i]) * t + 0.1;
-          matrix.compose(new THREE.Vector3(stage.nearCopy(flat, centre), height, -l), turn, new THREE.Vector3().setScalar(stage.tooClose(flat, height, l, 5.5) ? 0.001 : 1.15));
+          const away = stage.fromEye(flat, height, l);
+          if (away > 300) continue;
+          matrix.compose(new THREE.Vector3(stage.nearCopy(flat, centre), height, -l), turn, new THREE.Vector3().setScalar(away < 5.5 ? 0.001 : 1.15));
           mesh.setMatrixAt(n, matrix);
-        });
+          n++;
+        }
+        mesh.count = n;
+        mesh.visible = n > 0;
         mesh.instanceMatrix.needsUpdate = true;
       }
     },

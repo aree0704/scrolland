@@ -18,6 +18,7 @@ const COATS = {
 };
 const STANDS = { heron: '#e9a23a', magpie: '#3a3f4a' };
 const WALKERS = 11;
+const SEEN_FROM = 210;
 const BANKS = [
   ['magpie', 124, 1], ['magpie', 127.4, 1], ['ram', 133, -1], ['magpie', 178, 1], ['pig', 440, 1], ['pig', 452, 1], ['badger', 446, -1],
   ['heron', 772, 1], ['heron', 784, 1], ['hare', 758, -1], ['mole', 1090, 1], ['otter', 1010, -1], ['otter', 1018, -1], ['mole', 1108, 1],
@@ -85,7 +86,9 @@ export function bringThePeople(stage) {
     count: Object.values(crowd).reduce((sum, list) => sum + list.length, 0),
     live(game, time, centre) {
       for (const { list, body, arms } of meshes) {
-        list.forEach((one, n) => {
+        // only those who can be made out are handed on to be drawn
+        let n = -1;
+        for (const one of list) {
           let wave = 0;
           let step = 0;
           let { around, along } = one;
@@ -114,11 +117,14 @@ export function bringThePeople(stage) {
             wave = waits || toRider < 14 ? 1 : 0;
           }
           const flat = ((around % AROUND) + AROUND) % AROUND;
+          const height = groundHeight(flat, along);
+          const away = stage.fromEye(flat, height, along);
+          if (away > SEEN_FROM) continue;
+          n++;
           const bob = step ? Math.abs(Math.sin(step)) * 0.09 : Math.sin(time * 2 + one.phase) * 0.015 + wave * Math.abs(Math.sin(time * 5 + one.phase)) * 0.1;
           tip.set(0, -facing, step ? Math.sin(step) * 0.07 : 0);
           turn.setFromEuler(tip);
-          const height = groundHeight(flat, along);
-          const ducks = stage.tooClose(flat, height, along, 4.2);
+          const ducks = away < 4.2;
           matrix.compose(spot.set(stage.nearCopy(flat, centre), height + 0.12 + bob, -along), turn, size.setScalar(ducks ? 0.001 : one.size));
           body.setMatrixAt(n, matrix);
           for (const side of [-1, 1]) {
@@ -128,7 +134,10 @@ export function bringThePeople(stage) {
             limb.makeRotationFromEuler(tip).setPosition(side * 0.27, 0.98, 0);
             arms.setMatrixAt(n * 2 + (side > 0 ? 1 : 0), limb.premultiply(matrix));
           }
-        });
+        }
+        body.count = n + 1;
+        arms.count = body.count * 2;
+        body.visible = arms.visible = body.count > 0;
         body.instanceMatrix.needsUpdate = true;
         arms.instanceMatrix.needsUpdate = true;
       }

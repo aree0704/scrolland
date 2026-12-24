@@ -51,9 +51,12 @@ export function openTheStage(canvas, { still = false } = {}) {
   stage.nearCopy = (around, centre) => centre + wayRound(((centre % AROUND) + AROUND) % AROUND, around);
 
   /** Is a thing so near the eye that it would fill the picture? Such things duck. */
-  stage.tooClose = (around, height, along, reach) => {
+  stage.tooClose = (around, height, along, reach) => stage.fromEye(around, height, along) < reach;
+
+  /** Metres from the eye to a place as it is bent now. */
+  stage.fromEye = (around, height, along) => {
     rollTheMapIntoATube(around, height + 1, along, stage.roll, stage.middle, spot);
-    return Math.hypot(spot.x - camera.position.x, spot.y - camera.position.y, spot.z - camera.position.z) < reach;
+    return Math.hypot(spot.x - camera.position.x, spot.y - camera.position.y, spot.z - camera.position.z);
   };
 
   /** Draws one frame through the stage camera; focus is where the sharp shadows are needed. */
