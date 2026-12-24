@@ -12,7 +12,7 @@ export class KeyboardAndMouse {
     this.held = new Set();
     this.pressed = new Set();
     this.look = { yaw: 0, pitch: 0, idle: 9 };
-    this.drag = { x: 0, y: 0, wheel: 0, down: false };
+    this.drag = { x: 0, y: 0, wheel: 0, far: 0, down: false };
     window.addEventListener('keydown', (event) => {
       // reloading, searching and closing stay with the browser
       if (event.ctrlKey || event.metaKey || event.altKey) {
@@ -32,13 +32,22 @@ export class KeyboardAndMouse {
     });
     window.addEventListener('keyup', (event) => this.held.delete(HELD[event.code]));
     window.addEventListener('blur', () => this.held.clear());
+    this.surface = surface;
+    this.finger = null;
+    this.isOnTheMap = false;
     surface.addEventListener('mousedown', () => {
       this.drag.down = true;
-      if (!document.pointerLockElement && options.lockMouse) this.askForTheMouse(surface);
+      this.drag.far = 0;
+      if (!document.pointerLockElement && options.lockMouse && !this.isOnTheMap) this.askForTheMouse(surface);
     });
-    window.addEventListener('mouseup', () => { this.drag.down = false; });
+    window.addEventListener('mouseup', (event) => {
+      // on the open map a press that does not drag it along points at a place
+      if (this.isOnTheMap && this.drag.down && this.drag.far < 6) this.finger = { x: event.clientX, y: event.clientY };
+      this.drag.down = false;
+    });
     window.addEventListener('mousemove', (event) => {
       if (document.pointerLockElement !== surface && !this.drag.down) return;
+      this.drag.far += Math.abs(event.movementX) + Math.abs(event.movementY);
       this.drag.x += event.movementX;
       this.drag.y += event.movementY;
     });
@@ -52,6 +61,24 @@ export class KeyboardAndMouse {
     } catch {
       // dragging does as well
     }
+  }
+
+  /** Over the open map the mouse is a finger to point with; rolled up again, the ride takes it back if it had it. */
+  pointOnTheMap(isOnTheMap) {
+    this.isOnTheMap = isOnTheMap;
+    this.finger = null;
+    this.surface.style.cursor = isOnTheMap ? 'crosshair' : '';
+    if (isOnTheMap) {
+      this.hadTheMouse = document.pointerLockElement === this.surface;
+      if (this.hadTheMouse) document.exitPointerLock();
+    } else if (this.hadTheMouse) this.askForTheMouse(this.surface);
+  }
+
+  /** The place on the page that was pointed at since the last time it was asked, or null. */
+  tookTheFinger() {
+    const { finger } = this;
+    this.finger = null;
+    return finger;
   }
 
   /** Was this pressed since the last time it was asked? */

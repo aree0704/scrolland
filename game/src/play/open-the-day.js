@@ -84,12 +84,13 @@ export function openTheDay(day, title, surface, screen) {
   window.addEventListener('resize', day.stage.resize);
   window.addEventListener('beforeunload', () => { if (isPlaying) save(); });
   // the browser itself takes the first Escape to let go of the mouse: that is a wish to pause as well
-  document.addEventListener('pointerlockchange', () => { if (isPlaying && !document.pointerLockElement && !pause.isOpen) halt(true); });
+  document.addEventListener('pointerlockchange', () => { if (isPlaying && !document.pointerLockElement && !pause.isOpen && !day.map.wanted) halt(true); });
 
   const turnThePage = () => {
     if (input.took('pause')) halt(!pause.isOpen);
     if (!pause.isOpen && input.took('map')) {
       day.map.wanted = !day.map.wanted;
+      input.pointOnTheMap(day.map.wanted);
       Object.assign(day.mapLook, { across: 0, along: 0, near: 0 });
     }
   };
@@ -122,6 +123,8 @@ export function openTheDay(day, title, surface, screen) {
       if (day.map.open > 0) readTheMap();
       input.drag.wheel = 0;
       const controls = input.read(rider, day.camera.frame.yaw, seconds);
+      const finger = input.tookTheFinger();
+      if (finger && day.map.open > 0.97) controls.finger = day.camera.placeUnder(finger.x, finger.y);
       Object.assign(day.look, input.cameraLook());
       day.play(controls, seconds);
       if (['bike', 'walk'].includes(rider.mode)) day.game.lastRoad = { around: rider.around, along: rider.along, height: rider.height, heading: rider.heading };

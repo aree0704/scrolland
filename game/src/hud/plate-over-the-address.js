@@ -1,5 +1,6 @@
 // One plate that hangs at the next address, wherever it is on the land: how far through the air, and over whose head.
 import { RADIUS, straightAcross, wayRound } from '../rules/the-map-is-the-world-unrolled.js';
+import { whereYouAreBound } from '../rules/plant-your-own-flag.js';
 import { whereItHangs } from '../rules/the-next-address-is-overhead.js';
 import { groundHeight } from '../world/ground.js';
 import { LETTERS } from '../letters/letter-list.js';
@@ -14,19 +15,21 @@ export class PlateOverTheAddress {
   }
 
   update(game, camera, isMapOpen) {
-    const letter = LETTERS[game.post.inHand];
+    const bound = whereYouAreBound(game, LETTERS);
     const { rider } = game;
-    if (!letter || isMapOpen) return show(this.plate, false);
-    const height = groundHeight(letter.around, letter.along);
-    const away = straightAcross({ ...rider }, { around: letter.around, along: letter.along, height });
+    if (!bound || isMapOpen) return show(this.plate, false);
+    const { around, along } = bound;
+    const height = bound.height ?? groundHeight(around, along);
+    const away = straightAcross({ ...rider }, { around, along, height });
     if (away < 16) return show(this.plate, false);
     show(this.plate, true);
-    const turn = (wayRound(rider.around, letter.around) / RADIUS) * (180 / Math.PI);
-    const seen = camera.view({ around: letter.around, along: letter.along, height }, 4);
+    const turn = (wayRound(rider.around, around) / RADIUS) * (180 / Math.PI);
+    const seen = camera.view({ around, along, height }, 4);
+    const who = game.flag ? bound.to : `NEXT LETTER: ${bound.to}`;
     const [w, h] = [window.innerWidth, window.innerHeight];
     write(this.far, `${metres(away)} ${whereItHangs(turn, rider.height)}`);
     const isSeen = seen.shown && seen.y > h * 0.1 && seen.y < h * 0.84;
-    write(this.who, isSeen || Math.abs(turn) < 70 ? `NEXT LETTER: ${letter.to}` : onYourKeys(`NEXT LETTER: ${letter.to} · HOLD V TO LOOK UP`));
+    write(this.who, isSeen || Math.abs(turn) < 70 ? who : onYourKeys(`${who} · HOLD V TO LOOK UP`));
     this.plate.classList.toggle('away', !isSeen);
     // out of the picture the plate waits at the edge on the side where the address is
     const half = this.plate.offsetWidth / 2 || 120;

@@ -14,6 +14,7 @@ import './rules/change-how-you-travel.js';
 import './rules/punt-trolley-and-rope.js';
 import './rules/a-full-satchel-is-heavier.js';
 import './rules/compare-road-canal-rope-and-leap.js';
+import './rules/plant-your-own-flag.js';
 import './rules/beat-the-road-and-be-paid-for-it.js';
 import './rules/stamps-buy-better-gear.js';
 import './rules/everyone-writes-back.js';

@@ -89,5 +89,8 @@ export class BellsStampsAndSprings {
     else if (event.kind === 'climb-noted') this.tune('ceg', 0.12);
     else if (event.kind === 'market') this.tune(event.answer === 'bought' ? 'EGXX' : 'dc', 0.08);
     else if (event.kind === 'door-shut') this.tune('dc', 0.16);
+    else if (event.kind === 'flag-up' || event.kind === 'letter-picked') this.tune('cg', 0.07);
+    else if (event.kind === 'flag-down') this.tune('gc', 0.07);
+    else if (event.kind === 'flag-reached') this.tune('cegC', 0.09);
   }
 }

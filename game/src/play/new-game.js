@@ -1,6 +1,7 @@
 // Sets out a new day on the land: the rider at the post office, the first letters, the lamp, and nothing changed yet.
 import { AROUND, straightAcross, wayRound } from '../rules/the-map-is-the-world-unrolled.js';
 import { howFar, isOpenNow } from '../rules/a-delivery-changes-the-map-for-good.js';
+import { flagAt } from '../rules/plant-your-own-flag.js';
 import { LANDMARKS, topHeight } from '../landmarks/landmark-list.js';
 import { FIRST_LETTERS } from '../letters/letter-list.js';
 import { CANAL_WAYS, RAIL_WAY, ROPES, wayNeeds } from '../routes/canal-rail-and-ropes.js';
@@ -12,7 +13,7 @@ import { everythingSolid } from '../travel/what-is-solid-on-the-land.js';
 import { groundHeight } from '../world/ground.js';
 
 /** The last stretch from the end of the road to the thing itself, over open ground, so that the red line leaves nobody short. */
-function onToTheVeryPlace(way, { around, along }) {
+export function onToTheVeryPlace(way, { around, along }) {
   const [a, l] = way.points.at(-1);
   const across = wayRound(((a % AROUND) + AROUND) % AROUND, around);
   const metres = Math.hypot(across, along - l);
@@ -66,6 +67,7 @@ export function newGame({ houses = [], plants = [], saved = null } = {}) {
     options: [],
     choice: 'road',
     route: null,
+    flag: null,
     counts: { leaps: 0, metres: 0, crossings: 0 },
     events: [],
   };
@@ -76,6 +78,7 @@ export function newGame({ houses = [], plants = [], saved = null } = {}) {
     Object.assign(game.lamp, saved.lamp);
     Object.assign(game.discovery, saved.discovery);
     Object.assign(game.counts, saved.counts);
+    if (saved.flag) game.flag = flagAt(saved.flag);
     game.time = saved.time ?? 0;
     game.name = saved.name ?? game.name;
   }
@@ -88,7 +91,7 @@ export function whatToSave(game) {
   const onFoot = ['bike', 'walk'].includes(game.rider.mode);
   const changes = Object.fromEntries(Object.keys(game.land.changes).map((id) => [id, 1]));
   return {
-    rider: onFoot ? { around, along, height, heading } : game.lastRoad, post: game.post, changes, lamp: game.lamp, discovery: { ...game.discovery, gaze: 0, gazeAt: null }, counts: game.counts, time: game.time, name: game.name,
+    rider: onFoot ? { around, along, height, heading } : game.lastRoad, post: game.post, flag: game.flag, changes, lamp: game.lamp, discovery: { ...game.discovery, gaze: 0, gazeAt: null }, counts: game.counts, time: game.time, name: game.name,
   };
 }
 export { AROUND };

@@ -9,6 +9,7 @@ import { everyoneWritesBack } from '../rules/everyone-writes-back.js';
 import { pickUpAFind } from '../rules/figures-only-seen-from-overhead.js';
 import { followTheRedLine } from '../rules/follow-the-red-line-over-the-top.js';
 import { noteTheClimb } from '../rules/a-landmark-in-every-view.js';
+import { plantYourOwnFlag, reachYourFlag, takeUpYourFlag, whereYouAreBound } from '../rules/plant-your-own-flag.js';
 import { handOverTheLetter, lettersWaiting, takeTheLetter, turnToTheNextLetter } from '../rules/the-next-address-is-overhead.js';
 import { isDoorOpen, moveTheLamp, sitUntilTheLampHasGoneBy } from '../rules/the-lamp-carries-the-day-along.js';
 import { noticeTrouble, setBackOnTheRoad } from '../rules/never-lost-never-stuck.js';
@@ -28,7 +29,9 @@ import { CANAL_LENGTH, CANAL_RING, RAIL_WAY } from '../routes/canal-rail-and-rop
 import { moveTheRider, placeOnTheRope } from '../travel/move-the-rider.js';
 import { turnOfTheRut } from '../travel/the-road-steers-a-little.js';
 import { THINGS_TO_USE } from '../travel/things-to-use.js';
+import { whereAFlagCanStand } from '../travel/where-a-flag-can-stand.js';
 import { groundHeight } from '../world/ground.js';
+import { onToTheVeryPlace } from './new-game.js';
 
 export const DOOR_REACH = 7;
 const flat = (a, b) => Math.hypot(wayRound(a.around, b.around), a.along - b.along);
@@ -55,15 +58,17 @@ export function stepTheGame(game, controls, seconds) {
   }
 
   if (controls.mount) tell({ kind: 'mount', mode: mountOrDismount(rider) });
-  if (controls.nextLetter) {
-    turnToTheNextLetter(post);
-    game.askAgain = 0;
-  }
+  if (controls.nextLetter) turnToALetter(game);
   game.near = ['bike', 'walk'].includes(rider.mode) ? nearestThingToUse(rider, THINGS_TO_USE, wayRound, (id) => game.tools.isOpen(id)) : null;
   if (game.near?.kind === 'market' && post.gear?.includes(game.near.piece.id)) game.near = null;
   if (game.shutDoor && ['bike', 'walk'].includes(rider.mode) && Math.abs(rider.speed) < 3) game.near = { kind: 'wait', label: `SIT ON THE STEP UNTIL IT IS ${LETTERS[game.shutDoor].hours === 'dark' ? 'DARK' : 'LIGHT'}` };
   if (controls.use) useIt(game, tell);
   handOver(game, tell);
+  const reached = reachYourFlag(game);
+  if (reached) {
+    game.askAgain = 0;
+    tell(reached);
+  }
   if (controls.bell) {
     game.rang = game.time;
     tell({ kind: 'bell', ...ringTheBell(game.discovery, rider, PEOPLE, THINGS_TO_TELL, flat, canSee) });
@@ -170,19 +175,31 @@ export function nearestRoadPlace(game, aside = 0) {
   return { around, along: along + aside * 0, height: Math.max(way.heights[n], groundHeight(around, along)), heading };
 }
 
-/** While the map lies open nothing moves, but the next letter and the way to it can be picked on it. */
+/** From your own flag back to the letter in hand, or on to the next letter in the satchel. */
+function turnToALetter(game) {
+  if (!takeUpYourFlag(game)) turnToTheNextLetter(game.post);
+  game.askAgain = 0;
+}
+
+/** While the map lies open nothing moves, but a letter, a place of your own and the way there can be picked on it. */
 export function planOnTheMap(game, controls) {
-  if (controls.nextLetter) {
-    turnToTheNextLetter(game.post);
+  if (controls.finger) {
+    game.events.push(plantYourOwnFlag(game, controls.finger, LETTERS, (place) => whereAFlagCanStand(game, place)));
     game.askAgain = 0;
   }
-  if (controls.nextLetter || controls.choose) chooseTheWay(game, controls, 0);
+  if (controls.nextLetter) turnToALetter(game);
+  if (controls.finger || controls.nextLetter || controls.choose) chooseTheWay(game, controls, 0);
+}
+
+/** From the end of the road on to the flag itself: the red line leaves nobody short. */
+function leadToTheFlag(options, flag) {
+  for (const { kind, points } of options) if (points?.length && ['road', 'canal', 'rail'].includes(kind)) onToTheVeryPlace({ points }, flag);
 }
 
 /** Compares the ways again now and then, keeps the chosen one as the red line, and trims it behind the rider. */
 function chooseTheWay(game, controls, seconds) {
   const { rider, post } = game;
-  const letter = LETTERS[post.inHand];
+  const bound = whereYouAreBound(game, LETTERS);
   if (controls.choose) {
     const open = game.options.filter((option) => option.open);
     const wanted = open[controls.choose - 1];
@@ -192,18 +209,19 @@ function chooseTheWay(game, controls, seconds) {
     }
   }
   game.askAgain = (game.askAgain ?? 0) - seconds;
-  if (!letter) {
+  if (!bound) {
     game.options = [];
     game.route = null;
     return;
   }
   if (game.askAgain <= 0) {
     game.askAgain = rider.mode === 'air' ? 2.5 : 1.6;
-    game.options = compareTheWays(rider, letter, lettersFelt(post, post.satchel.length), game.tools, effectOf(post, 'spring'), game.choice);
+    game.options = compareTheWays(rider, bound, lettersFelt(post, post.satchel.length), game.tools, effectOf(post, 'spring'), game.choice);
     const road = game.options.find((option) => option.kind === 'road');
-    if (road) setTheClock(post, letter.id, road.metres);
+    if (game.flag) leadToTheFlag(game.options, game.flag);
+    else if (road) setTheClock(post, bound.id, road.metres);
     const chosen = game.options.find((option) => option.kind === game.choice && option.points) ?? game.options.find((option) => option.points);
-    game.route = chosen ? { kind: chosen.kind, points: chosen.points, letter: letter.id } : null;
+    game.route = chosen ? { kind: chosen.kind, points: chosen.points, letter: bound.id } : null;
     game.routeChanged = true;
   }
   game.line = followTheRedLine(game.route, rider, wayRound);

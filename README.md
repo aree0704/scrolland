@@ -26,7 +26,7 @@ Then open http://localhost:8080. Everything is in this folder; nothing is loaded
 | W S, arrows | pedal and brake; in the air nose down and nose up |
 | A D | steer, bank |
 | Space | hold and let go to leap (the wound spring decides how high); in the air it opens and shuts the wings |
-| M | unroll the world; drag to move the map, wheel to come nearer, Q and 1 to 4 to plan the next road on it |
+| M | unroll the world; click a place to plant your own flag there or a door to take its letter in hand, drag to move the map, wheel to come nearer, Q and 1 to 4 to plan the next road on it |
 | V, mouse | look up, look about |
 | E | climb a ladder, take the punt, the trolley or the rope, collect letters, buy at a market |
 | F | on or off the bicycle |
@@ -47,6 +47,10 @@ landmark the leap beats the road by more than a minute where it beats it at all,
 height, and with a light bag even the Pear is tall enough to leap from), waxed wings in Windrow, broad straps in Ringlet, brass gears in Quarters, a long pole for the punt in Longspan, a
 roller hook for the ropes in Tierwick, oil for the trolley in Midmeet, and in Inkwell a night lantern that opens every door
 at any hour. The costs on the page reckon with what you own, so what you buy first decides which roads you will pick.
+
+**Point at the map and go there.** Because the map is the world, a click anywhere on the open sheet plants your own flag on
+that very spot of the land. Roll it up again and there it stands, over your head or up the wall, with the red line leading to
+it and every way there compared just as for a letter. When you reach it, the line goes back to your letters.
 
 **The air has its own roads.** Warm air rises over chimneys and sunlit fields. Three skeins of wild geese fly the length of the
 land; open your wings behind one and its wake carries you, faster than any road, until you steer out of it. The houses are as
@@ -115,6 +119,7 @@ number that goes from 1 (a closed tube) to 0 (a flat sheet). Light and shadow ar
 | `nothing-floats` | Lists what stands on the land with air under its foot or a corner hanging over a slope. |
 | `everybody-has-room` | Nobody stands in a wall, in the water or in the middle of a road, and no washing line runs through a house. |
 | `nobody-jumps` | Walkers and carts turn round at the end of every road instead of leaping to the other side. |
+| `flags-anywhere` | Four hundred places pointed at all over the map: each flag stands on dry, open ground, and a rider by road comes to it. |
 | `look-and-find` | All 16 things hidden on the ground can be reached (`prove` catches the 8 balloons), and each wood can be read from the roads. |
 | `see-the-changes`, `eyes-follow-the-change` | Each of the 24 changes can be seen from nearby and from the far side, and the view finds it. |
 | `doors-with-lamp-hours`, `watch-the-goose` | No door keeps you waiting for long, and the other carrier crosses your picture. |
@@ -123,7 +128,7 @@ number that goes from 1 (a closed tube) to 0 (a flat sheet). Light and shadow ar
 | `torn-days` | 1,500 kept days, each torn somewhere, still open and play on. |
 | `fast-screens`, `no-hitches`, `what-flickers` | From 30 to 360 frames a second no press is lost, no picture halts for a shader, and nothing far away flickers. |
 | `bare-browser`, `other-keyboards` | It plays inside a frame of another page, without storage or sound, and names the letters printed on your own keys. |
-| `every-headline-fits` | All 142 headlines, at four sizes of window: inside the picture, on no other plate, no words cut off. |
+| `every-headline-fits` | All 143 headlines, at four sizes of window: inside the picture, on no other plate, no words cut off. |
 | `strict-host` | It plays on a host that allows nothing but the game's own files, and asks for nothing that would be refused. |
 | `worst-views`, `count-triangles`, `where-the-time-goes` | Every road both ways: where something fills or darkens the picture, and what a frame costs. |
 | `how-soon-it-opens` | How long each part of building the land takes before the first ride. |

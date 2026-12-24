@@ -1,5 +1,6 @@
 // How the ride feels now, bottom left: speed, the wound spring, and a slice through the tube with your height and weight.
 import { RADIUS, wayRound } from '../rules/the-map-is-the-world-unrolled.js';
+import { whereYouAreBound } from '../rules/plant-your-own-flag.js';
 import { weightAtHeight } from '../rules/weight-fades-with-height.js';
 import { LETTERS } from '../letters/letter-list.js';
 import { part, write } from './printed-parts.js';
@@ -37,7 +38,7 @@ export class SpeedSpringAndWeight {
     write(this.note, state);
     write(this.height, `HEIGHT ${Math.max(0, Math.round(rider.height))}\u00a0m`);
     write(this.weight, `WEIGHT ${Math.round(weight * 100)}%`);
-    this.drawTheSlice(rider, weight, LETTERS[game.post.inHand]);
+    this.drawTheSlice(rider, weight, whereYouAreBound(game, LETTERS));
   }
 
   /** The tube cut across: you are always at the bottom of it, the address wherever it hangs. */

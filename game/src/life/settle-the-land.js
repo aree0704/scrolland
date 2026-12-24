@@ -54,8 +54,7 @@ export function settleTheLand(stage, world) {
       const { rider } = game;
       grass.grow(rider.around, rider.along, stage.roll > 0.9995 && rider.height < 70, game.walls);
       crops.grow(rider.around, rider.along, stage.roll > 0.9995 && rider.height < 90, PICTURES.filter(({ id }) => howFar(game.land, id) > 0.15), game.walls);
-      const letter = game.letterInHand;
-      doors.mark(letter, rider, time, centre);
+      doors.mark(game.boundFor, rider, time, centre);
       finds.show(game.discovery, time);
       balloons.show(game.discovery, game.time);
       const afloat = game.tools.isOpen('canal');

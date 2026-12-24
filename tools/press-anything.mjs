@@ -5,7 +5,7 @@ import { LETTERS } from '../game/src/letters/letter-list.js';
 import { LANDMARKS, topHeight } from '../game/src/landmarks/landmark-list.js';
 import { idle } from '../game/src/play/autopilot.js';
 import { newGame, whatToSave } from '../game/src/play/new-game.js';
-import { stepTheGame } from '../game/src/play/step-the-game.js';
+import { planOnTheMap, stepTheGame } from '../game/src/play/step-the-game.js';
 import { ALONG, AROUND, RADIUS, wayRound } from '../game/src/rules/the-map-is-the-world-unrolled.js';
 import { COUNTERS, THINGS_TO_USE } from '../game/src/travel/things-to-use.js';
 import { groundHeight } from '../game/src/world/ground.js';
@@ -43,6 +43,7 @@ function oneDay(seed) {
         const place = pick(places);
         Object.assign(game.rider, { around: place.around, along: place.along, height: place.height ?? groundHeight(place.around, place.along), speed: 0, speedAround: 0, speedAlong: 0 });
       }
+      if (random() < 0.08) planOnTheMap(game, { ...idle(), finger: random() < 0.8 ? { around: random() * AROUND, along: random() * ALONG } : { ...pick(places) }, choose: 1 + Math.floor(random() * 4) });
       if (random() < 0.01) game = newGame({ houses, plants, saved: JSON.parse(JSON.stringify(whatToSave(game))) });
     }
     stepTheGame(game, held, STEP);

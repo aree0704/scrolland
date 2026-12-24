@@ -101,9 +101,17 @@ try {
   await pause(300);
   const replanned = await routeNow();
   check('Q and 1 plan on the open map', planned[0] !== replanned[0] && replanned[1] === 'road' && planned[2] !== replanned[2], `${planned[0]} by ${planned[1]}, then ${replanned[0]} by ${replanned[1]}`);
+  const mouse = (type, x, y) => browser.call('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1 });
+  const point = [Math.round(width * 0.42), Math.round(height * 0.45)];
+  await mouse('mousePressed', ...point);
+  await mouse('mouseReleased', ...point);
+  await pause(300);
+  const planted = await browser.evaluate('(() => { const { day } = scrolland; const { flag, route } = day.game; if (!flag) return null; const seen = day.camera.view(flag); const pin = [...document.querySelectorAll(".mapmark")].find((one) => one.textContent === "YOUR FLAG"); return { x: seen.x, y: seen.y, bound: route?.letter, pin: pin?.getBoundingClientRect().bottom, held: Boolean(document.pointerLockElement) }; })()');
+  check('a click on the open map plants your own flag there', planted?.bound === 'flag' && Math.hypot(planted.x - point[0], planted.y - point[1]) < 30 && planted.pin > 0 && !planted.held, JSON.stringify(planted));
   await picture('map');
   await press('KeyM');
   check('M rolls it up again', await until('scrolland.day.map.open === 0', 5000));
+  check('the flag stands on the land', await until("/^YOUR OWN FLAG/.test(document.querySelector('.address .who').textContent)", 3000), await browser.evaluate("document.querySelector('.address').textContent"));
   await press('Escape');
   await pause(200);
   check('Escape pauses', await browser.evaluate("getComputedStyle(document.querySelectorAll('.page')[1]).display !== 'none'"));

@@ -21,7 +21,8 @@ export class TheWaysAndTheirCost {
     const shut = game.options.filter((option) => !option.open).slice(0, 1);
     const list = [...open, ...shut].slice(0, open.length > 2 ? Math.min(MOST, open.length) : 3);
     show(this.plate, list.length > 0);
-    const left = aheadOfTheRoad(game.post);
+    // nobody times a ride to your own flag
+    const left = game.flag ? null : aheadOfTheRoad(game.post);
     show(this.clock, left !== null && left > 0);
     if (left > 0) write(this.clock, `BEAT IT: ${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, '0')}`);
     this.rows.forEach(({ row, n, name, metres: far, cost }, i) => {

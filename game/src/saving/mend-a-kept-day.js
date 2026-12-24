@@ -33,13 +33,14 @@ function mendThePost(post) {
 export function mendAKeptDay(kept) {
   if (!kept || typeof kept !== 'object' || !kept.post || typeof kept.post !== 'object') return null;
   const { rider, discovery } = kept;
-  const isPlace = ['around', 'along', 'height'].every((name) => isNumber(rider?.[name])) && rider.along >= 0 && rider.along <= ALONG && Math.abs(rider.around) <= AROUND * 2;
+  const isOnTheLand = (place) => ['around', 'along', 'height'].every((name) => isNumber(place?.[name])) && place.along >= 0 && place.along <= ALONG && Math.abs(place.around) <= AROUND * 2;
   const post = mendThePost(kept.post);
   // whatever has been delivered has changed the land
   const changed = [...Object.keys(kept.changes ?? {}), ...post.delivered.map((id) => LETTERS[id].change)];
   return {
-    rider: isPlace ? numbers(rider, ['around', 'along', 'height', 'heading']) : {},
+    rider: isOnTheLand(rider) ? numbers(rider, ['around', 'along', 'height', 'heading']) : {},
     post,
+    flag: isOnTheLand(kept.flag) ? numbers(kept.flag, ['around', 'along', 'height']) : null,
     changes: Object.fromEntries(known(changed, idsOf([...CHANGES, OWN_STAMP])).map((id) => [id, 1])),
     lamp: { ...numbers(kept.lamp, ['along']), ...(Math.abs(kept.lamp?.way) === 1 ? { way: kept.lamp.way } : {}) },
     discovery: {

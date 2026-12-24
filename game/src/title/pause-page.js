@@ -4,7 +4,7 @@ import { onYourKeys } from '../input/letters-on-your-keys.js';
 
 export const BUTTONS = [
   ['W S', 'pedal, brake; nose down, up'], ['A D', 'steer, bank'], ['SPACE', 'hold and let go: leap. In the air: wings'], ['M', 'unroll the world'], ['V', 'look up'], ['E', 'climb, punt, rope, trolley'],
-  ['F', 'on or off the bicycle'], ['1 to 4', 'pick your road'], ['Q', 'next letter in the satchel'], ['SHIFT', 'stand on the pedals, run'], ['R', 'ring the bell, ask people'], ['MOUSE', 'look about'],
+  ['F', 'on or off the bicycle'], ['1 to 4', 'pick your road'], ['Q', 'next letter in the satchel'], ['SHIFT', 'stand on the pedals, run'], ['R', 'ring the bell, ask people'], ['MOUSE', 'look about; on the map, plant your flag'],
 ];
 
 export class PausePage {

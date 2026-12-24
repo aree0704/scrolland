@@ -71,11 +71,15 @@ export class LegendOfTheOpenMap {
       element.style.cssText = `left:${seen.x.toFixed(1)}px;top:${(seen.y - stem).toFixed(1)}px;--stem:${stem.toFixed(1)}px`;
     };
     put(this.you, game.rider, 2);
+    if (game.flag) {
+      put(this.pin('flag', 'you', 'YOUR FLAG'), game.flag);
+      used.add('flag');
+    }
     const { inHand, satchel, delivered } = game.post;
     for (const id of new Set([...(inHand ? [inHand] : []), ...satchel, ...delivered])) {
       const letter = LETTERS[id];
       const isDone = delivered.includes(id) && !satchel.includes(id);
-      put(this.pin(id, isDone ? 'done' : id === game.post.inHand ? 'you' : '', letter.to.replace(/^THE /, '')), letter);
+      put(this.pin(id, isDone ? 'done' : id === inHand && !game.flag ? 'you' : '', letter.to.replace(/^THE /, '')), letter);
       used.add(id);
     }
     for (const find of FINDS) {

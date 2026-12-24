@@ -50,6 +50,7 @@ function headline(event, game) {
       if (event.answer === 'bought') return [`${name.replace(/^AN? /, '')}: YOURS`, does, 5.5];
       return ['NOT ENOUGH STAMPS', `${event.answer}\u00a0more and it is yours. ${does}`, 4];
     }
+    case 'flag-reached': return ['YOUR OWN FLAG', 'You pointed at this place on the map, and here it is. The red line goes back to your letters.', 4.5];
     case 'set-back': return ['BACK ON THE ROAD', 'Somebody fished you out and dried your letters.', 3];
     default: return null;
   }
@@ -91,10 +92,11 @@ export class NewsAndPrompts {
   }
 
   /** What can be done on the open map. */
-  planning({ post, options }) {
+  planning({ post, options, flag }) {
     const ways = options.filter((option) => option.open).length;
-    const pick = ways > 1 ? `1 TO ${ways} PICK YOUR ROAD` : 'THE WHEEL BRINGS IT NEARER';
-    return post.satchel.length > 1 ? ['Q', `NEXT LETTER · ${pick}`] : ['M', `ROLL IT UP · ${pick}`];
+    const pick = ways > 1 ? ` · 1 TO ${ways} PICK YOUR ROAD` : '';
+    const letters = flag ? ' · Q TAKE IT DOWN' : post.satchel.length > 1 ? ' · Q NEXT LETTER' : '';
+    return ['CLICK', `${flag ? 'MOVE YOUR FLAG' : 'PLANT YOUR OWN FLAG'}${letters}${pick}`];
   }
 
   /** The most useful button here. */

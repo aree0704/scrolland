@@ -122,6 +122,24 @@ export class RideBehind {
     camera.position.set(from.x + (eyeAt.x - from.x) * t, from.y + (eyeAt.y - from.y) * t, from.z + (eyeAt.z - from.z) * (t * 0.7 + lift * 0.3));
   }
 
+  /** The other way about, while the map lies flat: which place is under a point of the page? Null beside the sheet. */
+  placeUnder(x, y) {
+    const { camera, middle } = this.stage;
+    point.set((x / window.innerWidth) * 2 - 1, 1 - (y / window.innerHeight) * 2, 0.5).unproject(camera).sub(camera.position).normalize();
+    const { position } = camera;
+    const at = { across: 0, along: 0 };
+    let ground = 0;
+    // the hills stand up from the sheet: a few steps find the slope the finger lies on
+    for (let n = 0; n < 6; n++) {
+      const far = (ground - position.y) / point.y;
+      at.across = position.x + point.x * far;
+      at.along = -(position.z + point.z * far);
+      if (Math.abs(at.across) > AROUND / 2 || at.along < 0 || at.along > ALONG) return null;
+      ground = groundHeight(wrap(middle + at.across), at.along);
+    }
+    return { around: wrap(middle + at.across), along: at.along };
+  }
+
   /** Where a place on the land appears: { shown, middle (0 is the centre of the view), x, y in pixels, metres }. */
   view(place, high = 0) {
     const { camera, roll, middle } = this.stage;

@@ -37,6 +37,27 @@ export class SmallMap {
     pen.filter = 'none';
   }
 
+  /** Your own flag: a red swallowtail on its pole. */
+  drawYourFlag(x, y) {
+    const { pen } = this;
+    for (const [color, wide] of [['#fffaf0', 9], ['#26252e', 4]]) {
+      pen.strokeStyle = color;
+      pen.lineWidth = wide;
+      pen.beginPath();
+      pen.moveTo(x, y);
+      pen.lineTo(x, y - 34);
+      pen.stroke();
+    }
+    pen.fillStyle = '#e0241b';
+    pen.strokeStyle = '#fffaf0';
+    pen.lineWidth = 3;
+    pen.beginPath();
+    for (const [dx, dy] of [[1, -34], [31, -34], [23, -25], [31, -16], [1, -16]]) pen.lineTo(x + dx, y + dy);
+    pen.closePath();
+    pen.fill();
+    pen.stroke();
+  }
+
   update(game, seconds) {
     this.wait -= seconds;
     if (this.wait > 0) return;
@@ -96,6 +117,7 @@ export class SmallMap {
       pen.lineTo(x + w / 2, y - h / 2);
       pen.stroke();
     }
+    if (game.flag) this.drawYourFlag(px(game.flag.around), py(game.flag.along));
     // you: an arrowhead in the middle column
     pen.save();
     pen.translate(WIDE / 2, py(rider.along));

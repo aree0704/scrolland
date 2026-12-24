@@ -29,7 +29,7 @@ const measure = async () => {
     ...FINDS.map((find) => ({ kind: 'find', find })), ...FIGURES.map((figure) => ({ kind: 'figure', figure })), ...LANDMARKS.map((mark) => ({ kind: 'climb-noted', mark })),
     { kind: 'landed', roof: true }, ...['soft', 'firm', 'tumble'].map((manner) => ({ kind: 'landed', across: true, manner })),
     { kind: 'collected', taken: [1, 2, 3] }, { kind: 'collected', taken: [] }, { kind: 'bell', person: longest }, ...THINGS_TO_TELL.map((thing) => ({ kind: 'bell', person: longest, thing })),
-    ...GEAR.flatMap((piece) => [{ kind: 'market', piece, answer: 'bought' }, { kind: 'market', piece, answer: 49 }]), { kind: 'set-back' },
+    ...GEAR.flatMap((piece) => [{ kind: 'market', piece, answer: 'bought' }, { kind: 'market', piece, answer: 49 }]), { kind: 'set-back' }, { kind: 'flag-reached' },
   ];
   const box = (element) => element.getBoundingClientRect();
   const isShown = (element) => getComputedStyle(element).display !== 'none' && getComputedStyle(element).visibility !== 'hidden' && box(element).width > 0;
@@ -47,6 +47,19 @@ const measure = async () => {
     if (at.left < 0 || at.right > window.innerWidth || at.top < 0) said.push(`${name} runs out of the picture`);
     if (plate.scrollWidth > plate.clientWidth + 1 || plate.scrollHeight > plate.clientHeight + 1) said.push(`${name} is cut off`);
     for (const [other, element] of [['the letter', page.letter.plate], ['the small map', page.map.plate], ['the speed', page.feel.plate], ['the ways', page.ways.plate], ['the hook', page.hook], ['the address', page.address.plate], ['the counts', page.counts]]) {
+      if (isShown(element) && crosses(at, box(element))) said.push(`${name} lies on ${other}`);
+    }
+  }
+  // and the line of buttons under the open map, with and without a flag
+  Object.assign(day.map, { open: 1, roll: 0, wanted: true });
+  game.discovery.read.push(...FIGURES.map(({ id }) => id));
+  for (const finger of [null, { around: 300, along: 700 }]) {
+    if (finger) day.play({ push: 0, turn: 0, finger }, 0.01);
+    day.show(0.01);
+    const at = box(page.news.prompt);
+    const name = `the line under the map "${page.news.what.textContent}"`;
+    if (!isShown(page.news.prompt) || at.left < 0 || at.right > window.innerWidth || at.bottom > window.innerHeight) said.push(`${name} is not all in the picture`);
+    for (const [other, element] of [['the letters', page.legend.left], ['what was noticed', page.legend.right], ['the ways', page.ways.plate], ['the counts', page.counts]]) {
       if (isShown(element) && crosses(at, box(element))) said.push(`${name} lies on ${other}`);
     }
   }

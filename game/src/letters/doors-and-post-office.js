@@ -51,8 +51,15 @@ const wanted = () => shape((kit) => {
   kit.slab([[0, 0], [6.4, -1.9], [0, -3.8]], 0.14, { at: [0.1, 12.8, 0], paint: '#e0261c' });
   kit.box(1.7, 1.15, 0.24, { at: [1.6, 10.3, 0], paint: '#fffaf0' });
 });
+/** Your own flag: a swallowtail with a cream band, so that nobody takes it for a door. */
+const ownFlag = () => shape((kit) => {
+  kit.pillar(0.14, 0.1, 13, { paint: '#fffaf0', sides: 8 });
+  kit.ball(0.4, { at: [0, 13.1, 0], paint: '#efc65a' });
+  kit.slab([[0, 0], [7.2, 0], [5.4, -2.2], [7.2, -4.4], [0, -4.4]], 0.14, { at: [0.1, 12.8, 0], paint: '#e0261c' });
+  kit.box(5.9, 1.1, 0.2, { at: [3, 10.05, 0], paint: '#fffaf0' });
+});
 
-/** Adds the office, the boxes, and the tall red pennant that marks the door of the letter in hand. */
+/** Adds the office, the boxes, and the tall red pennant that marks where you are bound. */
 export function openTheDoors(stage) {
   const { pieces, scene } = stage;
   const paint = landPaint({ vertexColors: true, bend: 'rigid', gloss: 0.15 });
@@ -65,27 +72,34 @@ export function openTheDoors(stage) {
     mesh.position.set(a, groundHeight(a, l), -l);
     pieces.add(mesh, a, l, 3, { height: groundHeight(a, l) + 1.5, far: 480 });
   }
-  const flag = new THREE.Mesh(wanted(), landPaint({ vertexColors: true, bend: 'rigid', side: THREE.DoubleSide, glow: 0.22, clear: 0.45 }));
-  flag.frustumCulled = false;
-  flag.userData.noShadow = true;
-  scene.add(flag);
+  const cloth = landPaint({ vertexColors: true, bend: 'rigid', side: THREE.DoubleSide, glow: 0.22, clear: 0.45 });
+  const [pennant, own] = [wanted(), ownFlag()].map((geometry) => {
+    const mesh = new THREE.Mesh(geometry, cloth);
+    mesh.frustumCulled = false;
+    mesh.userData.noShadow = true;
+    scene.add(mesh);
+    return mesh;
+  });
   const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.1, 6, 48).rotateX(Math.PI / 2), landPaint({ color: '#e0261c', bend: 'rigid', glow: 0.5, clear: 0.55 }));
   ring.frustumCulled = false;
   ring.userData.noShadow = true;
   scene.add(ring);
   return {
-    /** Moves the pennant to the door; it grows with distance so that it can be read across the tube. */
-    mark(letter, rider, time, centre) {
-      flag.visible = ring.visible = Boolean(letter);
-      if (!letter) return;
-      const height = groundHeight(letter.around, letter.along);
-      const away = Math.hypot(wayRound(letter.around, rider.around) * 0.62, letter.along - rider.along);
+    /** Moves the pennant to the door, or your own flag to its place; it grows with distance so that it can be read across the tube. */
+    mark(place, rider, time, centre) {
+      const isOwn = place?.id === 'flag';
+      const flag = isOwn ? own : pennant;
+      pennant.visible = own.visible = false;
+      flag.visible = ring.visible = Boolean(place);
+      if (!place) return;
+      const height = place.height ?? groundHeight(place.around, place.along);
+      const away = Math.hypot(wayRound(place.around, rider.around) * 0.62, place.along - rider.along);
       const size = Math.min(2.6, 0.5 + away / 150);
-      const x = stage.nearCopy(letter.around, centre);
-      flag.position.set(x - 1.6, height, -letter.along - 0.6);
+      const x = stage.nearCopy(place.around, centre);
+      flag.position.set(isOwn ? x : x - 1.6, height, -place.along - (isOwn ? 0 : 0.6));
       flag.rotation.y = Math.sin(time * 1.3) * 0.25;
       flag.scale.setScalar(size);
-      ring.position.set(x, height + 0.4, -letter.along);
+      ring.position.set(x, height + 0.4, -place.along);
       const beat = 1 + Math.sin(time * 3) * 0.06;
       ring.scale.set((3.4 + size * 4.4) * beat, size * 2, (3.4 + size * 4.4) * beat);
     },

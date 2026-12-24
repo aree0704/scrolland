@@ -1,6 +1,7 @@
 // The day itself: steps the game, moves the camera, shows every change, writes the page and draws the frame.
 import { AROUND, RADIUS, unrollTheWorld, wayRound } from '../rules/the-map-is-the-world-unrolled.js';
 import { readTheFigures } from '../rules/figures-only-seen-from-overhead.js';
+import { whereYouAreBound } from '../rules/plant-your-own-flag.js';
 import { weightAtHeight } from '../rules/weight-fades-with-height.js';
 import { landInARing, newDust, throwDustAndWater } from '../rules/wheels-throw-dust-and-water.js';
 import { isInTheHat } from '../camera/keep-out-of-houses.js';
@@ -163,7 +164,7 @@ export class TheDay {
   show(seconds) {
     const { stage, world, game, camera, time } = this;
     const { rider } = game;
-    game.letterInHand = LETTERS[game.post.inHand];
+    const bound = game.boundFor = whereYouAreBound(game, LETTERS);
     shared.uTime.value = time;
     const isOpen = this.map.open > 0;
     stage.rollTo(this.map.roll, isOpen ? rider.around : 0);
@@ -179,7 +180,7 @@ export class TheDay {
     this.shaded = true;
 
     this.printTheNewRoads();
-    lookUpTheWay(this.head, { rider, letter: game.letterInHand, goose: this.other.game.rider, look: this.look }, seconds);
+    lookUpTheWay(this.head, { rider, letter: bound, goose: this.other.game.rider, look: this.look }, seconds);
     poseTheRider(this.hare, rider, { over: camera.lagOf(rider), time, seconds, headTurn: this.head.turn, headUp: this.head.up, wave: this.wave ?? 0 });
     const other = this.other.game.rider;
     poseTheRider(this.goose, other, { around: nearCopy(other.around), time: time + 5, seconds, over: this.gooseOver ?? 0, headTurn: this.gooseHead ?? 0.3 });
@@ -190,10 +191,9 @@ export class TheDay {
     this.lineAgain.mesh.visible = isOpen && this.line.mesh.visible;
 
     const leapWay = game.options.find((option) => option.kind === 'leap');
-    const letter = game.letterInHand;
     // in the air the string still hangs from the top that was left, so that there is a line to steer along
     const start = leapWay && (leapWay.high || !leapWay.climb ? (rider.mode === 'air' && rider.leapFrom) || rider :{ around: leapWay.climb.top[0], along: leapWay.climb.top[1], height: topHeight({ foot: leapWay.climb.height - leapWay.climb.top[2], top: leapWay.climb.top }) });
-    this.beads.string(start ?? rider, letter ? { around: letter.around, along: letter.along, height: groundHeight(letter.around, letter.along) + 2 } : rider, time, !isOpen && Boolean(letter && start) && (game.route?.kind === 'leap' || rider.mode === 'air' && rider.height > 60), stage.camera.position);
+    this.beads.string(start ?? rider, bound ? { around: bound.around, along: bound.along, height: groundHeight(bound.around, bound.along) + 2 } : rider, time, !isOpen && Boolean(bound && start) && (game.route?.kind === 'leap' || rider.mode === 'air' && rider.height > 60), stage.camera.position);
 
     camera.place(rider, this.map.open, time, this.mapLook);
     drawThemLargerThanLife(world.marks, (place) => camera.view(place).metres);
