@@ -29,7 +29,8 @@ const listen = async () => {
     }
     return [name, broken ? NaN : peak, Math.sqrt(sum / data.length)];
   };
-  const events = [{ kind: 'leap' }, { kind: 'hop' }, { kind: 'wings-open' }, { kind: 'wings-shut' }, { kind: 'landed', drop: 3 }, { kind: 'landed', drop: 14 }, { kind: 'crossed' }, { kind: 'bump' }, { kind: 'delivered' }, { kind: 'answered' }, { kind: 'change-done' }, { kind: 'collected' }, { kind: 'find' }, { kind: 'climb-noted' }, { kind: 'market', answer: 'bought' }, { kind: 'market', answer: 9 }, { kind: 'bell' }, { kind: 'bell', thing: {} }, { kind: 'door-shut' }];
+  const events = [{ kind: 'leap' }, { kind: 'hop' }, { kind: 'wings-open' }, { kind: 'wings-shut' }, { kind: 'landed', drop: 3 }, { kind: 'landed', drop: 14 }, { kind: 'crossed' }, { kind: 'bump' }, { kind: 'delivered' }, { kind: 'answered' }, { kind: 'change-done' }, { kind: 'collected' }, { kind: 'find' }, { kind: 'climb-noted' }, { kind: 'market', answer: 'bought' }, { kind: 'market', answer: 9 }, { kind: 'bell' }, { kind: 'bell', thing: {} }, { kind: 'door-shut' },
+    { kind: 'flag-up' }, { kind: 'flag-down' }, { kind: 'flag-reached' }, { kind: 'letter-let-go' }, { kind: 'letter-came-back' }];
   const out = [];
   for (const event of events) out.push(await record(`${event.kind}${event.drop ?? ''}${event.answer ?? ''}${event.thing ? ' and an answer' : ''}`, 2, (sound) => new BellsStampsAndSprings(sound).tell(event)));
   const rider = { mode: 'bike', speed: 9, airSpeed: 9, height: 2, wings: 0, spring: 0.5, surface: 'road', freewheel: false, skid: 0, bank: 0, lift: 0 };

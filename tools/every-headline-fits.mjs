@@ -29,7 +29,8 @@ const measure = async () => {
     ...FINDS.map((find) => ({ kind: 'find', find })), ...FIGURES.map((figure) => ({ kind: 'figure', figure })), ...LANDMARKS.map((mark) => ({ kind: 'climb-noted', mark })),
     { kind: 'landed', roof: true }, ...['soft', 'firm', 'tumble'].map((manner) => ({ kind: 'landed', across: true, manner })),
     { kind: 'collected', taken: [1, 2, 3] }, { kind: 'collected', taken: [] }, { kind: 'bell', person: longest }, ...THINGS_TO_TELL.map((thing) => ({ kind: 'bell', person: longest, thing })),
-    ...GEAR.flatMap((piece) => [{ kind: 'market', piece, answer: 'bought' }, { kind: 'market', piece, answer: 49 }]), { kind: 'set-back' }, { kind: 'flag-reached' },
+    ...GEAR.flatMap((piece) => [{ kind: 'market', piece, answer: 'bought' }, { kind: 'market', piece, answer: 49 }]), { kind: 'set-back' }, { kind: 'flag-reached' }, { kind: 'letter-came-back' },
+    ...CHANGES.map((change) => ({ kind: 'delivered', change, better, byAir: 4 })),
   ];
   const box = (element) => element.getBoundingClientRect();
   const isShown = (element) => getComputedStyle(element).display !== 'none' && getComputedStyle(element).visibility !== 'hidden' && box(element).width > 0;

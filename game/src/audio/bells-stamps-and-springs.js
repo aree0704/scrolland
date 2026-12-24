@@ -91,6 +91,11 @@ export class BellsStampsAndSprings {
     else if (event.kind === 'door-shut') this.tune('dc', 0.16);
     else if (event.kind === 'flag-up' || event.kind === 'letter-picked') this.tune('cg', 0.07);
     else if (event.kind === 'flag-down') this.tune('gc', 0.07);
+    else if (event.kind === 'letter-let-go') {
+      // the parachute snaps open
+      this.puff({ long: 0.2, loud: 0.5, from: 1500, to: 500 });
+      this.tune('Ge', 0.12, 0.08);
+    } else if (event.kind === 'letter-came-back') this.tune('dc', 0.12);
     else if (event.kind === 'flag-reached') this.tune('cegC', 0.09);
   }
 }

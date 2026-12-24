@@ -6,6 +6,7 @@ import { CropsInTheFields } from '../districts/crops-in-the-fields.js';
 import { GrassByTheRoad } from '../districts/grass-by-the-road.js';
 import { floatTheBalloons } from '../discovery/float-the-balloons.js';
 import { hideTheFinds } from '../discovery/hide-the-finds.js';
+import { foldTheParachute } from '../letters/a-letter-on-its-parachute.js';
 import { openTheDoors } from '../letters/doors-and-post-office.js';
 import { CHANGES, OWN_STAMP } from '../letters/what-each-delivery-changes.js';
 import { bringThePeople } from '../people/folk.js';
@@ -27,6 +28,7 @@ export function settleTheLand(stage, world) {
   const doors = openTheDoors(stage);
   const finds = hideTheFinds(stage);
   const balloons = floatTheBalloons(stage);
+  const parachute = foldTheParachute(stage);
 
   const grass = new GrassByTheRoad(stage);
   const crops = new CropsInTheFields(stage, world.fields, world.houses);
@@ -57,6 +59,7 @@ export function settleTheLand(stage, world) {
       doors.mark(game.boundFor, rider, time, centre);
       finds.show(game.discovery, time);
       balloons.show(game.discovery, game.time);
+      parachute.show(game.falling, rider, time, stage.roll > 0.9995);
       const afloat = game.tools.isOpen('canal');
       for (const piece of moored) piece.on = afloat;
       own.visible = rider.mode === 'punt';

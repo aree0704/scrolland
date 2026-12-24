@@ -12,6 +12,7 @@ import './rules/a-delivery-changes-the-map-for-good.js';
 import './rules/walk-jump-and-climb.js';
 import './rules/change-how-you-travel.js';
 import './rules/punt-trolley-and-rope.js';
+import './rules/a-letter-let-go-falls-to-its-side.js';
 import './rules/a-full-satchel-is-heavier.js';
 import './rules/compare-road-canal-rope-and-leap.js';
 import './rules/plant-your-own-flag.js';

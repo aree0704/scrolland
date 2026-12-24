@@ -16,7 +16,11 @@ const TRAVEL = {
 };
 
 const flat = (a, b) => Math.hypot(wayRound(a.around, b.around), a.along - b.along);
-const betterWay = (better) => (better?.saved ? `${better.saved}\u00a0s better than the road: ${better.extra}\u00a0stamp${better.extra > 1 ? 's' : ''} more` : '');
+/** What was paid beside the letter's own stamps, and for what. */
+function betterWay({ better, byAir }) {
+  const quicker = better?.saved ? `${better.saved}\u00a0s better than the road: ${better.extra}\u00a0stamp${better.extra > 1 ? 's' : ''} more` : '';
+  return byAir ? `Air mail: ${byAir}\u00a0stamps more${quicker ? ` · ${quicker}` : ''}` : quicker;
+}
 
 /** The answer to the bell, in the words of whoever stood nearest. */
 function whatTheySay({ person, thing }) {
@@ -31,9 +35,10 @@ function whatTheySay({ person, thing }) {
 /** Turns a happening into a headline and a note, or nothing. */
 function headline(event, game) {
   switch (event.kind) {
-    case 'delivered': return [event.change.title, event.change.note, 6.5, betterWay(event.better)];
+    case 'delivered': return [event.change.title, event.change.note, 6.5, betterWay(event)];
     case 'written-back': return ['EVERYONE WRITES BACK', 'Three answers are in your satchel. Every way across is yours now: beat the road.', 6];
-    case 'answered': return [`${event.letter.to} READS`, ANSWERS[event.letter.id], 6, betterWay(event.better)];
+    case 'answered': return [`${event.letter.to} READS`, ANSWERS[event.letter.id], 6, betterWay(event)];
+    case 'letter-came-back': return ['MISSED THE DOOR', 'Somebody ran after you with the letter. It is back in your satchel.', 4];
     case 'door-shut': {
       const wait = Math.ceil(secondsUntilOpen(event.letter.hours, game.lamp, event.letter.along) / 60);
       return ['THE DOOR IS SHUT', `This door opens ${event.letter.hours === 'dark' ? 'after dark' : 'in daylight'}. Take another letter for ${wait}\u00a0minute${wait > 1 ? 's' : ''}, or sit down and let the lamp go by.`, 6];
@@ -103,6 +108,7 @@ export class NewsAndPrompts {
   advice(game) {
     const { rider } = game;
     if (game.waiting) return ['W', 'THE LAMP GOES BY · RIDE ON'];
+    if (game.canLetGo) return ['E', 'LET THE LETTER FALL: THE DOOR IS BELOW'];
     const leap = game.options.find((option) => option.kind === 'leap');
     if (leap?.high && rider.mode !== 'air' && rider.crouch < 0.9 && leap.cost.endsWith('LEAP')) return ['SPACE', `HOLD, LET GO, LEAP ACROSS${game.near ? ' · E CLIMB DOWN' : ''}`];
     if (rider.isOnTop && rider.isAtRailing) return ['SPACE', `HOP OVER THE RAILING${game.near ? ` · E ${game.near.label}` : ''}`];

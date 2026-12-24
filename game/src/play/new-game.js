@@ -68,6 +68,7 @@ export function newGame({ houses = [], plants = [], saved = null } = {}) {
     choice: 'road',
     route: null,
     flag: null,
+    falling: null,
     counts: { leaps: 0, metres: 0, crossings: 0 },
     events: [],
   };
