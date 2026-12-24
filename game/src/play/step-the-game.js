@@ -10,7 +10,7 @@ import { pickUpAFind } from '../rules/figures-only-seen-from-overhead.js';
 import { followTheRedLine } from '../rules/follow-the-red-line-over-the-top.js';
 import { noteTheClimb } from '../rules/a-landmark-in-every-view.js';
 import { handOverTheLetter, lettersWaiting, takeTheLetter, turnToTheNextLetter } from '../rules/the-next-address-is-overhead.js';
-import { isDoorOpen, moveTheLamp } from '../rules/the-lamp-carries-the-day-along.js';
+import { isDoorOpen, moveTheLamp, sitUntilTheLampHasGoneBy } from '../rules/the-lamp-carries-the-day-along.js';
 import { noticeTrouble, setBackOnTheRoad } from '../rules/never-lost-never-stuck.js';
 import { aheadOnTheLine } from '../rules/punt-trolley-and-rope.js';
 import { ringTheBell } from '../rules/ring-the-bell-and-ask.js';
@@ -43,6 +43,7 @@ export function stepTheGame(game, controls, seconds) {
   }
   game.counts.metres += Math.abs(rider.speed) * seconds;
   moveTheLamp(game.lamp, seconds);
+  if (game.waiting) game.waiting = sitUntilTheLampHasGoneBy(game.waiting, game.lamp, !game.shutDoor || controls.push || controls.turn || controls.leap || controls.use || controls.mount, seconds);
   runTheClock(post, seconds);
   for (const id of growTheChanges(land, secondsToGrow, seconds)) {
     tell({ kind: 'change-done', change: changeById[id] });
@@ -57,6 +58,7 @@ export function stepTheGame(game, controls, seconds) {
   }
   game.near = ['bike', 'walk'].includes(rider.mode) ? nearestThingToUse(rider, THINGS_TO_USE, wayRound, (id) => game.tools.isOpen(id)) : null;
   if (game.near?.kind === 'market' && post.gear?.includes(game.near.piece.id)) game.near = null;
+  if (game.shutDoor && ['bike', 'walk'].includes(rider.mode) && Math.abs(rider.speed) < 3) game.near = { kind: 'wait', label: `SIT ON THE STEP UNTIL IT IS ${LETTERS[game.shutDoor].hours === 'dark' ? 'DARK' : 'LIGHT'}` };
   if (controls.use) useIt(game, tell);
   handOver(game, tell);
   if (controls.bell) {
@@ -95,6 +97,7 @@ function handOver(game, tell) {
     game.shutDoor = done.letter.id;
     return;
   }
+  game.shutDoor = game.waiting = null;
   const isNews = changeTheMap(land, done.change);
   const better = payForABetterWay(post, done.letter.id);
   if (!isNews) {
@@ -126,6 +129,7 @@ function useIt(game, tell) {
     return tell({ kind: 'market', piece: thing.piece, answer: buyTheGear(post, thing.piece) });
   }
   Object.assign(rider, { speed: 0, speedAround: 0, speedAlong: 0, speedUp: 0, lean: 0, bank: 0 });
+  if (thing.kind === 'wait') game.waiting = { hurry: 1 };
   if (thing.kind === 'ladder') {
     Object.assign(rider, { mode: 'climb', ladder: thing.ladder, around: thing.ladder.around, along: thing.ladder.along, heading: thing.ladder.faces });
     rider.height = thing.down ? thing.ladder.to - 0.5 : thing.ladder.from + 0.2;
@@ -188,7 +192,7 @@ function chooseTheWay(game, controls, seconds) {
   }
   if (game.askAgain <= 0) {
     game.askAgain = rider.mode === 'air' ? 2.5 : 1.6;
-    game.options = compareTheWays(rider, letter, lettersFelt(post, post.satchel.length), game.tools, effectOf(post, 'spring'));
+    game.options = compareTheWays(rider, letter, lettersFelt(post, post.satchel.length), game.tools, effectOf(post, 'spring'), game.choice);
     const road = game.options.find((option) => option.kind === 'road');
     if (road) setTheClock(post, letter.id, road.metres);
     const chosen = game.options.find((option) => option.kind === game.choice && option.points) ?? game.options.find((option) => option.points);

@@ -67,7 +67,7 @@ now, and each door has something to say.
 reading glass comes out; hold a wood still in it, and the thing it points at begins to shine. Ring your bell beside anybody at a door or a stall and they tell you
 one thing worth looking for: a wood that is a picture from where they stand, or a parcel that fell off a cart. It goes on your map.
 A sun-lamp travels along the middle of the tube, so day is a place that moves: some doors open only in the light, some only
-after dark.
+after dark. Sit down on the step of a shut door (E) and the lamp slides over the land until it opens.
 
 ## The land
 
@@ -106,7 +106,7 @@ number that goes from 1 (a closed tube) to 0 (a flat sheet). Light and shadow ar
   never settles inside a wall. `tools/press-in-the-page.mjs` presses random real keys in the real page, and
   `tools/play-for-long.mjs` watches that a long day leaves nothing piling up in memory. `tools/see-the-changes.mjs` compares the
   land before and after each of the 24 changes, from nearby and from the far side, and `tools/eyes-follow-the-change.mjs`
-  checks that the view finds every one of them.
+  checks that the view finds every one of them. `tools/doors-with-lamp-hours.mjs` measures the wait at doors that keep hours.
 - `node tools/shoot.mjs` draws the four pictures again (`CHROME=<path to a headless Chrome>`). The numbers in them are the
   game's own state.
 

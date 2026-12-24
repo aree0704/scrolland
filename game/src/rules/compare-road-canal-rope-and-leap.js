@@ -2,12 +2,15 @@
 import { heightNeededWithLetters } from './a-full-satchel-is-heavier.js';
 import { ROAD_PACE } from './beat-the-road-and-be-paid-for-it.js';
 
+/** Metres of road below which a door counts as next door. */
+const NEAR = 160;
+
 /**
  * Lists the ways to an address. tools: { findWay(from, to, kinds), across(from, to), climbs, ropes, isOpen, round }.
  * Each option: { kind, label, metres, cost, points, open, start }. Closed ways are shown with what would open them.
- * letters: how many the satchel feels like. stronger: what a bought spring adds to a leap.
+ * letters: how many the satchel feels like. stronger: what a bought spring adds to a leap. chosen: the way already picked.
  */
-export function compareTheWays(from, address, letters, tools, stronger = 1) {
+export function compareTheWays(from, address, letters, tools, stronger = 1, chosen = null) {
   const options = [];
   const road = tools.findWay(from, address, ['road']);
   if (road) options.push({ kind: 'road', label: 'BY ROAD', metres: road.length, cost: `${minutes(road.length / ROAD_PACE)} by bicycle`, points: road.points, open: true });
@@ -17,13 +20,15 @@ export function compareTheWays(from, address, letters, tools, stronger = 1) {
   // whoever is well up in the air is on the way across already, whichever side is nearer by now
   const isFlying = from.mode === 'air' && from.height > 40;
   const high = isFlying || (from.height >= need && liesAcross(from, address, tools.round));
-  const climb = high ? null : nearestClimb(from, address, need, tools);
+  // nobody climbs a tower for a door that is just down the road, unless they have set their heart on it
+  const isNear = road && road.length < NEAR && chosen !== 'leap';
+  const climb = high || isNear ? null : nearestClimb(from, address, need, tools);
   if (high || climb) {
     // height alone is not enough: a slack spring falls back, and the card says so before you find out
-    const isSlack = high && !isFlying &&from.height < heightNeededWithLetters(letters, stronger, from.spring ?? 1);
+    const isSlack = high && !isFlying && from.height < heightNeededWithLetters(letters, stronger, from.spring ?? 1);
     options.push({
       kind: 'leap', label: 'ACROSS', metres: across, need, high, climb, open: true,
-      cost: isFlying ? 'ON YOUR WAY: STEER FOR IT' : isSlack ?'HIGH ENOUGH: WIND THE SPRING' : high ? 'HIGH ENOUGH: LEAP' : `NEED ${need} m OF HEIGHT`, points: high ? [] : climb.way.points,
+      cost: isFlying ? 'ON YOUR WAY: STEER FOR IT' : isSlack ? 'HIGH ENOUGH: WIND THE SPRING' : high ? 'HIGH ENOUGH: LEAP' : `NEED ${need} m OF HEIGHT`, points: high ? [] : climb.way.points,
     });
   }
   for (const [kind, label, dry] of [['canal', 'BY CANAL', 'dry: the miller holds the sluice'], ['rail', 'BY RAIL', 'line shut: see the station master']]) {
@@ -66,7 +71,7 @@ export function nearestClimb(from, address, need, tools) {
   for (const climb of tools.climbs) {
     if (climb.height < need || !liesAcross({ around: climb.top[0], along: climb.top[1] }, address, tools.round)) continue;
     const way = tools.findLadder(from, climb);
-    if (way &&(!best || way.length < best.way.length)) best = { ...climb, way };
+    if (way && (!best || way.length < best.way.length)) best = { ...climb, way };
   }
   return best;
 }

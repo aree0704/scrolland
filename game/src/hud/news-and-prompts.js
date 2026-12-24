@@ -31,8 +31,8 @@ function headline(event, game) {
     case 'written-back': return ['EVERYONE WRITES BACK', 'Three answers are in your satchel. Every way across is yours now: beat the road.', 6];
     case 'answered': return [`${event.letter.to} READS`, ANSWERS[event.letter.id], 6, betterWay(event.better)];
     case 'door-shut': {
-      const wait = Math.ceil(secondsUntilOpen(event.letter.hours, game.lamp, event.letter.along) / 10) * 10;
-      return ['THE DOOR IS SHUT', `This door opens ${event.letter.hours === 'dark' ? 'after dark' : 'in daylight'}. The lamp will have moved on in about ${wait} s.`, 5];
+      const wait = Math.ceil(secondsUntilOpen(event.letter.hours, game.lamp, event.letter.along) / 60);
+      return ['THE DOOR IS SHUT', `This door opens ${event.letter.hours === 'dark' ? 'after dark' : 'in daylight'}. Take another letter for ${wait}\u00a0minute${wait > 1 ? 's' : ''}, or sit down and let the lamp go by.`, 6];
     }
     case 'find': return ['FOUND', `${event.find.what[0].toUpperCase()}${event.find.what.slice(1)}. Five stamps.`, 4.5];
     case 'figure': return [`THE WOOD IS ${event.figure.reads}`, 'You can only see it from over here. Something is hidden where it points.', 5.5];
@@ -95,6 +95,7 @@ export class NewsAndPrompts {
   /** The most useful button here. */
   advice(game) {
     const { rider } = game;
+    if (game.waiting) return ['W', 'THE LAMP GOES BY · RIDE ON'];
     const leap = game.options.find((option) => option.kind === 'leap');
     if (leap?.high && rider.mode !== 'air' && rider.crouch < 0.9 && leap.cost.endsWith('LEAP')) return ['SPACE', `HOLD, LET GO, LEAP ACROSS${game.near ? ' · E CLIMB DOWN' : ''}`];
     if (rider.isOnTop && rider.isAtRailing) return ['SPACE', `HOP OVER THE RAILING${game.near ? ` · E ${game.near.label}` : ''}`];

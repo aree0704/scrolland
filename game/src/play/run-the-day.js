@@ -55,6 +55,7 @@ export class TheDay {
     this.dust = newDust();
     this.head = { turn: 0, up: 0 };
     this.glance = newGlance();
+    this.restful = 0;
     this.camera.settle(this.game.rider, this.look);
   }
 
@@ -63,7 +64,10 @@ export class TheDay {
     const { game } = this;
     if (this.map.open === 0 && !this.map.wanted) {
       const share = lookAtWhatYouChanged(this.glance, game.rider, controls, Boolean(this.look.asked), seconds);
-      const look = share ? leadTheLook(this.look, share, game.rider, game.changedPlace ?? this.lastPlace, 0.3) : this.look;
+      // while the hours go by, the eyes are on the lamp
+      this.restful += ((game.waiting ? 1 : 0) - this.restful) * (1 - Math.exp(-seconds * 1.6));
+      const own = this.restful > 0.01 ? { ...this.look, pitch: this.look.pitch + this.restful * 0.34 } : this.look;
+      const look = share ? leadTheLook(own, share, game.rider, game.changedPlace ?? this.lastPlace, 0.3) : own;
       this.owed = Math.min(0.1, this.owed + seconds);
       let first = true;
       while (this.owed >= STEP) {

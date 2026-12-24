@@ -12,6 +12,15 @@ export function moveTheLamp(lamp, seconds) {
   return lamp.along;
 }
 
+/** Sit on the step of a shut door and the hours go by: the lamp slides over the land while you watch. */
+export function sitUntilTheLampHasGoneBy(waiting, lamp, isDisturbed, seconds) {
+  if (isDisturbed) return null;
+  // it gathers way slowly, so that you see it is the lamp that moves
+  const hurry = Math.min(44, waiting.hurry + seconds * 22);
+  moveTheLamp(lamp, seconds * hurry);
+  return { ...waiting, hurry };
+}
+
 /** How bright it is at a place along the land: 1 in full day, 0 in the dark. */
 export function daylightAt(lampAlong, along) {
   const away = Math.abs(along - lampAlong);
