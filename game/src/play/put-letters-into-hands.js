@@ -63,6 +63,8 @@ function itLiesOnTheLand(game, tell) {
   if (done && !done.shut) {
     const byAir = airMailPays(falling.nth);
     post.stamps += byAir;
+    game.counts.byAir += 1;
+    game.counts.mostInOneFlight = Math.max(game.counts.mostInOneFlight, falling.nth);
     theyHaveIt(game, { ...done, byAir, nth: falling.nth }, tell);
     // still up: the letter for the nearest door comes to hand, for there may be time for one more
     if (game.rider.mode === 'air') post.inHand = nearestDoor(post, game.rider) ?? post.inHand;

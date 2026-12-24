@@ -50,7 +50,7 @@ export function mendAKeptDay(kept) {
       heard: known(discovery?.heard),
       told: known(discovery?.told),
     },
-    counts: numbers(kept.counts, ['leaps', 'metres', 'crossings']),
+    counts: numbers(kept.counts, ['leaps', 'metres', 'crossings', 'byAir', 'mostInOneFlight']),
     time: isNumber(kept.time) ? Math.max(0, kept.time) : 0,
     name: typeof kept.name === 'string' ? kept.name : undefined,
   };

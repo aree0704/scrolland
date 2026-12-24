@@ -31,7 +31,7 @@ export function openTheDay(day, title, surface, screen) {
     keepOptions(options);
   };
   const halt = (isHalted) => {
-    pause.open(isHalted);
+    pause.open(isHalted, day.game);
     // buttons pressed while the letters waited mean nothing once they go on
     input.pressed.clear();
     if (isHalted) document.exitPointerLock?.();

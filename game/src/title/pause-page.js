@@ -1,6 +1,7 @@
 // The pause page: the buttons, the options, carry on, or start again with a clean map.
 import { part, show } from '../hud/printed-parts.js';
 import { onYourKeys } from '../input/letters-on-your-keys.js';
+import { TheCarriersBook } from './the-carriers-book.js';
 
 export const BUTTONS = [
   ['W S', 'pedal, brake; nose down, up'], ['A D', 'steer, bank'], ['SPACE', 'hold and let go: leap. In the air: wings'], ['M', 'unroll the world'], ['V', 'look up'], ['E', 'climb, punt, rope; drop air mail'],
@@ -47,13 +48,15 @@ export class PausePage {
       return null;
     });
     this.again = again;
+    this.book = new TheCarriersBook(this.page);
     this.open(false);
   }
 
-  open(isOpen) {
+  open(isOpen, game) {
     this.isOpen = isOpen;
     show(this.page, isOpen);
     if (!isOpen) return;
+    this.book.writeUp(game);
     this.again.asked = false;
     this.again.textContent = 'START A NEW MAP';
     this.carryOn.focus();

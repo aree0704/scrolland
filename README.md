@@ -74,6 +74,9 @@ land straight over the post office.
 **Then everyone writes back.** The round does not end: three answers are always in the satchel, every new way is open by
 now, and each door has something to say.
 
+**The carrier's book.** Press Esc and your round so far lies beside the options: letters, those let go in the air and the most
+in one flight, the minutes you are ahead of the road, how often you went through the middle, the woods read and the things found.
+
 **Noticing pays.** Eight woods are pictures when seen from the far side: a fox, an arrow, a key. Look up (hold V) and the
 reading glass comes out; hold a wood still in it, and the thing it points at begins to shine. Ring your bell beside anybody at a door or a stall and they tell you
 one thing worth looking for: a wood that is a picture from where they stand, a parcel that fell off a cart, or one that fell *up*: eight parcels got away on balloons and hang in the middle of the tube, where

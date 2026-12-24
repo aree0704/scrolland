@@ -69,7 +69,7 @@ export function newGame({ houses = [], plants = [], saved = null } = {}) {
     route: null,
     flag: null,
     falling: null,
-    counts: { leaps: 0, metres: 0, crossings: 0 },
+    counts: { leaps: 0, metres: 0, crossings: 0, byAir: 0, mostInOneFlight: 0 },
     events: [],
   };
   if (saved) {
