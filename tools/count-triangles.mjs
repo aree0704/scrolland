@@ -5,8 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { openBrowser } from './headless-browser.mjs';
 import { serveFolder } from './serve-folder.mjs';
 
-// about one and a half million; the floor of the quarry, with 190 houses in view, is the fullest place on the land
-const BUDGET = 1.6e6;
+const BUDGET = 1.5e6;
 const VIEWS = [['cover'], ['map'], ['leap'], ['change'], ['anywhere', { a: 330, l: 250 }], ['anywhere', { a: 150, l: 900, pitch: 0.8 }], ['anywhere', { a: 744, l: 330, face: 1.5 }], ['anywhere', { a: 480, l: 900, pitch: 0.4 }]];
 const server = await serveFolder(join(fileURLToPath(new URL('..', import.meta.url)), 'game'));
 const browser = await openBrowser({ width: 640, height: 400 });

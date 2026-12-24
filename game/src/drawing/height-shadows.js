@@ -79,7 +79,7 @@ export class HeightShadows {
     shared.uNearWindow.value.set(x, y, half, 1);
     const autoClear = this.renderer.autoClear;
     this.renderer.autoClear = false;
-    const restore = this.pieces.showOnlyNear(around, along, half + 50);
+    const restore = this.pieces.showOnlyNear(around, along, half);
     this.draw(this.near, true);
     restore();
     this.renderer.autoClear = autoClear;

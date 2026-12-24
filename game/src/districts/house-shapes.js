@@ -4,8 +4,15 @@ import { districtById } from './district-list.js';
 
 const PANE = '#41525c';
 
+/** While a shape for the other side of the tube is cut, windows have no frames and doors are left out. */
+let isFromAfar = false;
+
 function windows(kit, list, options = {}) {
   for (const [x, y, z, turn = 0, w = 0.9, h = 1.2] of list) {
+    if (isFromAfar) {
+      kit.group({ at: [x, y, z], turn: [0, turn, 0] }, () => kit.box(w, h, 0.2, { paint: PANE, glow: 1, centred: true }));
+      continue;
+    }
     kit.group({ at: [x, y, z], turn: [0, turn, 0] }, () => {
       kit.box(w + 0.3, h + 0.3, 0.12, { paint: options.frame ?? '#fbf5e6', centred: true });
       kit.box(w, h, 0.2, { paint: PANE, glow: 1, centred: true });
@@ -14,6 +21,7 @@ function windows(kit, list, options = {}) {
   }
 }
 function door(kit, x, z, paint, h = 2.2) {
+  if (isFromAfar) return;
   kit.box(1.5, h + 0.25, 0.14, { at: [x, 0, z], paint: '#fbf5e6' });
   kit.box(1.15, h, 0.26, { at: [x, 0, z], paint });
 }
@@ -108,3 +116,11 @@ export const HOUSE_SHAPES = {
   helter: helterCottage, tierwick: tierwickHouse, windrow: windrowBarn, longspan: longspanBoathouse,
   inkwell: inkwellHouse, ringlet: ringletKiln, quarters: quartersLodge, midmeet: midmeetShed,
 };
+
+/** The same house with half its faces, for whoever sees it from across the tube. */
+export function houseFromAfar(id) {
+  isFromAfar = true;
+  const plain = HOUSE_SHAPES[id]();
+  isFromAfar = false;
+  return plain;
+}

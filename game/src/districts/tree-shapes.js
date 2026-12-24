@@ -30,6 +30,7 @@ export const TREE_SHAPES = {
       clump(kit, 1.6, [0.3, 6.9, -0.5], 1, 0.9, 4);
     }),
     far: () => shape((kit) => clump(kit, 3.3, [0, 4.9, 0], 1, 1.05, 1)),
+    least: () => shape((kit) => clump(kit, 3.6, [0, 4.9, 0], 0, 1.05, 1)),
   },
   tall: {
     close: () => shape((kit) => {
@@ -38,6 +39,7 @@ export const TREE_SHAPES = {
       clump(kit, 1.3, [0.3, 3.4, 0.3], 1, 1.6, 7);
     }),
     far: () => shape((kit) => clump(kit, 1.8, [0, 5.3, 0], 1, 2.5, 6)),
+    least: () => shape((kit) => clump(kit, 2, [0, 5.3, 0], 0, 2.5, 6)),
   },
   fruit: {
     close: () => shape((kit) => {
@@ -46,6 +48,7 @@ export const TREE_SHAPES = {
       for (let n = 0; n < 9; n++) kit.ball(0.2, { at: [Math.cos(n * 2.4) * 1.62, 2.7 + (n % 3) * 0.55, Math.sin(n * 2.4) * 1.62], paint: '#ffb24d', sides: 6, rows: 5 });
     }),
     far: () => shape((kit) => clump(kit, 1.9, [0, 2.9, 0], 1, 0.95, 9)),
+    least: () => shape((kit) => clump(kit, 2.1, [0, 2.9, 0], 0, 0.95, 9)),
   },
   hedge: {
     close: () => shape((kit) => {

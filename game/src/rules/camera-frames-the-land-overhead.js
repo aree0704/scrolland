@@ -2,7 +2,7 @@
 
 /** How far back, how much above the rider and how steeply the camera looks for each way of travelling. */
 const FRAMES = {
-  bike: { back: 4.3, lift: 0, pitch: 0.34, fov: 76, aside: 0.85 },
+  bike: { back: 4.6, lift: 0.3, pitch: 0.4, fov: 82, aside: 1.1 },
   walk: { back: 4.4, lift: 0.1, pitch: 0.24, fov: 64, aside: 0.8 },
   air: { back: 5.8, lift: 0.8, pitch: 0.06, fov: 76 },
   climb: { back: 6.4, lift: 0.4, pitch: 0.3, fov: 74, aside: 3.4 },

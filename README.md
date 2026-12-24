@@ -15,7 +15,12 @@ to the people who live there.
 - **The map really is the world.** Press M and the whole land unrolls on to a table: the same hills, the same houses, the
   same red line, and you still standing on it.
 
-![The road goes over your head](screenshots/1-cover-the-road-goes-over-your-head.jpg)
+![Morning, by bicycle: the red line climbs the wall of the world and arrives at the Great Mill, 459 m over your head](screenshots/1-cover-the-road-goes-over-your-head.jpg)
+
+| The map | Evening, by wing | Night, by punt |
+| --- | --- | --- |
+| ![The land unrolls on to a table, with you and the red line still on it](screenshots/2-the-world-unrolls-into-its-map.jpg) | ![Wings open in the weightless middle, land on every side, the lamp burning low at the far end](screenshots/3-an-evening-leap-through-the-weightless-middle.jpg) | ![In the punt on the canal that a letter filled, lanterns on both banks all the way round the world](screenshots/4-by-night-on-the-canal-a-letter-filled.jpg) |
+| M unrolls the world: the same hills, the same red line. | Where nothing weighs anything you fly across to the other side. | The canal was dry. Now it goes all the way round. |
 
 ## Play
 
@@ -87,8 +92,13 @@ in one flight, the minutes you are ahead of the road, how often you went through
 reading glass comes out; hold a wood still in it, and the thing it points at begins to shine. Ring your bell beside anybody at a door or a stall and they tell you
 one thing worth looking for: a wood that is a picture from where they stand, a parcel that fell off a cart, or one that fell *up*: eight parcels got away on balloons and hang in the middle of the tube, where
 nothing weighs anything. Leap, open your wings and fly through them. What you are told goes on your map.
-A sun-lamp travels along the middle of the tube, so day is a place that moves: some doors open only in the light, some only
-after dark. Sit down on the step of a shut door (E) and the lamp slides over the land until it opens.
+
+**Day is a place that moves.** A sun-lamp travels along the middle of the tube. Towards the far end of its wire it burns low:
+its light turns golden, and behind it most of the world lies in the night. Then every window is a point of light over your
+head, you carry a lantern of your own, and once the miller has had his letter the canal is a hoop of paper lanterns round the
+world. Some doors open only in the light, some only after dark. Sit down on the step of a shut door (E) and the lamp slides
+over the land until it opens.
+
 Read every wood, find every hidden thing and climb every landmark, and the land prints you on its fields: a postage stamp
 eighty metres tall.
 
@@ -151,6 +161,7 @@ number that goes from 1 (a closed tube) to 0 (a flat sheet). Light and shadow ar
 | `read-the-prompts` | Every hint shown in a whole day of 27 letters: none blinks, none stays longer than three quarters of a minute, and whoever has not moved yet is still told how to begin. |
 | `strict-host` | It plays on a host that allows nothing but the game's own files, and asks for nothing that would be refused. |
 | `worst-views`, `count-triangles`, `where-the-time-goes` | Every road both ways: where something fills or darkens the picture, and what a frame costs. |
+| `planes-of-brightness`, `judge-sheet` | The cover at a glance: the near ground, the walls, the land overhead and the far end are four steps of brightness; the four pictures as small as a stranger first meets them. |
 | `any-graphics-card` | Every shader stays within the least that WebGL2 promises on any card. |
 | `how-soon-it-opens` | How long each part of building the land takes before the first ride. |
 | `hear-the-sounds` | Every sound is there, and none is too loud. |

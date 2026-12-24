@@ -14,12 +14,12 @@ export class WrappedPieces {
     this.pieces = [];
   }
 
-  /** Adds a piece. close/far: draw it only between these distances from the camera. */
-  add(object, around, along, reach, { height = 8, shadow = true, close = 0, far = Infinity } = {}) {
+  /** Adds a piece. close/far: draw it only between these distances from the camera. square: half the side, for things set out in squares. */
+  add(object, around, along, reach, { height = 8, shadow = true, close = 0, far = Infinity, square = 0 } = {}) {
     object.frustumCulled = false;
     object.userData.baseX = object.position.x;
     this.scene.add(object);
-    const piece = { object, around, along, reach, height, shadow, close, far, on: true, inView: true };
+    const piece = { object, around, along, reach, height, shadow, close, far, square, on: true, inView: true };
     this.pieces.push(piece);
     return piece;
   }
@@ -58,11 +58,15 @@ export class WrappedPieces {
     };
   }
 
-  showOnlyNear(around, along, reach) {
+  /** Leaves only what can throw a shadow into the window of so many metres to each side of a place. */
+  showOnlyNear(around, along, half) {
     const before = this.pieces.map(({ object }) => [object, object.visible]);
     for (const piece of this.pieces) {
-      const away = Math.hypot(wayRound(around, piece.around), along - piece.along);
-      piece.object.visible = piece.on && piece.shadow && piece.close === 0 && away < reach + piece.reach;
+      const across = Math.abs(wayRound(around, piece.around));
+      const down = Math.abs(along - piece.along);
+      // a square of trees throws short shadows and ends at its sides; anything else may be tall and of any shape
+      const isIn = piece.square ? Math.max(across, down) < half + 16 + piece.square : Math.hypot(across, down) < half + 50 + piece.reach;
+      piece.object.visible = piece.on && piece.shadow && piece.close === 0 && isIn;
     }
     const hidden = this.scene.children.filter((object) => object.visible && object.userData.noShadow);
     for (const object of hidden) object.visible = false;

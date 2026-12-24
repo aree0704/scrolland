@@ -57,7 +57,7 @@ export function hangLanternsAlongTheCanal(pieces) {
     for (const [geometry, paint] of [[stand, wood], [light, glow]]) {
       const mesh = new THREE.InstancedMesh(geometry, paint, group.length);
       group.forEach(({ around, along, height, turn }, n) => mesh.setMatrixAt(n, matrix.makeRotationY(turn).setPosition(around, height, -along)));
-      made.push(pieces.add(mesh, (stretch + 0.5) * 128, 700, 84, { height: 2, shadow: false, far: 260 }));
+      made.push(pieces.add(mesh, (stretch + 0.5) * 128, 700, 84, { height: 2, shadow: false, far: 170 }));
     }
   }
   // their light lies on the water, a little in front of each

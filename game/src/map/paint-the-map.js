@@ -85,7 +85,10 @@ export function paintField(sheet, field, color = field.color) {
     if (field.crop === 'rows' || field.crop === 'stubble') {
       const gap = (field.crop === 'rows' ? 4.4 : 7.5) * perMetre;
       pen.fillStyle = css(mix(base, field.crop === 'rows' ? [66, 84, 34] : [255, 250, 220], 0.3), 0.75);
-      for (let y = -reach; y < reach; y += gap) pen.fillRect(-reach, y, reach * 2, gap * 0.42);
+      // no longer than the field itself: under a clip every metre too many costs time
+      const [a, l] = field.middle;
+      const half = Math.max(...inner.map((c) => Math.hypot(c[0] - a, c[1] - l))) * perMetre;
+      for (let y = -half; y < half; y += gap) pen.fillRect(-half, y, half * 2, gap * 0.42);
     } else if (field.crop === 'pasture') {
       const random = seededRandom(field.seed);
       pen.fillStyle = css(mix(base, [60, 92, 48], 0.35), 0.5);

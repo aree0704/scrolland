@@ -116,7 +116,7 @@ export const MOMENTS = {
     game.choice = 'leap';
     // two of the lost balloons were caught on an earlier flight
     game.discovery.found.push('afloat-longspan', 'afloat-tierwick');
-    Object.assign(game.rider, { around: mark.top[0], along: mark.top[1] + 1, height: topHeight(mark), spring: wish('spring', 16.6 / 19), heading: wish('face', 0.6), speed: 0 });
+    Object.assign(game.rider, { around: mark.top[0], along: mark.top[1] + 1, height: topHeight(mark), spring: wish('spring', 16.6 / 19), heading: wish('face', 0.3), speed: 0 });
     day.camera.settle(game.rider, day.look);
     playOn(() => ({ ...idle(), leap: true }), null, 0.6);
     // the wings go out just before the middle, so that they are full where there is no weight
@@ -127,14 +127,14 @@ export const MOMENTS = {
       return isTime && rider.wings > 0.9;
     }, 60);
     game.lamp.along = wish('lamp', 905);
-    // seen from the side, along the tube: the land lies below, above and all round, and the lamp goes down behind the wings
+    // seen along the tube, a little from the side and from below: the land lies all round, and the lamp goes down beside the wings
     playOn(() => {
-      day.look.yaw = wish('yaw', 0.3) - game.rider.heading;
-      return { ...idle(), turn: wish('turn', -0.4) };
+      day.look.yaw = wish('yaw', 0.25) - game.rider.heading;
+      return { ...idle(), turn: wish('turn', 0.3) };
     }, null, wish('wait', 0.5));
     const { frame } = day.camera;
-    const side = { fov: 88, back: 5, lift: 0.4, pitch: 0.05, aside: 0, yaw: wish('yaw', 0.3), tilt: 0 };
-    for (const [name, value] of Object.entries(side)) frame[name] = wish(name, value);
+    const along = { fov: 88, back: 5, lift: -1.4, pitch: 0.12, aside: -1, yaw: wish('yaw', 0.25), tilt: 0 };
+    for (const [name, value] of Object.entries(along)) frame[name] = wish(name, value);
     quiet();
   },
 
