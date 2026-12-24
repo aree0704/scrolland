@@ -25,12 +25,12 @@ import { groundHeight } from '../world/ground.js';
 import { newGame } from './new-game.js';
 import { planOnTheMap, stepTheGame } from './step-the-game.js';
 
-const STEP = 1 / 120;
+const LONGEST_STEP = 1 / 120;
 const flat = (a, b) => Math.hypot(wayRound(a.around, b.around), a.along - b.along);
 
 export class TheDay {
   constructor(stage, world, page) {
-    Object.assign(this, { stage, world, page, time: 0, owed: 0, listeners: [] });
+    Object.assign(this, { stage, world, page, time: 0, listeners: [] });
     this.camera = new RideBehind(stage);
     this.hare = new LetterCarrier('hare');
     this.goose = new LetterCarrier('goose');
@@ -68,16 +68,17 @@ export class TheDay {
       this.restful += ((game.waiting ? 1 : 0) - this.restful) * (1 - Math.exp(-seconds * 1.6));
       const own = this.restful > 0.01 ? { ...this.look, pitch: this.look.pitch + this.restful * 0.34 } : this.look;
       const look = share ? leadTheLook(own, share, game.rider, game.changedPlace ?? this.lastPlace, 0.3) : own;
-      this.owed = Math.min(0.1, this.owed + seconds);
-      let first = true;
-      while (this.owed >= STEP) {
-        stepTheGame(game, first ? controls : { ...controls, leapNow: false, use: false, mount: false, nextLetter: false, bell: false, choose: undefined }, STEP);
-        throwDustAndWater(this.dust, game.rider, STEP);
-        this.other.step(STEP);
-        this.camera.step(game.rider, look, STEP, game.walls);
+      // every frame plays all of its own time, in steps that are short enough: on a fast screen a frame that waited for
+      // the next step would swallow the button pressed in it
+      const all = Math.max(0.0005, Math.min(0.1, seconds));
+      const steps = Math.max(1, Math.ceil(all / LONGEST_STEP - 0.001));
+      const step = all / steps;
+      for (let n = 0; n < steps; n++) {
+        stepTheGame(game, n === 0 ? controls : { ...controls, leapNow: false, use: false, mount: false, nextLetter: false, bell: false, choose: undefined }, step);
+        throwDustAndWater(this.dust, game.rider, step);
+        this.other.step(step);
+        this.camera.step(game.rider, look, step, game.walls);
         this.look.turned = look.turned = 0;
-        this.owed -= STEP;
-        first = false;
       }
     } else planOnTheMap(game, controls);
     this.time += seconds;
