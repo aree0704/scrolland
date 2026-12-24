@@ -107,7 +107,9 @@ try {
   await mouse('mouseReleased', ...point);
   await pause(300);
   const planted = await browser.evaluate('(() => { const { day } = scrolland; const { flag, route } = day.game; if (!flag) return null; const seen = day.camera.view(flag); const pin = [...document.querySelectorAll(".mapmark")].find((one) => one.textContent === "YOUR FLAG"); return { x: seen.x, y: seen.y, bound: route?.letter, pin: pin?.getBoundingClientRect().bottom, held: Boolean(document.pointerLockElement) }; })()');
-  check('a click on the open map plants your own flag there', planted?.bound === 'flag' && Math.hypot(planted.x - point[0], planted.y - point[1]) < 30 && planted.pin > 0 && !planted.held, JSON.stringify(planted));
+  // a flag steps aside from water, walls and cliffs: what counts is that the finger was understood
+  const aside = await browser.evaluate(`import('./src/travel/where-a-flag-can-stand.js').then(({ whereAFlagCanStand }) => { const { day } = scrolland; const { flag } = day.game; const finger = day.camera.placeUnder(${point}); const right = whereAFlagCanStand(day.game, finger); const from = (place) => Math.hypot(day.game.tools.round(place.around, flag.around), place.along - flag.along); return { fromTheFinger: from(finger), fromTheRightPlace: from(right) }; })`);
+  check('a click on the open map plants your own flag there', planted?.bound === 'flag' && aside.fromTheRightPlace < 0.5 && Math.hypot(planted.x - point[0], planted.y - point[1]) < width / 42 && planted.pin > 0 && !planted.held, `${JSON.stringify(planted)}, ${aside.fromTheFinger.toFixed(0)} m from the finger, ${aside.fromTheRightPlace.toFixed(1)} m from the nearest place where it can stand`);
   await picture('map');
   await press('KeyM');
   check('M rolls it up again', await until('scrolland.day.map.open === 0', 5000));
