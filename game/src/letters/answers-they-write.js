@@ -23,6 +23,6 @@ export const ANSWERS = {
   'lock-keeper': 'The cart fits. We have named the hole after you.',
   gilder: 'We looked up and could shave in it.',
   'poppy-man': 'One star is plenty. We have wished on it four hundred times.',
-  'night-watch': 'All is well at the edge of the world. A postman went by.',
+  'night-watch': 'All is well at the edge of the world. A red bicycle went by.',
   printer: 'There is a spelling mistake in the sky. Leave it. We like it.',
 };

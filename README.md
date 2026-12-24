@@ -120,6 +120,7 @@ number that goes from 1 (a closed tube) to 0 (a flat sheet). Light and shadow ar
 | `fast-screens`, `no-hitches`, `what-flickers` | From 30 to 360 frames a second no press is lost, no picture halts for a shader, and nothing far away flickers. |
 | `bare-browser`, `other-keyboards` | It plays inside a frame of another page, without storage or sound, and names the letters printed on your own keys. |
 | `worst-views`, `count-triangles`, `where-the-time-goes` | Every road both ways: where something fills or darkens the picture, and what a frame costs. |
+| `how-soon-it-opens` | How long each part of building the land takes before the first ride. |
 | `hear-the-sounds` | Every sound is there, and none is too loud. |
 
 ## Libraries and typefaces
