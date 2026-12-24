@@ -44,7 +44,7 @@ Every six seconds you save by leaping, punting, pumping or sliding across are wo
 landmark the leap beats the road by more than a minute where it beats it at all, so it is worth looking up first.
 
 **Stamps buy better ways.** Each district's market sells one thing: a stronger spring in Helter (every crossing needs less
-height), waxed wings in Windrow, broad straps in Ringlet, brass gears in Quarters, a long pole for the punt in Longspan, a
+height, and with a light bag even the Pear is tall enough to leap from), waxed wings in Windrow, broad straps in Ringlet, brass gears in Quarters, a long pole for the punt in Longspan, a
 roller hook for the ropes in Tierwick, oil for the trolley in Midmeet, and in Inkwell a night lantern that opens every door
 at any hour. The costs on the page reckon with what you own, so what you buy first decides which roads you will pick.
 

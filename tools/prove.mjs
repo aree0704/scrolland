@@ -253,7 +253,7 @@ if (what === 'balloons' || what === 'all') {
 }
 if (what === 'leaps' || what === 'geared' || what === 'all') {
   const leaps = proveLeaps();
-  console.log(`leaps: ${leaps.tried} tried, ${leaps.failed.length} failed, ${leaps.proven} pairs of top and door proven`);
+  console.log(`leaps: ${leaps.tried} tried, ${leaps.failed.length} failed, ${leaps.proven} pairs of top and door proven, from ${[...new Set(leaps.pairs.map(([top]) => top))].join(', ')}`);
   const won = leaps.quicker.filter((seconds) => seconds > 0);
   console.log(`  from the foot of the ladder the leap beats the road ${won.length} of ${leaps.quicker.length} times, by ${Math.round(won.reduce((sum, seconds) => sum + seconds, 0) / Math.max(1, won.length))} s on average`);
   for (const note of leaps.failed.slice(0, 14)) console.log(`  ${note}`);

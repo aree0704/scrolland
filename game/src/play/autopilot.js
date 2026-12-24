@@ -1,6 +1,7 @@
 // A patient player made of rules: rides a route, climbs, leaps and lands. The proofs and the screenshots use it.
 import { RADIUS, wayRound } from '../rules/the-map-is-the-world-unrolled.js';
 import { weightAtHeight } from '../rules/weight-fades-with-height.js';
+import { LANDMARKS, topHeight } from '../landmarks/landmark-list.js';
 
 export const idle = () => ({ push: 0, turn: 0, hard: false, leap: false, leapNow: false, look: 0 });
 
@@ -61,8 +62,10 @@ export function goStraightTo(rider, place, pace = 6) {
   return controls;
 }
 
-/** No landmark is taller: only above this height is it safe to fold the wings and drop. */
+/** Down to this height it is safe to fold the wings and drop: only the platform of the viaduct is higher. */
 const OVER_THE_ROOFS = 112;
+/** Does a taller platform stand over this door? Whoever drops there with folded wings falls on it. */
+const isUnderAPlatform = (place) => LANDMARKS.some((mark) => topHeight(mark) > OVER_THE_ROOFS && Math.hypot(wayRound(mark.top[0], place.around), mark.top[1] - place.along) < 90);
 
 /** Steers a leap at something that floats near the middle: folded on the way up, wings out as soon as the climb fades. */
 export function flyThrough(rider, place) {
@@ -99,7 +102,7 @@ export function flyTo(rider, place) {
     return controls;
   }
   // far too high over the door: fold the wings and drop
-  if (rider.height > OVER_THE_ROOFS + 10 && flat < rider.height * 0.8 && rider.wings > 0.95 && rider.speedUp > -8) {
+  if (!isUnderAPlatform(place) && rider.height > OVER_THE_ROOFS + 10 && flat < rider.height * 0.8 && rider.wings > 0.95 && rider.speedUp > -8) {
     controls.leapNow = true;
     return controls;
   }
