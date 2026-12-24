@@ -14,7 +14,7 @@ export function landmarksInView(landmarks, view, away) {
  */
 export function largerThanLife(metres) {
   const share = Math.max(0, Math.min(1, (metres - 170) / 250));
-  return 1 + 0.62 * share * share * (3 - 2 * share);
+  return 1 + 0.95 * share * share * (3 - 2 * share);
 }
 
 /** Notes a landmark whose top you stand on. Every one is a place to leap from. */

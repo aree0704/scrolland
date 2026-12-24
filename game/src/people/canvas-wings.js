@@ -16,7 +16,8 @@ export class CanvasWing {
     for (let r = 0; r < RIBS; r++) {
       for (let c = 0; c <= CHORD; c++) {
         const tone = c === CHORD || r === RIBS - 1 ? trim : light;
-        const dark = r % 2 ? 0.93 : 1;
+        // every other rib shows through the cloth, so that the sheet reads as stretched canvas
+        const dark = (r % 2 ? 0.74 : 0.96) - c * 0.02;
         color.set([tone.r * dark, tone.g * dark, tone.b * dark, 1], (r * (CHORD + 1) + c) * 4);
       }
     }

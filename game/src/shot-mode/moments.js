@@ -116,13 +116,13 @@ export const MOMENTS = {
       return crossed && rider.height < high && rider.wings > 0.95;
     }, 60);
     // seen from in front: two faces, four wings, and the mill opening like a flower below
-    day.look.yaw = wish('yaw', 2.3);
+    day.look.yaw = wish('yaw', 2.55);
     day.look.pitch = wish('pitch', 0.2);
-    day.look.aside = wish('aside', -0.8);
-    day.look.near = wish('near', 0.25);
+    day.look.aside = wish('aside', -1.4);
+    day.look.near = wish('near', 0.2);
     game.lamp.along = wish('lamp', 800);
     playOn(() => ({ ...idle(), turn: wish('turn', 0.25) }), null, 1.4);
-    gooseBeside(day, { right: wish('gx', 1.6), ahead: wish('gz', -5), high: wish('gy', 0), heading: wish('gh', 0.2), up: 1, bank: wish('gb', -0.2) });
+    gooseBeside(day, { right: wish('gx', 5.4), ahead: wish('gz', -0.6), high: wish('gy', -0.6), heading: wish('gh', 0.2), up: 1, bank: wish('gb', 0.25) });
     day.gooseHead = wish('ghead', 0.6);
     quiet();
   },
