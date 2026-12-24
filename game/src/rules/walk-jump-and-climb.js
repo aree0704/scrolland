@@ -27,12 +27,29 @@ export function jump(rider, strength = 4.8) {
   rider.mode = rider.mode === 'bike' ? 'air' : 'hop';
 }
 
-/** Climbs a ladder: { around, along, from, to, end }. Returns true when the top or the ground is reached. */
+/** A ladder leans on its landmark: how far along the land it is at this height. */
+export function ladderAt(ladder, height) {
+  const way = ladder.way ?? [];
+  for (let n = 1; n < way.length; n++) {
+    const [[low, from], [high, to]] = [way[n - 1], way[n]];
+    if (height <= high) return from + (to - from) * Math.max(0, (height - low) / (high - low));
+  }
+  return way.length ? way[way.length - 1][1] : ladder.along;
+}
+
+/** A ladder on the side of a tower: the higher it goes, the more metres of map its few metres of wall cover. */
+export function ladderRound(ladder, height, radius = 1280 / (Math.PI * 2)) {
+  return ladder.wall ? ladder.wall[0] - (ladder.wall[1] * radius) / (radius - height) : ladder.around;
+}
+
+/** Climbs a ladder: { around, along, from, to, way, end }. Returns true when the top or the ground is reached. */
 export function climbTheLadder(rider, ladder, controls, seconds) {
   const speed = controls.hard ? 13 : 8.5;
   rider.height += (controls.push || 0) * speed * seconds;
   rider.speedUp = 0;
   rider.speed = 0;
+  rider.around = ladderRound(ladder, rider.height);
+  rider.along = ladderAt(ladder, rider.height);
   rider.stride += Math.abs(controls.push || 0) * speed * seconds * 1.4;
   if (rider.height >= ladder.to) {
     rider.height = ladder.to;

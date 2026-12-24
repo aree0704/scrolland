@@ -1,9 +1,11 @@
 // The four moments shown in the screenshots, each reached by playing: the road overhead, the map, the leap, the canal.
 import { idle, flyTo, goStraightTo } from '../play/autopilot.js';
-import { AROUND, RADIUS, wayRound } from '../rules/the-map-is-the-world-unrolled.js';
+import { AROUND, RADIUS, straightAcross, wayRound } from '../rules/the-map-is-the-world-unrolled.js';
 import { isDoorOpen } from '../rules/the-lamp-carries-the-day-along.js';
 import { landmarkById, topHeight } from '../landmarks/landmark-list.js';
-import { CANAL_LENGTH, RAIL_WAY } from '../routes/canal-rail-and-ropes.js';
+import { CANAL_LENGTH, RAIL_WAY, ROPES } from '../routes/canal-rail-and-ropes.js';
+import { ladderAt, ladderRound } from '../rules/walk-jump-and-climb.js';
+import { LADDERS } from '../travel/things-to-use.js';
 import { groundHeight } from '../world/ground.js';
 
 /** Puts the goose beside the rider in the middle of a leap. */
@@ -34,6 +36,12 @@ export const MOMENTS = {
     const height = wish('h', -1);
     Object.assign(game.rider, { around, along, height: height < 0 ? groundHeight(around, along) : height, heading: wish('face', 0), mode: wishes.mode ?? 'bike', wings: wish('wings', 0), wantsWings: wish('wings', 0) > 0 });
     if (wishes.mode === 'punt') game.rider.ride = { at: CANAL_LENGTH * (around / AROUND), length: Infinity, speed: 2 };
+    if (wishes.mode === 'climb') {
+      const ladder = LADDERS.find((one) => one.id === wishes.ladder) ?? LADDERS[2];
+      const up = ladder.from + wish('up', 12);
+      Object.assign(game.rider, { ladder, around: ladderRound(ladder, up), along: ladderAt(ladder, up), height: up, heading: ladder.faces });
+    }
+    if (wishes.mode === 'rope') game.rider.ride = { at: wish('at', 150), length: straightAcross(ROPES[0].a, ROPES[0].b), speed: 8, from: ROPES[0].a, to: ROPES[0].b };
     if (wishes.mode === 'trolley') game.rider.ride = { at: wish('at', 40), length: RAIL_WAY.length, speed: 6 };
     Object.assign(day.look, { yaw: wish('yaw', 0), pitch: wish('pitch', 0), aside: wishes.aside === undefined ? undefined : Number(wishes.aside), near: wish('near', 0) });
     day.camera.settle(game.rider, day.look);
@@ -61,9 +69,9 @@ export const MOMENTS = {
   cover({ day, wish, playOn, rideOn, quiet }) {
     const { game } = day;
     game.post.inHand = 'miller';
-    day.look.yaw = wish('yaw', -0.72);
+    day.look.yaw = wish('yaw', -0.58);
     day.look.pitch = wish('pitch', 0.18);
-    day.look.aside = wish('aside', 1);
+    day.look.aside = wish('aside', 1.15);
     const [from, start] = [22, 52];
     Object.assign(game.rider, { around: from, along: start, height: groundHeight(from, start), heading: 1.2, speed: 6 });
     const stop = wish('stop', 50);
@@ -71,7 +79,7 @@ export const MOMENTS = {
     game.askAgain = 0;
     playOn(rideOn, null, 0.1);
     game.time = Math.max(game.time, 20);
-    gooseBeside(day, { right: wish('gx', 2), ahead: wish('gz', 5.4), high: wish('gy', 3.1), heading: wish('gh', -2.7), up: 4, bank: wish('gb', -0.2) });
+    gooseBeside(day, { right: wish('gx', 2.4), ahead: wish('gz', 4.8), high: wish('gy', 3.3), heading: wish('gh', -2.7), up: 4, bank: wish('gb', -0.2) });
     day.gooseHead = wish('ghead', 0.5);
     quiet();
   },

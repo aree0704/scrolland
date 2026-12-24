@@ -3,7 +3,7 @@ import { secondsUntilOpen } from '../rules/the-lamp-carries-the-day-along.js';
 import { part, show, write } from './printed-parts.js';
 
 const TRAVEL = {
-  bike: 'ON THE BICYCLE', walk: 'ON FOOT', punt: 'W: PUSH OFF WITH THE POLE   E: STEP ASHORE', trolley: 'W: PUMP THE HANDLE   E: STEP OFF', rope: 'W: SLIDE ALONG THE ROPE', climb: 'W: CLIMB   SHIFT: FASTER',
+  punt: 'PUSH WITH THE POLE · E STEP ASHORE', trolley: 'PUMP THE HANDLE · E STEP OFF', rope: 'SLIDE ALONG THE ROPE', climb: 'CLIMB · SHIFT FASTER',
 };
 
 /** Turns a happening into a headline and a note, or nothing. */
@@ -58,7 +58,7 @@ export class NewsAndPrompts {
   advice(game) {
     const { rider } = game;
     if (game.near) return ['E', game.near.label];
-    if (['punt', 'trolley', 'rope', 'climb'].includes(rider.mode)) return ['', TRAVEL[rider.mode]];
+    if (TRAVEL[rider.mode]) return ['W', TRAVEL[rider.mode]];
     if (rider.mode === 'air') {
       if (rider.wings < 0.3 && rider.speedUp < -2 && rider.above > 10) return ['SPACE', 'OPEN THE WINGS'];
       if (rider.stalling) return ['W', 'NOSE DOWN FOR SPEED'];
@@ -66,7 +66,7 @@ export class NewsAndPrompts {
       return ['', null];
     }
     if (rider.crouch > 0.9) return ['SPACE', 'LET GO TO LEAP'];
-    if (game.time < 9 && !game.post.delivered.length) return ['W', 'PEDAL · FOLLOW THE RED LINE'];
+    if (game.time < 9 && !game.post.delivered.length) return ['W', rider.mode === 'bike' ? 'PEDAL · FOLLOW THE RED LINE' : 'WALK · FOLLOW THE RED LINE'];
     return ['', null];
   }
 }

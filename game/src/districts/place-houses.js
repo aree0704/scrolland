@@ -24,6 +24,9 @@ export const KEEP_CLEAR = [
   [38, 88, 13],
 ];
 
+/** The top step of the quarry stays open where the crane stands and its ladder starts. */
+const CRANE_FOOT = [330, 431, 14];
+
 function seatsOfTierwick(houses, random) {
   const step = (QUARRY.rim - QUARRY.floor) / QUARRY.steps;
   for (let k = 1; k <= QUARRY.steps; k++) {
@@ -34,6 +37,7 @@ function seatsOfTierwick(houses, random) {
       const turn = 0.75 + ((n + 0.5) / count) * (Math.PI * 2 - 1.5);
       const around = QUARRY.around + Math.sin(turn) * reach;
       const along = QUARRY.along - Math.cos(turn) * reach;
+      if (Math.hypot(around - CRANE_FOOT[0], along - CRANE_FOOT[1]) < CRANE_FOOT[2]) continue;
       houses.push({ around, along, height: groundHeight(around, along) - 0.4, turn: turn + Math.PI, kind: 1, scale: 0.86 + random() * 0.2, tint: random() });
     }
   }

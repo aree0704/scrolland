@@ -5,6 +5,7 @@ import { layOutFields } from '../districts/lay-out-fields.js';
 import { placeHouses } from '../districts/place-houses.js';
 import { placeTrees } from '../districts/place-trees.js';
 import { buildHouses, buildTrees } from '../districts/plant-and-build.js';
+import { standTheLadders } from '../landmarks/ladders-up-the-landmarks.js';
 import { raiseTheLandmarks } from '../landmarks/raise-the-landmarks.js';
 import { hangTheLamp } from '../lighting/hang-the-lamp.js';
 import { makeGrain, paintContact, paintTheMap } from '../map/paint-the-map.js';
@@ -49,7 +50,10 @@ export async function buildTheWorld(stage, tell) {
       buildTheLand(stage.pieces, sheetTexture(world.sheet, true));
       world.roads = buildRoads(stage.pieces);
     }],
-    ['Raising the landmarks', () => { world.marks = raiseTheLandmarks(stage.pieces); }],
+    ['Raising the landmarks', () => {
+      world.marks = raiseTheLandmarks(stage.pieces);
+      standTheLadders(stage.pieces);
+    }],
     ['Waking the people', () => {
       world.lamp = hangTheLamp(stage.scene);
       world.changes = showEveryChange(stage, world.roads, world.plants);

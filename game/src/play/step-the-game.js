@@ -102,7 +102,7 @@ function useIt(game, tell) {
   }
   Object.assign(rider, { speed: 0, speedAround: 0, speedAlong: 0, speedUp: 0, lean: 0, bank: 0 });
   if (thing.kind === 'ladder') {
-    Object.assign(rider, { mode: 'climb', ladder: thing.ladder, around: thing.ladder.around, along: thing.ladder.along, heading: 0 });
+    Object.assign(rider, { mode: 'climb', ladder: thing.ladder, around: thing.ladder.around, along: thing.ladder.along, heading: thing.ladder.faces });
     rider.height = thing.down ? thing.ladder.to - 0.5 : thing.ladder.from + 0.2;
   }
   if (thing.kind === 'punt') {

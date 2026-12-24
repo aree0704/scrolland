@@ -46,8 +46,11 @@ export function whatIsUnderfoot(land, around, along, height, out = {}) {
   for (const mark of LANDMARKS) {
     const top = topHeight(mark);
     if (height < top - 1.5 || Math.abs(along - mark.top[1]) > 40) continue;
-    const reach = Math.hypot(wayRound(mark.top[0], around), along - mark.top[1]);
-    if (reach < mark.top[3] * (mark.id === 'mill' || mark.id === 'bridge' ? 1 : 1.35) && top > out.height) {
+    const aside = wayRound(mark.top[0], around);
+    const before = along - mark.top[1];
+    // the high walk between the bridge towers is long and narrow, every other platform is round
+    const isOn = mark.id === 'bridge' ? Math.abs(aside) < mark.top[3] && Math.abs(before) < 4.4 : Math.hypot(aside, before) < mark.top[3] * (mark.id === 'mill' ? 1 : 1.35);
+    if (isOn && top > out.height) {
       out.height = top;
       out.surface = 'deck';
       out.wet = false;

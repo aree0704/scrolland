@@ -12,7 +12,10 @@ export const POST_OFFICE = { around: 10, along: 32 };
 export const LADDERS = LANDMARKS.map((mark) => {
   const [around, along] = mark.ladder;
   const from = mark.id === 'bridge' ? 14 : groundHeight(around, along);
-  return { id: mark.id, name: mark.name, around, along, from, to: topHeight(mark), end: [mark.top[0], mark.top[1] - Math.min(mark.top[3] * 0.6, 12)] };
+  // where the ladder is at each height: it leans on its landmark
+  const way = (mark.climb ?? []).map(([up, before]) => [mark.foot + up, mark.along - before]);
+  if (way.length) way[0] = [from, along];
+  return { id: mark.id, name: mark.name, around, along, from, to: topHeight(mark), way, axis: mark.along, wall: mark.wall, faces: mark.faces ?? 0, end: mark.stepOff ?? [mark.top[0], mark.top[1] - Math.min(mark.top[3] * 0.6, 12)] };
 });
 
 const locks = ['lockA', 'lockB', 'lockC', 'lockD'].map((id) => CROSSINGS[id]);

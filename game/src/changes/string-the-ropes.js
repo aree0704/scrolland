@@ -20,7 +20,7 @@ export function stringTheRopes(scene) {
     const group = new THREE.Group();
     group.position.copy(a);
     group.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), way.normalize());
-    const line = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 1, 6).rotateX(Math.PI / 2).translate(0, 0, 0.5), new THREE.MeshBasicMaterial({ color: '#6b4c30' }));
+    const line = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 1, 6).rotateX(Math.PI / 2).translate(0, 0, 0.5), new THREE.MeshBasicMaterial({ color: '#6b4c30' }));
     line.scale.z = long;
     group.add(line);
     const flags = Math.floor(long / 7);
