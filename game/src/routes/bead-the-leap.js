@@ -27,11 +27,14 @@ export class BeadsOfTheLeap {
     if (!isShown) return;
     inTube(from, start, start.height);
     inTube(to, end, end.height);
-    for (let n = 0; n < BEADS; n++) {
-      const t = (n + ((time * 0.8) % 1)) / BEADS;
+    // a short way gets few beads, so that they stay apart when you look along the string
+    const count = Math.max(9, Math.min(BEADS, Math.round(from.distanceTo(to) / 9)));
+    this.mesh.count = count;
+    for (let n = 0; n < count; n++) {
+      const t = (n + ((time * 0.8) % 1)) / count;
       bead.lerpVectors(from, to, t);
-      const near = Math.max(0, Math.min(1, (bead.distanceTo(eye) - 9) / 40));
-      const size = (0.55 + Math.sin(t * Math.PI) * 0.9) * near;
+      const near = Math.max(0, Math.min(1, (bead.distanceTo(eye) - 5) / 60));
+      const size = (0.8 + Math.sin(t * Math.PI) * 0.7) * near;
       this.matrix.makeScale(size, size, size).setPosition(bead);
       this.mesh.setMatrixAt(n, this.matrix);
     }

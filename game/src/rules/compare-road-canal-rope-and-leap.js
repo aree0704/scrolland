@@ -14,15 +14,16 @@ export function compareTheWays(from, address, letters, tools, stronger = 1) {
 
   const need = heightNeededWithLetters(letters, stronger);
   const across = tools.across(from, address);
-  const inTheAir = from.mode === 'air' && Math.abs(tools.round(from.around, address.around)) > 300;
-  const high = from.height >= need && (inTheAir || liesAcross(from, address, tools.round));
+  // whoever is well up in the air is on the way across already, whichever side is nearer by now
+  const isFlying = from.mode === 'air' && from.height > 40;
+  const high = isFlying || (from.height >= need && liesAcross(from, address, tools.round));
   const climb = high ? null : nearestClimb(from, address, need, tools);
   if (high || climb) {
     // height alone is not enough: a slack spring falls back, and the card says so before you find out
-    const isSlack = high && from.mode !== 'air' && from.height < heightNeededWithLetters(letters, stronger, from.spring ?? 1);
+    const isSlack = high && !isFlying &&from.height < heightNeededWithLetters(letters, stronger, from.spring ?? 1);
     options.push({
       kind: 'leap', label: 'ACROSS', metres: across, need, high, climb, open: true,
-      cost: isSlack ? 'HIGH ENOUGH: WIND THE SPRING' : high ? 'HIGH ENOUGH: LEAP' : `NEED ${need} m OF HEIGHT`, points: high ? [] : climb.way.points,
+      cost: isFlying ? 'ON YOUR WAY: STEER FOR IT' : isSlack ?'HIGH ENOUGH: WIND THE SPRING' : high ? 'HIGH ENOUGH: LEAP' : `NEED ${need} m OF HEIGHT`, points: high ? [] : climb.way.points,
     });
   }
   for (const [kind, label, dry] of [['canal', 'BY CANAL', 'dry: the miller holds the sluice'], ['rail', 'BY RAIL', 'line shut: see the station master']]) {
