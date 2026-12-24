@@ -1,7 +1,8 @@
 // Day is a place, not an hour: a sun-lamp rides a wire down the middle of the tube, and the dark comes along behind it.
 
 const FIRST = 150;
-const LAST = 1290;
+// it turns back just before the Meeting Viaduct, whose keystone closes the middle of the tube
+const LAST = 1146;
 export const LAMP_SPEED = 2.4;
 
 /** Moves the lamp to and fro along its wire. */

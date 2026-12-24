@@ -36,7 +36,7 @@ function waitAt(letter, along, way) {
 
 for (const letter of Object.values(LETTERS).filter(({ hours }) => hours)) {
   const waits = [];
-  for (const way of [1, -1]) for (let along = 150; along <= 1290; along += 30) {
+  for (const way of [1, -1]) for (let along = 150; along <= 1146; along += 30) {
     const { seconds, why } = waitAt(letter, along, way);
     waits.push(seconds);
     if (why) {
