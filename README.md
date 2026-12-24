@@ -130,6 +130,7 @@ number that goes from 1 (a closed tube) to 0 (a flat sheet). Light and shadow ar
 | `walls-and-roofs`, `eye-and-walls` | Every wall stops you, every roof can be landed on, the camera never settles inside a house. |
 | `as-solid-as-they-look` | Whoever falls or flies against any of the eight landmarks slides off it: nobody hangs on it, sticks in it or is thrown aside. |
 | `nothing-on-the-road` | No triangle of any model sticks into the room a rider needs on a road, a trolley on the rails or a punt on the canal. |
+| `smooth-roads` | Twelve kilometres of road, bridge and ramp without a step that a wheel would feel; at full speed both ways the bicycle never leaves the ground by itself. |
 | `nothing-floats` | Lists what stands on the land with air under its foot or a corner hanging over a slope. |
 | `everybody-has-room` | Nobody stands in a wall, in the water or in the middle of a road, and no washing line runs through a house. |
 | `nobody-jumps` | Walkers and carts turn round at the end of every road instead of leaping to the other side. |

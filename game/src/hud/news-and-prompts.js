@@ -113,6 +113,8 @@ export class NewsAndPrompts {
     const leap = game.options.find((option) => option.kind === 'leap');
     if (leap?.high && rider.mode !== 'air' && rider.crouch < 0.9 && leap.cost.endsWith('LEAP')) return ['SPACE', `HOLD, LET GO, LEAP ACROSS${game.near ? ' · E CLIMB DOWN' : ''}`];
     if (rider.isOnTop && rider.isAtRailing) return ['SPACE', `HOP OVER THE RAILING${game.near ? ` · E ${game.near.label}` : ''}`];
+    const short = game.near?.kind === 'market' ? game.near.piece.price - game.post.stamps : 0;
+    if (short > 0) return ['', `${game.near.piece.name}: ${short}\u00a0STAMP${short > 1 ? 'S' : ''} SHORT`];
     if (game.near) return ['E', game.near.label];
     if (timeToStepOff(game)) return ['E', rider.mode === 'punt' ? 'STEP ASHORE: THE RED LINE LEAVES THE WATER' : 'STEP OFF: THE LINE ENDS HERE'];
     if (TRAVEL[rider.mode]) return ['W', TRAVEL[rider.mode]];
@@ -128,15 +130,23 @@ export class NewsAndPrompts {
     if (rider.crouch > 0.9) return ['SPACE', 'LET GO TO LEAP'];
     if (rider.mode === 'bike' && rider.wedged > 0.5 && rider.grade > 0.5) return ['F', 'TOO STEEP FOR WHEELS: GO ON FOOT'];
     if (rider.mode === 'bike' && rider.grade > 0.14 && rider.speed < 6 && rider.pedalling > 0 && !rider.isStanding) return ['SHIFT', 'STAND ON THE PEDALS'];
+    // which way to take is decided now; what has changed can still be looked at later
+    const better = this.left <= 0 && aBetterWay(game);
+    if (better) return [better.button, `${better.label} BEATS THE ROAD BY ${better.saves}\u00a0s`];
     if (game.changedPlace && !game.changedPlace.wasSeen) return ['V', 'HOLD, AND SEE WHAT YOU CHANGED'];
     if (game.time < 9 && !game.post.delivered.length) return ['W', rider.mode === 'bike' ? 'PEDAL · FOLLOW THE RED LINE' : 'WALK · FOLLOW THE RED LINE'];
     // once, on the way with the second letter: the land overhead has pictures in it
     if (this.left <= 0 && game.post.delivered.length === 1 && !game.discovery.read.length) return ['V', 'HOLD, AND READ THE WOODS OVERHEAD'];
-    const better = this.left <= 0 && aBetterWay(game);
-    if (better) return [better.button, `${better.label} BEATS THE ROAD BY ${better.saves}\u00a0s`];
     const person = this.left <= 0 && Math.abs(rider.speed) < 7 && game.discovery.heard.length < 3 && whoHears(rider, PEOPLE, flat);
     if (person && !game.discovery.told.includes(person.id)) return ['R', `RING, AND ASK THE ${person.kind.toUpperCase()}`];
-    if (this.left <= 0 && !game.post.gear.length && game.post.stamps >= 45 && game.post.delivered.length < 6) return ['M', 'STAMPS BUY GEAR AT THE MARKETS: SEE THE MAP'];
+    if (this.left <= 0 && this.saysMarkets(game)) return ['M', 'STAMPS BUY GEAR AT THE MARKETS: SEE THE MAP'];
     return ['', null];
+  }
+
+  /** Said for a quarter of a minute, once there are stamps enough for any piece; then the player knows. */
+  saysMarkets({ post, time }) {
+    if (post.gear.length || post.stamps < 45) return false;
+    this.richSince ??= time;
+    return time - this.richSince < 15;
   }
 }

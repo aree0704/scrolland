@@ -37,6 +37,16 @@ function squareName(around, along) {
   return `${Math.floor((((around % AROUND) + AROUND) % AROUND) / SQUARE)},${Math.floor(along / SQUARE)}`;
 }
 
+/** Points of a road's line, four metres each, over which a wheel rolls from the land on to the planks. */
+const LIP = 0.6;
+
+/** 0 where the planks begin on the land, 1 where the deck carries alone. An end in the middle of a crossing is firm. */
+function firmness({ road, from, to }, at) {
+  const before = from > 0 ? (at - from) / LIP : 1;
+  const after = to < road.line.length - 1 ? (to - at) / LIP : 1;
+  return Math.max(0, Math.min(1, before, after));
+}
+
 /**
  * The deck under a place: its height, its road and the way it runs, or null. isOpen(road, share) says whether that part of the road can
  * carry anyone yet (a raised drawbridge cannot).
@@ -47,19 +57,26 @@ export function deckUnder(around, along, isOpen = () => true) {
   let best = null;
   for (const deck of list) {
     const { road } = deck;
+    // of one bridge the nearest stretch counts: a higher one a few metres on would make a staircase of its ramp
+    let nearest = null;
     for (let n = deck.from; n < deck.to; n++) {
       const [a0, l0] = road.line[n];
       const [a1, l1] = road.line[n + 1];
       const x = wayRound(((a0 % AROUND) + AROUND) % AROUND, around);
       const dx = a1 - a0;
       const dl = l1 - l0;
-      const t = Math.max(0, Math.min(1, (x * dx + (along - l0) * dl) / (dx * dx + dl * dl)));
+      const share = (x * dx + (along - l0) * dl) / (dx * dx + dl * dl);
+      // past its end a deck goes on only where the whole road ends, in the middle of a crossing; elsewhere the land takes over
+      const isPast = (share < 0 && n === deck.from && n > 0) || (share > 1 && n === deck.to - 1 && deck.to < road.line.length - 1);
+      const t = Math.max(0, Math.min(1, share));
       const away = Math.hypot(x - dx * t, along - l0 - dl * t);
-      if (away > road.width / 2 + 0.4) continue;
-      if (!isOpen(road, (n + t) / (road.line.length - 1))) continue;
-      const height = road.heights[n] + (road.heights[n + 1] - road.heights[n]) * t;
-      if (!best || height > best.height) best = { height, road, way: Math.atan2(dx, dl) };
+      if (away > road.width / 2 + 0.4 || (nearest && away >= nearest.away)) continue;
+      nearest = { away, isPast, share: (n + t) / (road.line.length - 1), height: road.heights[n] + (road.heights[n + 1] - road.heights[n]) * t, road, way: Math.atan2(dx, dl), firm: firmness(deck, n + t) };
     }
+    if (!nearest || nearest.isPast) continue;
+    if (nearest.firm < 1) nearest.height = groundHeight(around, along) + Math.max(0, nearest.height - groundHeight(around, along)) * nearest.firm;
+    // where two bridges cross it is the upper one
+    if (isOpen(road, nearest.share) && (!best || nearest.height > best.height)) best = nearest;
   }
   return best;
 }

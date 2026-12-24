@@ -39,7 +39,7 @@ export function whatIsUnderfoot(land, around, along, height, out = {}) {
   }
   const deck = deckUnder(around, along, bridgeIsOpen(land));
   if (deck && deck.height > ground && height > deck.height - 1.6) {
-    out.height = deck.height + 0.1;
+    out.height = deck.height + 0.1 * deck.firm;
     out.surface = 'deck';
     out.wet = false;
   }
