@@ -64,7 +64,38 @@ const measure = async () => {
       if (isShown(element) && crosses(at, box(element))) said.push(`${name} lies on ${other}`);
     }
   }
-  return JSON.stringify({ count: events.length, lowest, said });
+  // and every card of the ways, from every landmark to every door: the words may not run into the time, nor out of the plate
+  Object.assign(day.map, { open: 0, roll: 1, wanted: false });
+  const { compareTheWays } = await import('./src/rules/compare-road-canal-rope-and-leap.js');
+  for (const change of CHANGES) game.land.changes[change.id] = 1;
+  const widthOf = (element) => { const range = document.createRange(); range.selectNodeContents(element); return range.getBoundingClientRect(); };
+  const cards = new Set();
+  const ways = page.ways;
+  for (const isOpen of [1, 0.4, 0]) {
+    for (const id of ['canal-fills', 'rail-open']) game.land.changes[id] = isOpen;
+    for (const mark of LANDMARKS) {
+      for (const [height, spring] of [[mark.foot + 1, 1], [mark.foot + mark.top[2], 1], [mark.foot + mark.top[2], 0]]) {
+        for (const letter of letters) {
+          const from = { around: mark.top[0], along: mark.top[1], height, spring, mode: 'bike' };
+          const options = compareTheWays(from, letter, 4, game.tools);
+          const fresh = options.filter(({ label, cost, climb }) => !cards.has(label + cost + climb?.name));
+          if (!fresh.length) continue;
+          for (const { label, cost, climb } of options) cards.add(label + cost + climb?.name);
+          for (const option of options) if (option.seconds) Object.assign(option, { seconds: 208, beatsTheRoad: true });
+          Object.assign(game, { options });
+          ways.update(game);
+          for (const { row, name, metres, cost, time } of ways.rows) {
+            if (!isShown(row)) continue;
+            const words = `the card "${name.textContent} ${metres.textContent} / ${cost.textContent}"`;
+            if (isShown(time) && crosses(widthOf(cost), box(time))) said.push(`${words} runs into its time`);
+            if (crosses(widthOf(name), widthOf(metres))) said.push(`${words} runs into its metres`);
+            if (widthOf(cost).right > box(row).right) said.push(`${words} runs out of the plate`);
+          }
+        }
+      }
+    }
+  }
+  return JSON.stringify({ count: events.length, cards: cards.size, lowest, said });
 };
 
 await Promise.all([SIZES.slice(0, 2), SIZES.slice(2)].map(async (sizes) => {
@@ -73,11 +104,11 @@ await Promise.all([SIZES.slice(0, 2), SIZES.slice(2)].map(async (sizes) => {
     try {
       await browser.goto(`${server.url}/index.html?shot=anywhere&a=640&l=300`);
       await browser.waitFor("document.documentElement.dataset.ready === 'yes'", 60000);
-      const { count, lowest, said } = JSON.parse(await browser.evaluate(`(${measure})()`));
+      const { count, cards, lowest, said } = JSON.parse(await browser.evaluate(`(${measure})()`));
       // the rider's cap begins at about half the height of the picture
       if (lowest > 0.45) said.push(`a headline reaches down to ${(lowest * 100).toFixed(0)} % of the picture`);
       wrong += said.length;
-      console.log(`${said.length ? 'FAIL' : 'ok  '} ${width}x${height}: ${count} headlines, the longest reaches down to ${(lowest * 100).toFixed(0)} % of the picture`);
+      console.log(`${said.length ? 'FAIL' : 'ok  '} ${width}x${height}: ${count} headlines and ${cards} cards of ways, the longest reaches down to ${(lowest * 100).toFixed(0)} % of the picture`);
       for (const words of said.slice(0, 8)) console.log(`  ${words}`);
     } finally {
       await browser.close();

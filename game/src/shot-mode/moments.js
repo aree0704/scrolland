@@ -108,7 +108,7 @@ export const MOMENTS = {
     game.choice = 'leap';
     // two of the lost balloons were caught on an earlier flight
     game.discovery.found.push('afloat-longspan', 'afloat-tierwick');
-    Object.assign(game.rider, { around: mark.top[0], along: mark.top[1] + 1, height: topHeight(mark), spring: 1, heading: 0, speed: 0 });
+    Object.assign(game.rider, { around: mark.top[0], along: mark.top[1] + 1, height: topHeight(mark), spring: wish('spring', 16.6 / 19), heading: 0, speed: 0 });
     day.camera.settle(game.rider, day.look);
     playOn(() => ({ ...idle(), leap: true }), null, 0.6);
     const high = wish('high', 189);

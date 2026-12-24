@@ -1,0 +1,38 @@
+// Every way to a door in the same coin, seconds, so that road, water, rail, rope and air can be weighed against each other.
+import { ROAD_PACE } from './beat-the-road-and-be-paid-for-it.js';
+
+/** Metres a second on the way itself, stops and starts included; tools/clumsy-player.mjs holds them against real journeys. */
+const PACE = { road: ROAD_PACE, canal: 9.6, rail: 16, rope: 11 };
+/** Seconds to get on and off. */
+const BOARDING = { road: 0, canal: 6, rail: 6, rope: 6 };
+/** What a market sells to make each of them quicker. */
+const QUICKER_WITH = { canal: 'pole', rail: 'oil', rope: 'hook' };
+const CLIMBING = 9;
+/** From the leap to the ground under a hand that folds the wings to fall and opens them low, and a little more for a door far along. */
+const FLIGHT = 34;
+const FLIGHT_A_METRE = 0.02;
+
+/** Seconds for a way made of legs: metres = { road, canal, rail, rope }. effect(id) tells how much a piece of gear helps. */
+export function secondsForTheWay(metres, effect = () => 1) {
+  let seconds = 0;
+  for (const [kind, far] of Object.entries(metres)) {
+    if (far > 0) seconds += BOARDING[kind] + far / (PACE[kind] * (QUICKER_WITH[kind] ? effect(QUICKER_WITH[kind]) : 1));
+  }
+  return seconds;
+}
+
+/** Seconds to a door on the other side: the ride to the ladder, the climb, the leap, and the glide down. */
+export const secondsAcross = (roadMetres, climbMetres, alongMetres) => roadMetres / ROAD_PACE + climbMetres / CLIMBING + FLIGHT + alongMetres * FLIGHT_A_METRE;
+
+/** Seconds along a rope: the ride there, up one tower, through the middle, and down the other. */
+export const secondsByRope = (roadMetres, climbMetres, ropeMetres, effect) => secondsForTheWay({ road: roadMetres, rope: ropeMetres }, effect) + climbMetres / CLIMBING;
+
+/** Seconds that are worth getting off the bicycle for. */
+const WORTH_IT = 3;
+
+/** Marks every open way that beats the road: those are what looking up is for. */
+export function markWhatBeatsTheRoad(options) {
+  const road = options.find((option) => option.kind === 'road')?.seconds ?? Infinity;
+  for (const option of options) option.beatsTheRoad = Boolean(option.open && option.seconds && option.seconds < road - WORTH_IT);
+  return options;
+}

@@ -5,7 +5,7 @@
  * comparing of ways reckons with it, so a stronger spring really does bring more roofs within reach of a leap.
  */
 export const GEAR = [
-  { id: 'spring', name: 'A STRONGER SPRING', price: 45, district: 0, by: 1.24, does: 'Every crossing needs less height: with a light bag even the Pear is tall enough.' },
+  { id: 'spring', name: 'A STRONGER SPRING', price: 45, district: 0, by: 1.24, does: 'Every crossing needs less height: now the Pear is tall enough, and with a light bag Bridge Street.' },
   { id: 'hook', name: 'A ROLLER HOOK', price: 30, district: 1, by: 1.4, does: 'You run along the ropes almost half as fast again.' },
   { id: 'wax', name: 'WAXED WINGS', price: 40, district: 2, by: 0.74, does: 'A glide goes a third further for the same height.' },
   { id: 'pole', name: 'A LONG POLE', price: 25, district: 3, by: 1.4, does: 'Every push sends the punt almost half as fast again.' },

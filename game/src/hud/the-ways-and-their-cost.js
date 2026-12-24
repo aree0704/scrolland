@@ -11,7 +11,7 @@ export class TheWaysAndTheirCost {
     this.clock = part(this.head, 'clock', 'span');
     this.rows = Array.from({ length: MOST }, () => {
       const row = part(this.plate, 'way');
-      return { row, n: part(row, 'n'), name: part(row, 'name slab'), metres: part(row, 'metres slab'), cost: part(row, 'cost') };
+      return { row, n: part(row, 'n'), name: part(row, 'name slab'), metres: part(row, 'metres slab'), cost: part(row, 'cost'), time: part(row, 'time') };
     });
   }
 
@@ -24,8 +24,8 @@ export class TheWaysAndTheirCost {
     // nobody times a ride to your own flag
     const left = game.flag ? null : aheadOfTheRoad(game.post);
     show(this.clock, left !== null && left > 0);
-    if (left > 0) write(this.clock, `BEAT IT: ${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, '0')}`);
-    this.rows.forEach(({ row, n, name, metres: far, cost }, i) => {
+    if (left > 0) write(this.clock, `BEAT IT: ${clockTime(left)}`);
+    this.rows.forEach(({ row, n, name, metres: far, cost, time }, i) => {
       const option = list[i];
       show(row, Boolean(option));
       if (!option) return;
@@ -39,11 +39,18 @@ export class TheWaysAndTheirCost {
       write(name, option.label);
       write(far, option.metres ? metres(option.metres) : coming ? `${Math.round(game.tools.howFar(option.kind) * 100)}%` : 'SHUT');
       write(cost, this.priceOf(option));
+      // the same coin for every way; what beats the road wears the colours of the clock
+      show(time, Boolean(option.open && option.seconds));
+      if (option.seconds) write(time, clockTime(option.seconds));
+      time.classList.toggle('beats', Boolean(option.beatsTheRoad));
     });
   }
 
   priceOf(option) {
-    if (option.kind === 'leap' && !option.high && option.climb) return `NEED ${option.need}\u00a0m UP: ${option.climb.name.toUpperCase().replace(/^THE /, '')}`;
-    return option.cost.replace(/(\d) (m|s|min)\b/g, '$1\u00a0$2');
+    if (option.kind === 'leap' && !option.high && option.climb) return `NEED ${option.need}\u00a0m UP: ${option.climb.name.toUpperCase().replace(/^THE (MEETING |GREAT )?/, '')}`;
+    return option.cost;
   }
 }
+
+/** 65 seconds as 1:05. */
+const clockTime = (seconds) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;

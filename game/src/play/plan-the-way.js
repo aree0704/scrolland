@@ -49,7 +49,7 @@ export function chooseTheWay(game, controls, seconds) {
 function compareThemAgain(game, bound) {
   const { rider, post, flag, choice } = game;
   game.askAgain = rider.mode === 'air' ? 2.5 : 1.6;
-  game.options = compareTheWays(rider, bound, lettersFelt(post, post.satchel.length), game.tools, effectOf(post, 'spring'), choice);
+  game.options = compareTheWays(rider, bound, lettersFelt(post, post.satchel.length), game.tools, (id) => effectOf(post, id), choice);
   const road = game.options.find((option) => option.kind === 'road');
   if (flag) leadToTheFlag(game.options, flag);
   else if (road) setTheClock(post, bound.id, road.metres);

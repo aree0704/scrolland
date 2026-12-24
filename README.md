@@ -35,8 +35,8 @@ Then open http://localhost:8080. Everything is in this folder; nothing is loaded
 
 You are a letter carrier, a hare with a red bicycle that unfolds canvas wings. Four letters are in the satchel on the first
 morning. For the one in your hand the page shows every honest way with its real cost, worked out from the land, the
-changes so far and your load: by road, across (and how much height that needs), by canal, by rail, by rope. A fuller satchel
-pays better, but you pedal slower and need more height to cross. Across is offered only from a landmark that really has the
+changes so far, your load and your gear: by road, across (and how much height that needs), by canal, by rail, by rope. All of
+them are priced in the same coin, the time to the door, and what beats the road wears the colours of the clock. A fuller satchel pays better, but you pedal slower and need more height to cross. Across is offered only from a landmark that really has the
 door on its far side, the red line runs right to the foot of its ladder, and climbing winds the spring for the leap.
 
 **The road always gets you there; a better way pays.** Each letter carries the time that a hard rider would need by road.
@@ -44,14 +44,14 @@ Every six seconds you save by leaping, punting, pumping or sliding across are wo
 landmark the leap beats the road by more than a minute where it beats it at all, so it is worth looking up first.
 
 **Stamps buy better ways.** Each district's market sells one thing: a stronger spring in Helter (every crossing needs less
-height, and with a light bag even the Pear is tall enough to leap from), waxed wings in Windrow, broad straps in Ringlet, brass gears in Quarters, a long pole for the punt in Longspan, a
-roller hook for the ropes in Tierwick, oil for the trolley in Midmeet, and in Inkwell a night lantern that opens every door
+height: the Pear is tall enough to leap from, and with a light bag Bridge Street too), waxed wings in Windrow, broad straps in
+Ringlet, brass gears in Quarters, a long pole for the punt in Longspan, a roller hook for the ropes in Tierwick, oil for the trolley in Midmeet, and in Inkwell a night lantern that opens every door
 at any hour. The costs on the page reckon with what you own, so what you buy first decides which roads you will pick.
 
 **Air mail.** Down is wherever the letter is when you let it go. Fly over a door, or slide past it on a rope, and when the word
 comes press E: the letter falls to that side on a little parachute, keeps some of your speed on the way, and is worth four
-stamps more. You need not land at all: the next address may already be under your wings. The goose does it with every other letter, so watch
-her.
+stamps more. You need not land at all: the next address may already be under your wings. The goose does it with every
+other letter, so watch her.
 
 **Point at the map and go there.** Because the map is the world, a click anywhere on the open sheet plants your own flag on
 that very spot of the land. Roll it up again and there it stands, over your head or up the wall, with the red line leading to
@@ -115,7 +115,8 @@ number that goes from 1 (a closed tube) to 0 (a flat sheet). Light and shadow ar
 | Tool | What it makes sure of |
 | --- | --- |
 | `prove` | All 24 letters arrive by road, all 8 balloons can be caught, and every leap on offer lands with one, three and six letters. The proven leaps are the count on the page. |
-| `clumsy-player` | Slow hands and whole buttons only: the first letter arrives within a minute, and every journey on offer reaches its door. |
+| `clumsy-player` | Slow hands and whole buttons only: the first letter arrives within a minute, and every journey on offer reaches its door, in the time that the page gave for it. |
+| `which-way-is-best` | Choosing pays: from every door to every other, how often another way beats the road (18% on the first morning, 35% with every way open and all the gear). |
 | `air-mail` | On all 46 leaps the letter is let go when the page says so, at once and with slow fingers, and arrives at its door. |
 | `play-the-round` | The whole round of 24 letters is played with what each delivery opens. |
 | `cross-everywhere`, `press-anything` | Nobody falls out of the world or stays hanging, over the seam, through the middle, or with buttons pressed at random for hours. |

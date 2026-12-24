@@ -15,6 +15,7 @@ import './rules/punt-trolley-and-rope.js';
 import './rules/a-letter-let-go-falls-to-its-side.js';
 import './rules/a-full-satchel-is-heavier.js';
 import './rules/compare-road-canal-rope-and-leap.js';
+import './rules/every-way-has-its-honest-time.js';
 import './rules/plant-your-own-flag.js';
 import './rules/beat-the-road-and-be-paid-for-it.js';
 import './rules/stamps-buy-better-gear.js';

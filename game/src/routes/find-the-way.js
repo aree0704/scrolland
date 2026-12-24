@@ -77,8 +77,11 @@ function joinTheLegs(first, last, end, best) {
   const points = [];
   const ids = [];
   let length = 0;
+  // how much of it is road, water and rail: each has its own pace
+  const metres = { road: first.away + last.away };
   for (const [way, from, to] of legs) {
     ids.push(way.id);
+    const kind = way.kind ?? 'road';
     const step = Math.sign(to - from) || 1;
     for (let n = from; n !== to + step; n += step) {
       let around = way.line[n][0];
@@ -88,9 +91,10 @@ function joinTheLegs(first, last, end, best) {
         const gap = Math.hypot(around - before[0], way.line[n][1] - before[1]);
         if (gap < 0.4) continue;
         length += gap;
+        metres[kind] = (metres[kind] ?? 0) + gap;
       }
       points.push([around, way.line[n][1], way.heights[n]]);
     }
   }
-  return { length: length + first.away + last.away, points, ids };
+  return { length: length + first.away + last.away, metres, points, ids };
 }

@@ -55,7 +55,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #cfe3ea; }
 .ways .way .n { width: 1.45rem; height: 1.45rem; display: grid; place-content: center; border: .1rem solid var(--ink); font-weight: 700; }
 .ways .way .name { font-size: 1.14rem; line-height: 1; }
 .ways .way .metres { font-size: 1.22rem; line-height: 1; white-space: nowrap; }
-.ways .way .cost { grid-column: 2 / 4; font-weight: 700; font-size: 1.02rem; margin-top: .1rem; white-space: nowrap; }
+.ways .way .cost { grid-column: 2 / 4; grid-row: 2; font-weight: 700; font-size: 1.02rem; margin-top: .1rem; white-space: nowrap; }
+.ways .way .time { grid-column: 3; grid-row: 2; justify-self: end; font-weight: 700; font-size: 1.14rem; line-height: 1; margin-top: .1rem; padding: .02rem 0 .06rem; }
+.ways .way .time.beats { background: var(--ink); color: #ffd24a; padding: .02rem .3rem .06rem; margin-right: -.2rem; }
 .ways .way.chosen { background: var(--red); color: #fff; border-top-color: var(--red); }
 .ways .way.chosen .n { border-color: #fff; }
 .ways .way.shut { opacity: .5; }

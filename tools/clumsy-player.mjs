@@ -107,8 +107,8 @@ function goAcross(letterId, [around, along]) {
     if (rider.mode === 'air') wish = rider.leapFrom ? flyTo(rider, letter) : idle();
     else if (steps.includes('landed')) return { steps, away: Math.hypot(wayRound(rider.around, letter.around), rider.along - letter.along), seconds: t };
     else if (rider.mode === 'climb') wish.push = 1;
-    else if (steps.includes('climbed')) {
-      // on the top: hold Space for most of a second and let go
+    else if (steps.includes('climbed') || game.options.some((option) => option.kind === 'leap' && option.cost.endsWith('LEAP'))) {
+      // on the top, or wherever the card says that it is high enough: hold Space for most of a second and let go
       held += STEP;
       wish.leap = held > 0.5 && held < 1.4;
     } else if (game.near?.kind === 'ladder') wish.use = true;
@@ -138,12 +138,13 @@ function goBy(kind, letterId, [around, along]) {
   Object.assign(post, { inHand: letterId, satchel: [letterId], gear: ['lantern'] });
   game.choice = kind;
   stepTheGame(game, idle(), STEP);
-  if (!game.options.some((option) => option.kind === kind)) return null;
+  const promised = game.options.find((option) => option.kind === kind)?.seconds;
+  if (!promised) return null;
   const steps = [];
   for (let t = 0; t < 500; t += STEP) {
     let wish = idle();
     const thing = game.near;
-    if (post.delivered.length) return { steps, seconds: t };
+    if (post.delivered.length) return { steps, seconds: t, share: t / promised };
     if (rider.mode === 'air' || rider.mode === 'hop') wish = idle();
     else if (timeToStepOff(game)) wish.use = true;
     else if (['climb', 'punt', 'trolley', 'rope'].includes(rider.mode)) wish.push = rider.mode === 'climb' && steps.includes('rope') ? -1 : 1;
@@ -173,8 +174,9 @@ function goBy(kind, letterId, [around, along]) {
   return { steps };
 }
 
+const middleOf = (list) => list.sort((a, b) => a - b)[list.length >> 1];
 let wrong = 0;
-for (const kind of Object.keys(WAYS)) {
+for (const kind of [...Object.keys(WAYS), 'road']) {
   const tried = [];
   for (const start of [[12, 52], [330, 240], [866, 330], [800, 954], [477, 940], [1127, 1128], [149, 960], [636, 372]]) {
     for (const letterId of Object.keys(LETTERS)) {
@@ -182,9 +184,9 @@ for (const kind of Object.keys(WAYS)) {
       if (journey) tried.push({ ...journey, words: `${letterId} from ${start}` });
     }
   }
-  const lost = tried.filter((one) => !one.seconds || !one.steps.includes(WAYS[kind]));
+  const lost = tried.filter((one) => !one.seconds || (WAYS[kind] && !one.steps.includes(WAYS[kind])));
   if (lost.length) wrong++;
-  console.log(`${lost.length ? 'FAIL' : 'ok  '} by ${kind}: ${tried.length - lost.length} of ${tried.length} journeys that way bring the letter`);
+  console.log(`${lost.length ? 'FAIL' : 'ok  '} by ${kind}: ${tried.length - lost.length} of ${tried.length} journeys that way bring the letter, in ${middleOf(tried.map((one) => one.share).filter(Boolean)).toFixed(2)} of the time on the card`);
   for (const { words, steps } of lost.slice(0, 7)) console.log(`  ${words}: ${steps.slice(-7).join(', ')}`);
 }
 // every pair of landmark and door that the card offers from one of these places, once

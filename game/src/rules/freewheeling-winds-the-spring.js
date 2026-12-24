@@ -13,7 +13,7 @@ export function windTheSpring(rider, seconds) {
 
 /** The upward speed a leap gives: more spring, more speed; more letters, less. A stronger spring gives more of it. */
 export function leapSpeed(spring, letters, stronger = 1) {
-  return 9 + 16.6 * spring * stronger - 0.6 * letters;
+  return 9 + 19 * spring * stronger - 0.6 * letters;
 }
 
 /** Leaves the ground. Returns the upward speed that was used. */

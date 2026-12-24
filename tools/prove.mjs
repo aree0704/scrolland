@@ -85,6 +85,7 @@ const summary = (game, setBacks) => ({ delivered: game.post.delivered.length, mi
 function proveLeaps() {
   const pairs = [];
   const quicker = [];
+  const flights = [];
   const game0 = newGame({ houses, plants });
   let tried = 0;
   const failed = [];
@@ -104,6 +105,7 @@ function proveLeaps() {
           const road = game0.tools.findWay({ around, along }, letter, ['road']);
           const seconds = (topHeight(mark) - 10) / CLIMBING + result.seconds + result.away / ROAD_PACE;
           if (road) quicker.push(road.length / ROAD_PACE - seconds);
+          flights.push(result.seconds + result.away / ROAD_PACE);
         }
         if (result.landed) good++;
         else failed.push(`${mark.id}>${letter.id} with ${load}: ${result.why}`);
@@ -111,7 +113,7 @@ function proveLeaps() {
       if (offered && good === offered) pairs.push([mark.id, letter.id]);
     }
   }
-  return { tried, proven: pairs.length, pairs, failed, quicker };
+  return { tried, proven: pairs.length, pairs, failed, quicker, flights: flights.sort((a, b) => a - b) };
 }
 
 /** Buys every piece of gear at its counter with the same button a player has. Returns what went wrong. */
@@ -256,6 +258,7 @@ if (what === 'leaps' || what === 'geared' || what === 'all') {
   console.log(`leaps: ${leaps.tried} tried, ${leaps.failed.length} failed, ${leaps.proven} pairs of top and door proven, from ${[...new Set(leaps.pairs.map(([top]) => top))].join(', ')}`);
   const won = leaps.quicker.filter((seconds) => seconds > 0);
   console.log(`  from the foot of the ladder the leap beats the road ${won.length} of ${leaps.quicker.length} times, by ${Math.round(won.reduce((sum, seconds) => sum + seconds, 0) / Math.max(1, won.length))} s on average`);
+  console.log(`  from the leap to the door: ${[0, 0.25, 0.5, 0.75, 0.999].map((share) => leaps.flights[Math.floor(leaps.flights.length * share)].toFixed(0)).join(', ')} s (quickest, quarter, middle, three quarters, slowest)`);
   for (const note of leaps.failed.slice(0, 14)) console.log(`  ${note}`);
   if (leaps.failed.length) process.exitCode = 1;
   else if (!gearWorn.length) {
