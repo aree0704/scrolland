@@ -3,7 +3,6 @@
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FINDS } from '../game/src/discovery/find-list.js';
-import { roomOfHouse } from '../game/src/districts/house-room.js';
 import { placeHouses } from '../game/src/districts/place-houses.js';
 import { idle } from '../game/src/play/autopilot.js';
 import { nearestRoadPlace, stepTheGame } from '../game/src/play/step-the-game.js';
@@ -19,7 +18,7 @@ let wrong = 0;
 
 /** On foot, straight at it; a wall is walked round. */
 function walkTo(find) {
-  const game = newGame({ houses, roomOf: roomOfHouse });
+  const game = newGame({ houses });
   const { rider } = game;
   Object.assign(rider, { around: find.around, along: find.along });
   Object.assign(rider, nearestRoadPlace(game), { mode: 'walk' });

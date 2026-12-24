@@ -6,7 +6,6 @@ import { landInARing, newDust, throwDustAndWater } from '../rules/wheels-throw-d
 import { isInTheHat } from '../camera/keep-out-of-houses.js';
 import { RideBehind } from '../camera/ride-behind.js';
 import { FIGURES } from '../discovery/overhead-figures.js';
-import { roomOfHouse } from '../districts/house-room.js';
 import { shared } from '../drawing/land-shader.js';
 import { drawThemLargerThanLife, moveTheLandmarks } from '../landmarks/raise-the-landmarks.js';
 import { topHeight } from '../landmarks/landmark-list.js';
@@ -48,7 +47,7 @@ export class TheDay {
 
   /** Starts a day: a fresh one, or the one that was kept. */
   begin(saved) {
-    this.game = newGame({ houses: this.world.houses, roomOf: roomOfHouse, saved });
+    this.game = newGame({ houses: this.world.houses, saved });
     this.other = new OtherCarrier(this.game.land);
     this.map = { open: 0, roll: 1, wanted: false };
     this.lineLaid = -1;

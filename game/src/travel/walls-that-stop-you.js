@@ -1,9 +1,21 @@
-// Round walls: houses, landmark feet and the two ends of the land push a traveller gently back out.
+// What stops a traveller: the walls of houses, the round feet of landmarks and the two ends of the land.
 import { ALONG, AROUND, wayRound } from '../rules/the-map-is-the-world-unrolled.js';
+import { roofOver, wayOutOf } from './houses-have-walls-and-roofs.js';
 
 const SQUARE = 20;
+/** Someone this little below the eaves is already stepping on the roof. */
+const ONTO_THE_ROOF = 0.4;
 
-/** Sorts all solid things into squares, so that only the near ones are asked. Each: { around, along, reach, top }. */
+/** The way out of a round thing, like the way out of a house. */
+function wayOutOfARound(solid, around, along, room) {
+  const x = wayRound(solid.around, around);
+  const y = along - solid.along;
+  const gap = Math.hypot(x, y);
+  const reach = solid.reach + room;
+  return gap >= reach || gap < 1e-4 ? null : { gap: reach - gap, around: x / gap, along: y / gap };
+}
+
+/** Sorts all solid things into squares, so that only the near ones are asked. Each: { around, along, reach, top, form? }. */
 export class Walls {
   constructor(solids) {
     this.squares = new Map();
@@ -24,29 +36,44 @@ export class Walls {
     return ((i % count) + count) % count * 1000 + j;
   }
 
-  /** Is a place inside a house or the foot of a landmark? The eye of the camera asks this before it settles there. */
-  isInside(around, along, height, room = 0.6) {
-    const near = this.squares.get(this.name(Math.floor(around / SQUARE), Math.floor(along / SQUARE))) ?? [];
-    return near.some((solid) => height < solid.top && Math.hypot(wayRound(solid.around, around), along - solid.along) < solid.reach + room);
+  near(around, along) {
+    return this.squares.get(this.name(Math.floor(around / SQUARE), Math.floor(along / SQUARE))) ?? [];
   }
 
-  /** Moves the rider out of anything solid. Returns how hard the bump was, in metres a second. */
+  /** How a thing is left from a place, or null when the place is outside it or over it. */
+  wayOut(solid, around, along, height, room) {
+    if (!solid.form) return height > solid.top ? null : wayOutOfARound(solid, around, along, room);
+    if (height > solid.top - ONTO_THE_ROOF && height > (roofOver(solid, around, along) ?? 0) - ONTO_THE_ROOF * 2) return null;
+    return wayOutOf(solid, around, along, room);
+  }
+
+  /** Is a place inside a house or the foot of a landmark? The eye of the camera asks this before it settles there. */
+  isInside(around, along, height, room = 0.6) {
+    return this.near(around, along).some((solid) => this.wayOut(solid, around, along, height, room));
+  }
+
+  /** The highest roof over a place, or null. */
+  roofOver(around, along) {
+    let best = null;
+    for (const solid of this.near(around, along)) {
+      const height = solid.form ? roofOver(solid, around, along) : null;
+      if (height !== null && (best === null || height > best)) best = height;
+    }
+    return best;
+  }
+
+  /** Moves the rider out of anything solid, so that they slide along it. Returns how hard the bump was, in metres a second. */
   pushOut(rider, room = 0.5) {
     let bump = 0;
-    for (const solid of this.squares.get(this.name(Math.floor(rider.around / SQUARE), Math.floor(rider.along / SQUARE))) ?? []) {
-      if (rider.height > solid.top) continue;
-      const x = wayRound(solid.around, rider.around);
-      const y = rider.along - solid.along;
-      const gap = Math.hypot(x, y);
-      const reach = solid.reach + room;
-      if (gap >= reach || gap < 1e-4) continue;
-      const [nx, ny] = [x / gap, y / gap];
-      rider.around = (solid.around + nx * reach + AROUND) % AROUND;
-      rider.along = solid.along + ny * reach;
-      const into = rider.speedAround * nx + rider.speedAlong * ny;
+    for (const solid of this.near(rider.around, rider.along)) {
+      const out = this.wayOut(solid, rider.around, rider.along, rider.height, room);
+      if (!out) continue;
+      rider.around = (rider.around + out.around * out.gap + AROUND) % AROUND;
+      rider.along += out.along * out.gap;
+      const into = rider.speedAround * out.around + rider.speedAlong * out.along;
       if (into < 0) {
-        rider.speedAround -= nx * into * 1.15;
-        rider.speedAlong -= ny * into * 1.15;
+        rider.speedAround -= out.around * into * 1.15;
+        rider.speedAlong -= out.along * into * 1.15;
         bump = Math.max(bump, -into);
       }
     }

@@ -37,7 +37,7 @@ function headline(event, game) {
     case 'find': return ['FOUND', `${event.find.what[0].toUpperCase()}${event.find.what.slice(1)}. Five stamps.`, 4.5];
     case 'figure': return [`THE WOOD IS ${event.figure.reads}`, 'You can only see it from over here. Something is hidden where it points.', 5.5];
     case 'climb-noted': return [event.mark.name.toUpperCase(), `${Math.round(game.rider.height)} m up. Hold Space, let go, and leap.`, 4.5];
-    case 'landed': return event.across ? ['ACROSS THE WORLD', event.manner === 'soft' ? 'A soft landing. What was up is down.' : event.manner === 'firm' ? 'A firm landing. What was up is down.' : 'Not your best landing. Nothing broken.', 3.5] : null;
+    case 'landed': return event.roof ? ['ON THE ROOF', 'Whoever lives here has heard you. Roll off it, or leap on from the ridge.', 3.5] : event.across ? ['ACROSS THE WORLD', event.manner === 'soft' ? 'A soft landing. What was up is down.' : event.manner === 'firm' ? 'A firm landing. What was up is down.' : 'Not your best landing. Nothing broken.', 3.5] : null;
     case 'collected': return event.taken.length ? ['LETTERS COLLECTED', `${event.taken.length} more in the satchel.`, 3] : ['NOTHING WAITING', 'Every letter that has been written is already with you.', 3];
     case 'bell': return event.person ? whatTheySay(event) : null;
     case 'market': {
@@ -79,6 +79,7 @@ export class NewsAndPrompts {
     show(this.plate, this.left > 0 && !isMapOpen);
     const [button, words] = isPlanning ? this.planning(game) : this.advice(game);
     show(this.prompt, Boolean(words) && (!isMapOpen || isPlanning));
+    this.prompt.classList.toggle('planning', isPlanning);
     write(this.button, button);
     show(this.button, Boolean(button));
     write(this.what, words ?? '');

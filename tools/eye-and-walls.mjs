@@ -1,7 +1,6 @@
 // Does the camera stay out of the houses? Wanders on foot and by bicycle between houses, looking about, and counts how
 // long the eye is inside a wall, with and without the rule that brings it nearer. node tools/eye-and-walls.mjs
 import { roomForTheEye } from '../game/src/camera/keep-out-of-houses.js';
-import { roomOfHouse } from '../game/src/districts/house-room.js';
 import { placeHouses } from '../game/src/districts/place-houses.js';
 import { idle } from '../game/src/play/autopilot.js';
 import { newGame } from '../game/src/play/new-game.js';
@@ -26,7 +25,7 @@ function inWall(game, frame, share) {
 }
 
 for (let n = 0; n < WALKS; n++) {
-  const game = newGame({ houses, roomOf: roomOfHouse });
+  const game = newGame({ houses });
   const { rider } = game;
   const house = houses[Math.floor(chance() * houses.length)];
   Object.assign(rider, { around: house.around, along: house.along });

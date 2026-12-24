@@ -86,7 +86,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #cfe3ea; }
 .news { left: 50%; top: 5.2rem; transform: translateX(-50%); padding: .7rem 1.5rem .8rem; text-align: center; width: max-content; max-width: 38rem; transition: opacity .3s; }
 .news .title { font-size: 1.85rem; line-height: 1.05; color: var(--red); white-space: nowrap; }
 .news .note { font-size: 1.22rem; margin-top: .22rem; }
-.prompt { position: absolute; left: 50%; bottom: 3.4rem; transform: translateX(-50%); background: var(--ink); color: #fffaf0; padding: .42rem .9rem .5rem; font-weight: 700; font-size: 1.24rem; white-space: nowrap; }
+/* beside the rider's feet, never over them: it grows leftwards from the plate with the ways */
+.prompt { position: absolute; right: 20.4rem; bottom: 2.75rem; background: var(--ink); color: #fffaf0; padding: .42rem .9rem .5rem; font-weight: 700; font-size: 1.24rem; white-space: nowrap; }
+.prompt.planning { right: 50%; bottom: 3.4rem; transform: translateX(50%); }
 .prompt kbd { font: 400 1.05rem/1 "Alfa Slab One", serif; background: #ffd24a; color: var(--ink); padding: .1rem .5rem .16rem; margin-right: .5rem; }
 
 .mapside { padding: .8rem .95rem; width: 17rem; }

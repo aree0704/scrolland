@@ -46,7 +46,7 @@ export const MOMENTS = {
     Object.assign(day.look, { yaw: wish('yaw', 0), pitch: wish('pitch', 0), aside: wishes.aside === undefined ? undefined : Number(wishes.aside), near: wish('near', 0) });
     day.camera.settle(game.rider, day.look);
     playOn(() => idle(), null, wish('wait', 0.1));
-    day.camera.settle(game.rider, day.look);
+    day.camera.settle(game.rider, day.look, game.walls);
     quiet();
     if (wish('ring', 0)) playOn((_, t) => ({ ...idle(), bell: t === 0 }), null, 0.4);
   },

@@ -1,0 +1,63 @@
+// Are the houses as solid as they look? Runs at every house from eight sides and drops onto every roof, and checks that
+// nobody ends inside a wall, stands on air or stays up there. node tools/walls-and-roofs.mjs
+import { DISTRICTS } from '../game/src/districts/district-list.js';
+import { placeHouses } from '../game/src/districts/place-houses.js';
+import { idle } from '../game/src/play/autopilot.js';
+import { newGame } from '../game/src/play/new-game.js';
+import { stepTheGame } from '../game/src/play/step-the-game.js';
+import { wayRound } from '../game/src/rules/the-map-is-the-world-unrolled.js';
+import { groundHeight } from '../game/src/world/ground.js';
+
+const STEP = 1 / 60;
+const houses = placeHouses();
+const faults = [];
+const count = { runs: 0, stopped: 0, drops: 0, onRoof: 0, down: 0, longest: 0, jump: 0 };
+const say = (house, words) => faults.push(`${DISTRICTS[house.kind].id} at ${house.around.toFixed(0)},${house.along.toFixed(0)}: ${words}`);
+
+/** Plays for a while and watches every step for a sudden jump to another place. */
+function play(game, house, controls, seconds, until = () => false) {
+  const { rider } = game;
+  for (let t = 0; t < seconds; t += STEP) {
+    const before = { ...rider };
+    stepTheGame(game, { ...idle(), ...controls(rider, t) }, STEP);
+    const setBack = game.events.splice(0).some((event) => event.kind === 'set-back');
+    const jump = Math.hypot(wayRound(before.around, rider.around), rider.along - before.along);
+    if (!setBack) count.jump = Math.max(count.jump, jump);
+    if (jump > 2.5 && !setBack) say(house, `thrown ${jump.toFixed(1)} m aside in one step, ${rider.mode} at ${(rider.height - house.height).toFixed(1)} m`);
+    if (setBack || until(rider)) return t;
+  }
+  return seconds;
+}
+
+houses.forEach((house, n) => {
+  const game = newGame({ houses });
+  const { rider } = game;
+  // one run at the walls, from another side for every house
+  const side = (n % 8) * (Math.PI / 4);
+  const from = { around: house.around + Math.sin(side) * 13, along: house.along + Math.cos(side) * 13 };
+  const height = groundHeight(from.around, from.along);
+  Object.assign(rider, { ...from, height, heading: side + Math.PI, mode: n % 2 ? 'walk' : 'bike' });
+  if (!game.walls.isInside(from.around, from.along, height, 0.5)) {
+    play(game, house, () => ({ push: 1, look: side + Math.PI }), 4);
+    count.runs++;
+    if (game.walls.isInside(rider.around, rider.along, rider.height, 0.4) && rider.mode !== 'air') say(house, 'stands inside a wall');
+    else count.stopped++;
+  }
+  // and a drop on the roof, a little off its middle
+  const drop = newGame({ houses });
+  Object.assign(drop.rider, { around: house.around + 1.2, along: house.along + 0.9, height: house.height + 30, heading: n, mode: 'air', speedUp: 0 });
+  let isUp = false;
+  play(drop, house, () => ({}), 8, (r) => (isUp = r.mode !== 'air'));
+  count.drops++;
+  if (isUp && drop.rider.surface === 'roof') count.onRoof++;
+  else say(house, `fell through the roof: ${drop.rider.mode} on ${drop.rider.surface} at ${(drop.rider.height - house.height).toFixed(1)} m`);
+  const time = play(drop, house, () => ({ push: 1 }), 20, (r) => r.mode === 'bike' && r.surface !== 'roof');
+  count.longest = Math.max(count.longest, time);
+  if (drop.rider.surface !== 'roof') count.down++;
+  else say(house, 'never comes down from the roof');
+});
+
+console.log(`${count.stopped} of ${count.runs} runs end outside the walls; ${count.onRoof} of ${count.drops} drops land on the roof, ${count.down} ride down again, the longest in ${count.longest.toFixed(1)} s; longest step ${count.jump.toFixed(2)} m`);
+for (const line of faults.slice(0, 12)) console.log(`  ${line}`);
+console.log(faults.length ? `FAIL: ${faults.length} faults` : 'PASS: the houses are as solid as they look');
+if (faults.length) process.exitCode = 1;

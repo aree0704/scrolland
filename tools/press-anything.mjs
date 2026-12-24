@@ -1,7 +1,6 @@
 // A player who presses anything: random buttons held for random times, for hours of play, without drawing. Looks for numbers
 // that break, riders who leave the world, and places where nothing moves any more.
 // node tools/press-anything.mjs [days] [minutes a day] [first seed]
-import { roomOfHouse } from '../game/src/districts/house-room.js';
 import { placeHouses } from '../game/src/districts/place-houses.js';
 import { LETTERS } from '../game/src/letters/letter-list.js';
 import { LANDMARKS, topHeight } from '../game/src/landmarks/landmark-list.js';
@@ -26,7 +25,7 @@ const isWhole = (rider) => ['around', 'along', 'height', 'heading', 'speedAround
 
 function oneDay(seed) {
   const random = seededRandom(seed);
-  let game = newGame({ houses, roomOf: roomOfHouse });
+  let game = newGame({ houses });
   // some days begin with half the map already changed
   if (seed % 2) for (const letter of Object.values(LETTERS)) if (random() < 0.6) game.land.changes[letter.change] = 1;
   game.post.stamps = 200;
@@ -45,7 +44,7 @@ function oneDay(seed) {
         const place = pick(places);
         Object.assign(game.rider, { around: place.around, along: place.along, height: place.height ?? groundHeight(place.around, place.along), speed: 0, speedAround: 0, speedAlong: 0 });
       }
-      if (random() < 0.01) game = newGame({ houses, roomOf: roomOfHouse, saved: JSON.parse(JSON.stringify(whatToSave(game))) });
+      if (random() < 0.01) game = newGame({ houses, saved: JSON.parse(JSON.stringify(whatToSave(game))) });
     }
     stepTheGame(game, held, STEP);
     held = { ...held, leapNow: false, use: false, mount: false, nextLetter: false, bell: false, choose: undefined };

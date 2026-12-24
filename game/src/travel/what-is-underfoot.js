@@ -77,4 +77,32 @@ export function whatIsUnderfoot(land, around, along, height, out = {}) {
   return out;
 }
 
+/** How far up a foot or a wheel finds a roof, and how steep the tiles count at most: the lowest gear still climbs them. */
+const STEP_UP = 0.7;
+const STEEPEST_TILES = 0.75;
+
+/** Puts a roof underfoot where one is just below: { height, surface, slopes } in out are changed. */
+export function orARoof(walls, around, along, height, out) {
+  const roof = walls.roofOver(around, along);
+  if (roof === null || roof <= out.height || roof > height + STEP_UP) return out;
+  const steep = (one, two) => ((one ?? roof) - (two ?? roof)) / 0.8;
+  out.height = roof;
+  out.surface = 'roof';
+  out.wet = false;
+  out.around = steep(walls.roofOver(around + 0.4, along), walls.roofOver(around - 0.4, along));
+  out.along = steep(walls.roofOver(around, along + 0.4), walls.roofOver(around, along - 0.4));
+  const less = Math.min(1, STEEPEST_TILES / (Math.hypot(out.around, out.along) || 1));
+  out.around *= less;
+  out.along *= less;
+  return out;
+}
+
+/** Tiles are smooth: whoever stands on them slides slowly towards the gutter, less while pedalling or walking against it. */
+export function slipOnTheTiles(rider, ground, seconds) {
+  if (ground.surface !== 'roof') return;
+  const slip = Math.abs(rider.speed) > 1 ? 1 : 2.6;
+  rider.around -= ground.around * slip * seconds;
+  rider.along -= ground.along * slip * seconds;
+}
+
 export { ESTUARY };

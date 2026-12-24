@@ -14,7 +14,7 @@ import { isOpenNow } from '../rules/a-delivery-changes-the-map-for-good.js';
 import { CANAL_LENGTH, CANAL_RING, RAIL_WAY } from '../routes/canal-rail-and-ropes.js';
 import { slideAlongTheKerb } from './bridges-have-kerbs.js';
 import { WARM_AIR } from './warm-air-places.js';
-import { whatIsUnderfoot } from './what-is-underfoot.js';
+import { orARoof, slipOnTheTiles, whatIsUnderfoot } from './what-is-underfoot.js';
 
 const under = {};
 
@@ -48,6 +48,7 @@ function moveOnGround(game, controls, seconds, events) {
   const { rider, land } = game;
   const letters = lettersFelt(game.post, game.post.satchel.length);
   whatIsUnderfoot(land, rider.around, rider.along, rider.height + 0.6, under);
+  orARoof(game.walls, rider.around, rider.along, rider.height, under);
   if (rider.mode === 'bike') {
     rideTheBicycle(rider, controls, under, seconds, satchelDrag(letters) * effectOf(game.post, 'gears'));
     windTheSpring(rider, seconds);
@@ -76,9 +77,11 @@ function moveOnGround(game, controls, seconds, events) {
   const before = { around: rider.around, along: rider.along, height: rider.height };
   rider.around += rider.speedAround * seconds;
   rider.along += rider.speedAlong * seconds;
+  slipOnTheTiles(rider, under, seconds);
   const bump = Math.max(rider.surface === 'deck' ? slideAlongTheKerb(rider, before, seconds) : 0, game.walls.pushOut(rider));
   if (bump > 3) events.push({ kind: 'bump', hard: bump });
   whatIsUnderfoot(land, rider.around, rider.along, rider.height + 0.9, under);
+  orARoof(game.walls, rider.around, rider.along, rider.height, under);
   const fall = rider.height + rider.rise * seconds - FULL_WEIGHT * weightAtHeight(rider.height) * seconds * seconds;
   if (fall > under.height + 0.14 && (Math.abs(rider.speed) > 6 || fall > under.height + 1.2)) {
     rider.speedUp = Math.max(-2, rider.rise);
@@ -132,6 +135,7 @@ function moveThroughAir(game, controls, seconds, events) {
   const bump = game.walls.pushOut(rider);
   if (bump > 3) events.push({ kind: 'bump', hard: bump });
   whatIsUnderfoot(land, rider.around, rider.along, Math.max(before, rider.height) + 0.3, under);
+  orARoof(game.walls, rider.around, rider.along, Math.max(before, rider.height), under);
   rider.above = rider.height - under.height;
   if (rider.height > under.height) return;
   const manner = rider.mode === 'hop' ? 'soft' : judgeTheLanding(rider);
@@ -147,7 +151,7 @@ function moveThroughAir(game, controls, seconds, events) {
       rider.speedAlong *= 0.3;
     }
     const from = rider.leapFrom;
-    events.push({ kind: 'landed', manner, drop, from, across: from ? Math.abs(wayRound(from.around, rider.around)) > AROUND * 0.2 : false });
+    events.push({ kind: 'landed', manner, drop, from, roof: under.surface === 'roof', across: from ? Math.abs(wayRound(from.around, rider.around)) > AROUND * 0.2 : false });
   }
   rider.leapFrom = null;
   rider.speedUp = 0;

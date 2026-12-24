@@ -25,12 +25,13 @@ export class RideBehind {
   }
 
   /** Jumps straight to the rider without any easing. */
-  settle(rider, look) {
+  settle(rider, look, walls = null) {
     this.sense.turn = rider.around / RADIUS;
     this.sense.speed = 0;
     this.room = 1;
     this.frame.yaw = rider.heading + look.yaw;
     for (let n = 0; n < 60; n++) frameTheLandOverhead(this.frame, rider, look, 0.1);
+    if (walls) this.room = roomForTheEye(1, this.frame, rider, walls, 1);
   }
 
   /** One step of the camera's own movement. */

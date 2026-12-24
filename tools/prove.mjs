@@ -3,7 +3,6 @@
 // node tools/prove.mjs [roads|leaps|markets|geared|all]     geared: the leaps again, with everything the markets sell
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { roomOfHouse } from '../game/src/districts/house-room.js';
 import { placeHouses } from '../game/src/districts/place-houses.js';
 import { LANDMARKS, topHeight } from '../game/src/landmarks/landmark-list.js';
 import { LETTER_COUNT, LETTERS } from '../game/src/letters/letter-list.js';
@@ -26,7 +25,6 @@ import { wayRound } from '../game/src/rules/the-map-is-the-world-unrolled.js';
 const CLIMBING = 10;
 const what = process.argv[2] ?? 'all';
 const houses = placeHouses();
-const roomOf = roomOfHouse;
 const STEP = 1 / 30;
 const ANSWERS_TRIED = 24;
 const gearWorn = what === 'geared' ? GEAR.map((piece) => piece.id) : (process.argv[3] ?? '').split(',').filter(Boolean);
@@ -34,7 +32,7 @@ const flat = (a, b) => Math.hypot(wayRound(a.around, b.around), a.along - b.alon
 
 /** Rides the whole round of letters by road alone. */
 function proveRoads() {
-  const game = newGame({ houses, roomOf });
+  const game = newGame({ houses });
   let seconds = 0;
   let setBacks = 0;
   const notes = [];
@@ -85,7 +83,7 @@ const summary = (game, setBacks) => ({ delivered: game.post.delivered.length, mi
 function proveLeaps() {
   const pairs = [];
   const quicker = [];
-  const game0 = newGame({});
+  const game0 = newGame({ houses });
   let tried = 0;
   const failed = [];
   for (const mark of LANDMARKS) {
@@ -116,7 +114,7 @@ function proveLeaps() {
 
 /** Buys every piece of gear at its counter with the same button a player has. Returns what went wrong. */
 function proveMarkets() {
-  const game = newGame({ houses, roomOf });
+  const game = newGame({ houses });
   const notes = [];
   const press = (counter) => {
     Object.assign(game.rider, { around: counter.around, along: counter.along, mode: 'walk', speed: 0, speedAround: 0, speedAlong: 0, height: groundHeight(counter.around, counter.along) });
@@ -138,7 +136,7 @@ function proveMarkets() {
 
 /** Rings the bell beside everybody. Returns how much of what is hidden can be learned by asking. */
 function proveBell() {
-  const game = newGame({ houses, roomOf });
+  const game = newGame({ houses });
   for (const person of PEOPLE) {
     Object.assign(game.rider, { around: person.around, along: person.along, mode: 'walk', speed: 0, height: groundHeight(person.around, person.along) });
     stepTheGame(game, { ...idle(), bell: true }, STEP);
@@ -150,7 +148,7 @@ function proveBell() {
 /** Opens the wings some way behind each skein and lets go of everything: how far do the geese carry a rider in half a minute? */
 function proveWake() {
   return SKEINS.map((skein) => {
-    const game = newGame({});
+    const game = newGame({ houses });
     const leader = whereTheGeeseAre(skein, 0);
     Object.assign(game.rider, { around: leader.around + 8, along: leader.along - 30 * leader.way, height: leader.height + 7, mode: 'air', wings: 1, wantsWings: true, speedAlong: 11 * leader.way, heading: leader.way > 0 ? 0 : Math.PI });
     const from = game.rider.along;
@@ -160,7 +158,7 @@ function proveWake() {
 }
 
 function leapFrom(mark, letter, load) {
-  const game = newGame({});
+  const game = newGame({ houses });
   game.post.gear = [...gearWorn];
   game.post.satchel = Object.keys(LETTERS).filter((id) => id !== letter.id).slice(0, load);
   game.post.inHand = null;

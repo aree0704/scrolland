@@ -49,7 +49,8 @@ roller hook for the ropes in Tierwick, oil for the trolley in Midmeet, and in In
 at any hour. The costs on the page reckon with what you own, so what you buy first decides which roads you will pick.
 
 **The air has its own roads.** Warm air rises over chimneys and sunlit fields. Three skeins of wild geese fly the length of the
-land; open your wings behind one and its wake carries you, faster than any road, until you steer out of it.
+land; open your wings behind one and its wake carries you, faster than any road, until you steer out of it. The houses are as
+solid as they look: walls you slide along, and roofs you can land on, roll down, and leap from again.
 
 **Every letter changes the map for good.** The miller opens the sluice and a dry canal fills all the way round the world;
 the bridge-keeper lowers a drawbridge; the rope-maker strings a rope through the middle; the forester opens an avenue
@@ -98,6 +99,8 @@ number that goes from 1 (a closed tube) to 0 (a flat sheet). Light and shadow ar
   `node tools/look-and-find.mjs` walks to all 16 hidden things and counts the places on the roads from which each wood is read.
   `tools/play-test.mjs` presses the real buttons in the real page, and `tools/play-the-round.mjs` delivers all 24 letters in it. `tools/come-back-tomorrow.mjs` closes the page, opens it again and
   checks that the day is as it was, that a new map is really new, and that every page answers to the keyboard.
+  `tools/walls-and-roofs.mjs` runs at every house and drops on every roof, and `tools/eye-and-walls.mjs` checks that the camera
+  never settles inside a wall.
 - `node tools/shoot.mjs` draws the four pictures again (`CHROME=<path to a headless Chrome>`). The numbers in them are the
   game's own state.
 
