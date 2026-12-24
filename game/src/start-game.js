@@ -29,6 +29,7 @@ import './rules/wind-falls-silent-without-weight.js';
 import './rules/never-lost-never-stuck.js';
 import { TheDay } from './play/run-the-day.js';
 import { openTheDay } from './play/open-the-day.js';
+import { grindTheInkFirst } from './drawing/grind-the-ink-first.js';
 import { openTheStage } from './drawing/open-the-stage.js';
 import { PrintedPage } from './hud/print-the-page.js';
 import { countsInShort, countTheLeaps } from './hud/true-counts.js';
@@ -57,7 +58,11 @@ async function startTheGame() {
   if (shot && shot !== 'title') {
     title.close();
     playToTheMoment(day, shot, Object.fromEntries(query));
-  } else openTheDay(day, title, surface, screen);
+  } else {
+    title.tell('Grinding the ink');
+    await grindTheInkFirst(stage);
+    openTheDay(day, title, surface, screen);
+  }
   document.documentElement.dataset.ready = 'yes';
 }
 

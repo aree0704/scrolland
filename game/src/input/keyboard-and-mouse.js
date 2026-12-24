@@ -15,7 +15,11 @@ export class KeyboardAndMouse {
     this.drag = { x: 0, y: 0, wheel: 0, down: false };
     window.addEventListener('keydown', (event) => {
       // reloading, searching and closing stay with the browser
-      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.ctrlKey || event.metaKey || event.altKey) {
+        // a Mac never tells that a letter was let go while Command is down
+        if (event.metaKey) this.held.clear();
+        return;
+      }
       // on a page of buttons Enter, Space, Tab and the arrows belong to the page
       const { target } = event;
       if (target instanceof HTMLInputElement && target.type === 'text') return;
@@ -30,7 +34,7 @@ export class KeyboardAndMouse {
     window.addEventListener('blur', () => this.held.clear());
     surface.addEventListener('mousedown', () => {
       this.drag.down = true;
-      if (!document.pointerLockElement && options.lockMouse) surface.requestPointerLock?.()?.catch?.(() => {});
+      if (!document.pointerLockElement && options.lockMouse) this.askForTheMouse(surface);
     });
     window.addEventListener('mouseup', () => { this.drag.down = false; });
     window.addEventListener('mousemove', (event) => {
@@ -39,6 +43,15 @@ export class KeyboardAndMouse {
       this.drag.y += event.movementY;
     });
     window.addEventListener('wheel', (event) => { this.drag.wheel += event.deltaY; }, { passive: true });
+  }
+
+  /** Asks to hold the mouse; a page that may not (inside a strict frame, say) turns the head by dragging instead. */
+  async askForTheMouse(surface) {
+    try {
+      await surface.requestPointerLock?.();
+    } catch {
+      // dragging does as well
+    }
   }
 
   /** Was this pressed since the last time it was asked? */

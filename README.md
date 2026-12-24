@@ -111,7 +111,9 @@ number that goes from 1 (a closed tube) to 0 (a flat sheet). Light and shadow ar
   land before and after each of the 24 changes, from nearby and from the far side, and `tools/eyes-follow-the-change.mjs`
   checks that the view finds every one of them. `tools/doors-with-lamp-hours.mjs` measures the wait at doors that keep hours,
   and `tools/watch-the-goose.mjs` how often the other carrier crosses your picture. `tools/fast-screens.mjs` plays at 30 to 360
-  frames a second: no press may be lost, and every leap must reach the middle in the same time.
+  frames a second: no press may be lost, and every leap must reach the middle in the same time. `tools/no-hitches.mjs` watches
+  that no shader is put together in the middle of a ride, and `tools/bare-browser.mjs` plays inside a frame of another page,
+  without storage, sound or a held mouse, and with the graphics card taken away for a while.
 - `node tools/shoot.mjs` draws the four pictures again (`CHROME=<path to a headless Chrome>`). The numbers in them are the
   game's own state.
 
