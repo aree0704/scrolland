@@ -8,8 +8,8 @@ import { FOLK_HEADS } from '../people/folk-heads.js';
 import { makesWay } from './make-way-for-the-rider.js';
 import { upAndDown } from './up-and-down-the-road.js';
 
-/** How far from the middle of the road a cart keeps, in metres. */
-const KEEPS_ASIDE = 1.7;
+/** How far from the middle of the road a cart keeps, in metres: walkers have the edge, and it goes past them. */
+const KEEPS_ASIDE = 1.15;
 
 const ROUNDS = ['ring-a1', 'ring-a3', 'ring-a5', 'ring-a7', 'ring-a9', 'start-lane', 'ring-b1', 'ring-b2', 'ring-b3', 'ring-b4', 'stone-road', 'pear-road', 'ink-road', 'cut-road', 'ring-c1', 'ring-c2', 'ring-c3', 'ring-c4'];
 
@@ -67,7 +67,7 @@ export function sendOutTheCarts(stage) {
           const run = one.at * (one.road.line.length - 2) * 2 + Math.max(0, time) * one.pace;
           const { middle, height: road, across, side: hand, facing, lean } = upAndDown(one.road, run, KEEPS_ASIDE);
           const over = makesWay({ around: ((middle.around % AROUND) + AROUND) % AROUND, along: middle.along }, rider);
-          const side = hand * (KEEPS_ASIDE + over * (one.road.width / 2 - 1.5));
+          const side = hand * (KEEPS_ASIDE + over * (one.road.width / 2 + 0.2 - KEEPS_ASIDE));
           const a = middle.around + across[0] * side;
           const l = middle.along + across[1] * side;
           turn.setFromEuler(tip.set(lean, -facing, Math.sin(time * 5 + n) * 0.012));

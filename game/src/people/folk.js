@@ -72,7 +72,7 @@ export function bringThePeople(stage) {
     const near = ROAD_LINES.filter((road) => !road.needs && road.id !== 'helter-spiral').map((road) => ({ road, away: Math.min(...road.line.map(([a, l]) => Math.hypot(wayRound(((a % AROUND) + AROUND) % AROUND, district.around), l - district.along))) })).sort((a, b) => a.away - b.away).slice(0, 5);
     for (let n = 0; n < WALKERS; n++) {
       const { road } = near[n % near.length];
-      crowd[district.people].push({ road, at: random() * road.line.length, way: random() < 0.5 ? 1 : -1, pace: 0.24 + random() * 0.16, side: road.width / 2 - 0.4 - random() * 0.8, size: 0.95 + random() * 0.2, phase: random() * 6 });
+      crowd[district.people].push({ road, at: random() * road.line.length, way: random() < 0.5 ? 1 : -1, pace: 0.24 + random() * 0.16, side: road.width / 2 + 0.05 - random() * 0.4, size: 0.95 + random() * 0.2, phase: random() * 6 });
     }
   });
   const meshes = Object.entries(crowd).map(([kind, list]) => {
@@ -112,9 +112,10 @@ export function bringThePeople(stage) {
             const { middle, height: road, across, side: hand, facing: ahead } = upAndDown(one.road, one.at + time * one.pace, one.side);
             const isRinging = time - (this.rang ?? -9) < WAVING;
             aside = makesWay({ around: tidy(middle.around), along: middle.along }, game?.rider, isRinging);
-            // on a bridge there is no verge to skip to
-            const isBridge = road > groundHeight(tidy(middle.around), middle.along) + 0.5;
-            const side = hand * (one.side + aside * (isBridge ? 0.4 : 1.7));
+            // on a bridge there is no verge to skip to, and the parapet is close
+            const lift = road - groundHeight(tidy(middle.around), middle.along);
+            const isBridge = lift > 0.5;
+            const side = hand * (one.side - 0.7 * Math.max(0, Math.min(1, lift)) + aside * (isBridge ? 0.4 : 1.7));
             around = middle.around + across[0] * side;
             along = middle.along + across[1] * side;
             deck = isBridge ? road : -Infinity;
