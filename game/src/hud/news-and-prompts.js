@@ -1,6 +1,7 @@
 // News of what has just happened, and the one button that does something here.
 import { secondsUntilOpen } from '../rules/the-lamp-carries-the-day-along.js';
 import { timeToStepOff } from '../rules/change-how-you-travel.js';
+import { aBetterWay } from '../rules/every-way-has-its-honest-time.js';
 import { geeseNearby } from '../rules/geese-carry-you-in-their-wake.js';
 import { isOneAhead } from '../rules/what-falls-up-floats-in-the-middle.js';
 import { whoHears } from '../rules/ring-the-bell-and-ask.js';
@@ -131,6 +132,8 @@ export class NewsAndPrompts {
     if (game.time < 9 && !game.post.delivered.length) return ['W', rider.mode === 'bike' ? 'PEDAL · FOLLOW THE RED LINE' : 'WALK · FOLLOW THE RED LINE'];
     // once, on the way with the second letter: the land overhead has pictures in it
     if (this.left <= 0 && game.post.delivered.length === 1 && !game.discovery.read.length) return ['V', 'HOLD, AND READ THE WOODS OVERHEAD'];
+    const better = this.left <= 0 && aBetterWay(game);
+    if (better) return [better.button, `${better.label} BEATS THE ROAD BY ${better.saves}\u00a0s`];
     const person = this.left <= 0 && Math.abs(rider.speed) < 7 && game.discovery.heard.length < 3 && whoHears(rider, PEOPLE, flat);
     if (person && !game.discovery.told.includes(person.id)) return ['R', `RING, AND ASK THE ${person.kind.toUpperCase()}`];
     if (this.left <= 0 && !game.post.gear.length && game.post.stamps >= 45 && game.post.delivered.length < 6) return ['M', 'STAMPS BUY GEAR AT THE MARKETS: SEE THE MAP'];

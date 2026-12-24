@@ -32,6 +32,21 @@ export const secondsByRope = (roadMetres, climbMetres, ropeMetres, effect) => se
 /** Seconds that are worth getting off the bicycle for. */
 const WORTH_IT = 3;
 
+/** Seconds saved that are worth a word, and for how long after a letter came to hand it is said. */
+const WORTH_A_WORD = 8;
+const SAID_FOR = 15;
+
+/** While a letter is fresh in the hand and the road is chosen: the quickest way that beats it, by how much, and its button. */
+export function aBetterWay({ options, route, post, flag }) {
+  if (flag || route?.kind !== 'road' || !((post.clocks?.[post.inHand]?.spent ?? SAID_FOR) < SAID_FOR)) return null;
+  const open = options.filter((option) => option.open && option.seconds);
+  const road = open.find((option) => option.kind === 'road');
+  if (!road) return null;
+  const best = open.reduce((quickest, option) => (option.seconds < quickest.seconds ? option : quickest), road);
+  const saves = Math.round(road.seconds - best.seconds);
+  return saves < WORTH_A_WORD ? null : { label: best.label, saves, button: String(options.filter((option) => option.open).indexOf(best) + 1) };
+}
+
 /** Marks every open way that beats the road: those are what looking up is for. */
 export function markWhatBeatsTheRoad(options) {
   const road = options.find((option) => option.kind === 'road')?.seconds ?? Infinity;
