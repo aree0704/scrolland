@@ -41,7 +41,7 @@ export function settleTheLand(stage, world) {
     counts: { people: people.count, carts: carts.count, washing },
     live(game, time, centre) {
       people.live(game, time, centre);
-      carts.roll(time, centre);
+      carts.roll(time, centre, game.rider);
       // the geese keep the game's own clock: a rider in their wake has to be where they are drawn
       geese.fly(game?.time ?? time, centre);
       const { rider } = game;

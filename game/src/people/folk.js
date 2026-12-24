@@ -6,6 +6,7 @@ import { DISTRICTS } from '../districts/district-list.js';
 import { STALLS } from '../districts/where-the-markets-stand.js';
 import { landPaint } from '../drawing/land-shader.js';
 import { DOORS } from '../letters/where-the-doors-face.js';
+import { makesWay } from '../life/make-way-for-the-rider.js';
 import { shape } from '../models/shape-kit.js';
 import { ROAD_LINES } from '../roads/road-curves.js';
 import { sideOf } from '../roads/build-roads.js';
@@ -25,6 +26,8 @@ const BANKS = [
   ['magpie', 124, 1], ['magpie', 127.4, 1], ['ram', 133, -1], ['magpie', 178, 1], ['pig', 440, 1], ['pig', 452, 1], ['badger', 446, -1],
   ['heron', 772, 1], ['heron', 784, 1], ['hare', 758, -1], ['mole', 1090, 1], ['otter', 1010, -1], ['otter', 1018, -1], ['mole', 1108, 1],
 ];
+
+const tidy = (around) => ((around % AROUND) + AROUND) % AROUND;
 
 const bodyOf = (kind) => shape((kit) => {
   const [coat, trim] = COATS[kind];
@@ -103,6 +106,8 @@ export function bringThePeople(stage) {
           let step = 0;
           let { around, along } = one;
           let facing = one.turn;
+          let aside = 0;
+          let deck = -Infinity;
           if (one.road) {
             const { line } = one.road;
             const run = (one.at + time * one.pace) % ((line.length - 2) * 2);
@@ -111,9 +116,16 @@ export function bringThePeople(stage) {
             const i = Math.min(line.length - 2, Math.floor(p));
             const t = p - i;
             const [sx, sy] = sideOf(line, i);
-            const side = back ? -one.side : one.side;
-            around = line[i][0] + (line[i + 1][0] - line[i][0]) * t + sx * side;
-            along = line[i][1] + (line[i + 1][1] - line[i][1]) * t + sy * side;
+            const middle = { around: line[i][0] + (line[i + 1][0] - line[i][0]) * t, along: line[i][1] + (line[i + 1][1] - line[i][1]) * t };
+            const isRinging = time - (this.rang ?? -9) < WAVING;
+            aside = makesWay({ around: tidy(middle.around), along: middle.along }, game?.rider, isRinging);
+            deck = one.road.heights[i] + (one.road.heights[i + 1] - one.road.heights[i]) * t;
+            // on a bridge there is no verge to skip to
+            const isBridge = deck > groundHeight(tidy(middle.around), middle.along) + 0.5;
+            const side = (back ? -1 : 1) * (one.side + aside * (isBridge ? 0.4 : 1.7));
+            around = middle.around + sx * side;
+            along = middle.along + sy * side;
+            if (!isBridge) deck = -Infinity;
             facing = Math.atan2(line[i + 1][0] - line[i][0], line[i + 1][1] - line[i][1]) + (back ? Math.PI : 0);
             step = time * 7 * one.pace * 3 + one.phase;
           } else if (game && one.banks) {
@@ -128,8 +140,9 @@ export function bringThePeople(stage) {
           }
           // the bell: everyone within earshot waves, walkers too
           if (game && time - (this.rang ?? -9) < WAVING && Math.hypot(wayRound(around, game.rider.around), game.rider.along - along) < HEARING * 1.8) wave = 1;
-          const flat = ((around % AROUND) + AROUND) % AROUND;
-          const height = groundHeight(flat, along);
+          const flat = tidy(around);
+          // half way to the verge they are in the air
+          const height = Math.max(groundHeight(flat, along), deck) + aside * (1 - aside) * 1.6;
           const away = stage.fromEye(flat, height, along);
           if (away > SEEN_FROM) continue;
           n++;

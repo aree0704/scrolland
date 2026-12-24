@@ -6,6 +6,7 @@ import { shape } from '../models/shape-kit.js';
 import { roadById } from '../roads/road-curves.js';
 import { sideOf } from '../roads/build-roads.js';
 import { FOLK_HEADS } from '../people/folk-heads.js';
+import { makesWay } from './make-way-for-the-rider.js';
 
 const ROUNDS = ['ring-a1', 'ring-a3', 'ring-a5', 'ring-a7', 'ring-a9', 'start-lane', 'ring-b1', 'ring-b2', 'ring-b3', 'ring-b4', 'stone-road', 'pear-road', 'ink-road', 'cut-road', 'ring-c1', 'ring-c2', 'ring-c3', 'ring-c4'];
 
@@ -56,7 +57,7 @@ export function sendOutTheCarts(stage) {
   const tip = new THREE.Euler(0, 0, 0, 'YXZ');
   return {
     count: carts.length,
-    roll(time, centre) {
+    roll(time, centre, rider) {
       for (const { mesh, list } of meshes) {
         let n = 0;
         for (const one of list) {
@@ -68,9 +69,11 @@ export function sendOutTheCarts(stage) {
           const i = Math.min(last - 1, Math.floor(p));
           const t = p - i;
           const [sx, sy] = sideOf(line, i);
-          const side = back ? -1.7 : 1.7;
-          const a = line[i][0] + (line[i + 1][0] - line[i][0]) * t + sx * side;
-          const l = line[i][1] + (line[i + 1][1] - line[i][1]) * t + sy * side;
+          const middle = [line[i][0] + (line[i + 1][0] - line[i][0]) * t, line[i][1] + (line[i + 1][1] - line[i][1]) * t];
+          const over = makesWay({ around: ((middle[0] % AROUND) + AROUND) % AROUND, along: middle[1] }, rider);
+          const side = (back ? -1 : 1) * (1.7 + over * (one.road.width / 2 - 1.5));
+          const a = middle[0] + sx * side;
+          const l = middle[1] + sy * side;
           const facing = Math.atan2(line[i + 1][0] - line[i][0], line[i + 1][1] - line[i][1]) + (back ? Math.PI : 0);
           const lean = Math.atan2(heights[i + 1] - heights[i], 4) * (back ? -1 : 1);
           turn.setFromEuler(tip.set(lean, -facing, Math.sin(time * 5 + n) * 0.012));
