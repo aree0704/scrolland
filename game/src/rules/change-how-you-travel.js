@@ -1,6 +1,6 @@
-// Seven ways to travel, and when you may change from one to another: walk, cycle, climb, glide, punt, trolley, rope.
+// Eight ways to travel, and when you may change from one to another: walk, cycle, climb, glide, punt, trolley, rope, geese.
 
-export const WAYS_TO_TRAVEL = ['walk', 'bicycle', 'ladder', 'wings', 'punt', 'trolley', 'rope'];
+export const WAYS_TO_TRAVEL = ['walk', 'bicycle', 'ladder', 'wings', 'punt', 'trolley', 'rope', 'geese'];
 
 /**
  * What the action button does here: the nearest thing you can use. spots: { kind, around, along, height, needs, ... }.

@@ -1,4 +1,4 @@
-# SCROLLAND: the world is a rolled-up map, look up and pick your road | 8 districts, 8 landmarks, 24 letters, 47 roads, 46 leaps, 8 upgrades, 16 finds, 7 ways to travel
+# SCROLLAND: the world is a rolled-up map, look up and pick your road | 8 districts, 8 landmarks, 24 letters, 47 roads, 46 leaps, 8 upgrades, 16 finds, 8 ways to travel
 
 An open world game for a desktop browser. **The one rule: the land is a map rolled into a tube, and you live on the
 inside.** Fields, rivers, towns and roads climb both walls and close over your head, upside down to you and right side up
