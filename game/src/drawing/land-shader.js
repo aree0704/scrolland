@@ -94,7 +94,12 @@ void main() {
     vec3 toEye = bendPoint(at.xyz - aSide) - cameraPosition; float away = length(toEye);
     vBent = bendPoint(at.xyz - aSide + aSide * max(1., away * WIDEN)) - normalize(toEye) * min(away * .014, 5.);
   #endif
-  gl_Position = projectionMatrix * viewMatrix * vec4(vBent, 1.);
+  vec3 drawn = vBent;
+  #ifdef WATER
+    // from afar the steps of the ground must not nibble at the shore: the water comes a little nearer along the line of sight
+    vec3 sight = vBent - cameraPosition; float gone = length(sight); drawn -= sight / gone * clamp((gone - 30.) * .03, 0., 5.);
+  #endif
+  gl_Position = projectionMatrix * viewMatrix * vec4(drawn, 1.);
 }`;
 
 const FRAGMENT = /* glsl */ `
@@ -148,7 +153,7 @@ void main() {
   #endif
   float lampAway = abs(here.y - uLamp) / uLampReach; float day = 1. - smoothstep(.62, 1.12, lampAway);
   #ifdef WATER
-    float shore = vPaint.r; float t = uTime;
+    float shore = vPaint.r; float t = uTime; if (shore < .055) discard;
     #ifdef FILLING
       if (abs(vUv.x) > uFill) discard;
     #endif

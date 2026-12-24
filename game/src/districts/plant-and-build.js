@@ -8,7 +8,7 @@ import { TREE_SHAPES } from './tree-shapes.js';
 
 const SQUARE = 160;
 const CLOSE_TREES = 190;
-const TRIMS_SEEN = 200;
+const TRIMS_SEEN = 165;
 const matrix = new THREE.Matrix4();
 const place = new THREE.Vector3();
 const turn = new THREE.Quaternion();

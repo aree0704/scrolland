@@ -132,33 +132,39 @@ function drawContours(sheet, every) {
 /** Water and its shore lines, drawn under the real water so that shallows look right. */
 function paintShores(sheet) {
   const { pen } = sheet;
-  const step = 1.25;
-  const rows = [[-2.6, -1.4, 'rgba(255,248,222,0.9)'], [-1.4, 40, '#5fb0b4']];
-  for (const [from, to, color] of rows) {
-    pen.fillStyle = color;
-    for (let along = 8; along < ALONG; along += step) {
-      let start = null;
-      for (let around = 0; around <= AROUND; around += step) {
-        const { best } = near(around, along);
-        const inside = best > from && best <= to && around < AROUND;
-        if (inside && start === null) start = around;
-        if (!inside && start !== null) {
-          pen.fillRect(sheet.px(start), sheet.py(along + step), sheet.px(around - start) + 0.6, step * sheet.perMetre + 0.6);
-          start = null;
+  const bands = [[-2.8, 'rgba(255,248,222,0.9)', new Path2D()], [-1.5, '#5fb0b4', new Path2D()]];
+  const step = 2.5;
+  const block = 20;
+  for (let l = 0; l < ALONG; l += block) {
+    for (let a = 0; a < AROUND; a += block) {
+      if (bankDistance(a + block / 2, l + block / 2).best < -22) continue;
+      for (let along = l; along < l + block; along += step) {
+        for (let around = a; around < a + block; around += step) {
+          const corners = [[0, 0], [step, 0], [step, step], [0, step]].map(([x, y]) => [around + x, along + y, bankDistance(around + x, along + y).best]);
+          for (const [level, , path] of bands) addWetPart(path, corners, level, sheet);
         }
       }
     }
   }
-}
-const wetRows = new Map();
-function near(around, along) {
-  const cell = `${Math.floor(around / 20)},${Math.floor(along / 20)}`;
-  if (!wetRows.has(cell)) {
-    const a = Math.floor(around / 20) * 20 + 10;
-    const l = Math.floor(along / 20) * 20 + 10;
-    wetRows.set(cell, bankDistance(a, l).best > -22);
+  for (const [, color, path] of bands) {
+    pen.fillStyle = color;
+    pen.fill(path);
   }
-  return wetRows.get(cell) ? bankDistance(around, along) : { best: -99 };
+}
+
+/** The part of one small square that lies deeper than a level, cut along a straight line, so that shores come out smooth. */
+function addWetPart(path, corners, level, sheet) {
+  const outline = [];
+  corners.forEach(([x, y, deep], n) => {
+    const [nx, ny, next] = corners[(n + 1) % 4];
+    if (deep > level) outline.push([x, y]);
+    if (deep > level !== next > level) {
+      const t = (level - deep) / (next - deep);
+      outline.push([x + (nx - x) * t, y + (ny - y) * t]);
+    }
+  });
+  outline.forEach(([x, y], n) => path[n ? 'lineTo' : 'moveTo'](sheet.px(x), sheet.py(y)));
+  if (outline.length) path.closePath();
 }
 
 /** One road in cream with a thin dark edge. */

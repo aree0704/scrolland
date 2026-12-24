@@ -28,10 +28,10 @@ function shutters(kit, spots, paint, h = 1.3, gap = 0.88) {
 function flowers(kit, spots, colors, w = 1.3) {
   for (const [x, y, z] of spots) {
     kit.box(w, 0.26, 0.36, { at: [x, y - 0.98, z + 0.24], paint: '#8a5a34' });
-    for (let n = 0; n < 5; n++) {
-      const at = [x - w * 0.4 + n * w * 0.2, y - 0.64 + (n % 2) * 0.07, z + 0.27];
-      kit.ball(0.17, { at, paint: '#5d8a3a', sides: 6, rows: 4 });
-      kit.ball(0.11, { at: [at[0], at[1] + 0.14, at[2] + 0.06], paint: colors[n % colors.length], sides: 6, rows: 4 });
+    for (let n = 0; n < 4; n++) {
+      const at = [x - w * 0.38 + n * w * 0.25, y - 0.64 + (n % 2) * 0.07, z + 0.27];
+      kit.ball(0.2, { at, paint: '#5d8a3a', sides: 5, rows: 3 });
+      kit.ball(0.14, { at: [at[0], at[1] + 0.14, at[2] + 0.06], paint: colors[n % colors.length], sides: 5, rows: 3 });
     }
   }
 }

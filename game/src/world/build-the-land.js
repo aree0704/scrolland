@@ -84,7 +84,8 @@ function waterSquare(ci, cj, kinds) {
       const { best } = bankDistance(around, along);
       corner.set(name, position.length / 3);
       position.push(around, 0, -along);
-      color.push(Math.max(0, Math.min(1, (best + 0.6) / 9)), 0, 0);
+      // below 0 is dry land: the shader draws the shore where the value passes nought, as a smooth line
+      color.push(Math.max(-1, Math.min(1, (best + 0.6) / 9)), 0, 0);
     }
     return corner.get(name);
   };
