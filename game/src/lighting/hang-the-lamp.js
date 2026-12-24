@@ -30,6 +30,12 @@ export function hangTheLamp(scene) {
   const glass = new THREE.Mesh(new THREE.SphereGeometry(5.4, 32, 20), new THREE.MeshBasicMaterial({ color: new THREE.Color(5.2, 4.4, 2.9) }));
   const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: softDisc(), color: new THREE.Color(1.1, 0.9, 0.55), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.5 }));
   halo.scale.set(90, 90, 1);
+  // whoever flies past the lamp is inside its glare: there it thins out, so that the land still has its colours
+  const [here, eye] = [new THREE.Vector3(), new THREE.Vector3()];
+  halo.onBeforeRender = (renderer, _, camera) => {
+    const away = here.setFromMatrixPosition(halo.matrixWorld).distanceTo(eye.setFromMatrixPosition(camera.matrixWorld));
+    halo.material.opacity = 0.5 * Math.min(1, Math.max(0.12, (away - 20) / 110));
+  };
   const wire = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, ALONG, 8).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#c9b183' }));
   wire.position.set(0, RADIUS, -ALONG / 2);
   const lamp = new THREE.Group();
