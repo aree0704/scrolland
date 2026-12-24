@@ -54,6 +54,7 @@ export function openTheDay(day, title, surface, screen) {
   const start = () => {
     sound.wake();
     isPlaying = true;
+    day.eyesFollow = true;
     day.look.aside = undefined;
     day.page.show(true);
     input.pressed.clear();

@@ -55,8 +55,10 @@ ridden through, but leaves fly and you lose some speed; walkers and carts make w
 
 **Every letter changes the map for good.** The miller opens the sluice and a dry canal fills all the way round the world;
 the bridge-keeper lowers a drawbridge; the rope-maker strings a rope through the middle; the forester opens an avenue
-through the wood; Inkwell lights its windows; the sheep spell a word that only the other side can read. The last letter
-goes to the printer, who sets your name in red on the land straight over the post office.
+through the wood; the weeds come off the railway and its signals rise; Inkwell lights its windows and its streets; the sheep
+spell a word that only the other side can read. Stand still after a delivery and your eyes go to the place that is changing,
+wherever it hangs; when you ride on, hold V to see it. The last letter goes to the printer, who sets your name in red on the
+land straight over the post office.
 
 **Then everyone writes back.** The round does not end: three answers are always in the satchel, every new way is open by
 now, and each door has something to say.
@@ -102,7 +104,9 @@ number that goes from 1 (a closed tube) to 0 (a flat sheet). Light and shadow ar
   checks that the day is as it was, that a new map is really new, and that every page answers to the keyboard.
   `tools/walls-and-roofs.mjs` runs at every house and drops on every roof, and `tools/eye-and-walls.mjs` checks that the camera
   never settles inside a wall. `tools/press-in-the-page.mjs` presses random real keys in the real page, and
-  `tools/play-for-long.mjs` watches that a long day leaves nothing piling up in memory.
+  `tools/play-for-long.mjs` watches that a long day leaves nothing piling up in memory. `tools/see-the-changes.mjs` compares the
+  land before and after each of the 24 changes, from nearby and from the far side, and `tools/eyes-follow-the-change.mjs`
+  checks that the view finds every one of them.
 - `node tools/shoot.mjs` draws the four pictures again (`CHROME=<path to a headless Chrome>`). The numbers in them are the
   game's own state.
 

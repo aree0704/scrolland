@@ -4,6 +4,7 @@ import { AROUND, wayRound } from '../rules/the-map-is-the-world-unrolled.js';
 import { howFar } from '../rules/a-delivery-changes-the-map-for-good.js';
 import { shared } from '../drawing/land-shader.js';
 import { roadById } from '../roads/road-curves.js';
+import { clearTheLine } from './clear-the-line.js';
 import { fillTheCanal } from './fill-the-canal.js';
 import { layTheRailway } from './lay-the-railway.js';
 import { lightTheChimneys } from './light-the-chimneys.js';
@@ -25,6 +26,8 @@ export function showEveryChange(stage, roads, plants) {
   const canal = fillTheCanal(pieces);
   const heads = runTheHeadOfTheWater(scene);
   const railway = layTheRailway(pieces);
+  const track = clearTheLine(pieces);
+  track.clear(0);
   const chimneys = lightTheChimneys(pieces, scene);
   const lamps = lightTheTowns(pieces);
   const pictures = paintTheFields(pieces);
@@ -68,6 +71,7 @@ export function showEveryChange(stage, roads, plants) {
     'stone-causeway': (share) => openRoad('stone-causeway', share),
     'orchard-ride': (share) => openRoad('orchard-ride', share),
     'west-bridge': (share) => openRoad('west-bridge', share),
+    'rail-open': (share) => track.clear(share),
     'rope-crane-bridge': (share) => ropes.grow('rope-crane-bridge', share),
     'rope-pear-viaduct': (share) => ropes.grow('rope-pear-viaduct', share),
     'rope-quill-needle': (share) => ropes.grow('rope-quill-needle', share),

@@ -112,6 +112,7 @@ export class NewsAndPrompts {
     if (rider.crouch > 0.9) return ['SPACE', 'LET GO TO LEAP'];
     if (rider.mode === 'bike' && rider.wedged > 0.5 && rider.grade > 0.5) return ['F', 'TOO STEEP FOR WHEELS: GO ON FOOT'];
     if (rider.mode === 'bike' && rider.grade > 0.14 && rider.speed < 6 && rider.pedalling > 0 && !rider.isStanding) return ['SHIFT', 'STAND ON THE PEDALS'];
+    if (game.changedPlace && !game.changedPlace.wasSeen) return ['V', 'HOLD, AND SEE WHAT YOU CHANGED'];
     if (game.time < 9 && !game.post.delivered.length) return ['W', rider.mode === 'bike' ? 'PEDAL · FOLLOW THE RED LINE' : 'WALK · FOLLOW THE RED LINE'];
     // once, on the way with the second letter: the land overhead has pictures in it
     if (this.left <= 0 && game.post.delivered.length === 1 && !game.discovery.read.length) return ['V', 'HOLD, AND READ THE WOODS OVERHEAD'];

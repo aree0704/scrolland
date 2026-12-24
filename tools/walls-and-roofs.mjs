@@ -8,13 +8,14 @@ import { stepTheGame } from '../game/src/play/step-the-game.js';
 import { ROAD_LINES } from '../game/src/roads/road-curves.js';
 import { AROUND, wayRound } from '../game/src/rules/the-map-is-the-world-unrolled.js';
 import { LADDERS } from '../game/src/travel/things-to-use.js';
+import { KILNS } from '../game/src/travel/warm-air-places.js';
 import { groundHeight } from '../game/src/world/ground.js';
 
 const STEP = 1 / 60;
 const houses = placeHouses();
 const faults = [];
 const count = { runs: 0, stopped: 0, drops: 0, onRoof: 0, down: 0, longest: 0, jump: 0 };
-const say = (house, words) => faults.push(`${DISTRICTS[house.kind].id} at ${house.around.toFixed(0)},${house.along.toFixed(0)}: ${words}`);
+const say = (house, words) => faults.push(`${house.name ?? DISTRICTS[house.kind].id} at ${house.around.toFixed(0)},${house.along.toFixed(0)}: ${words}`);
 
 /** Plays for a while and watches every step for a sudden jump to another place. */
 function play(game, house, controls, seconds, until = () => false) {
@@ -31,7 +32,11 @@ function play(game, house, controls, seconds, until = () => false) {
   return seconds;
 }
 
-houses.forEach((house, n) => {
+// the kilns and the post office are houses too, each tried from all eight sides
+const more = [...KILNS.map(({ id, around, along }) => ({ name: id, around: around + 6, along })), { name: 'post office', around: 10, along: 27 }];
+for (const one of more) one.height = groundHeight(one.around, one.along);
+
+[...houses, ...more.flatMap((one) => Array(8).fill(one))].forEach((house, n) => {
   const game = newGame({ houses });
   const { rider } = game;
   // one run at the walls, from another side for every house

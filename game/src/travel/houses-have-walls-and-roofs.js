@@ -19,6 +19,7 @@ const FORMS = {
 
 /** How high the roof stands over its eaves at a place, both as shares of its reach from -1 to 1. */
 const RISES = {
+  flat: () => 0,
   ridge: (x) => 1 - Math.abs(x),
   'ridge across': (x, z) => 1 - Math.abs(z),
   barrel: (x) => Math.sqrt(1 - x * x),

@@ -6,6 +6,7 @@ import { shape } from '../models/shape-kit.js';
 import { ROAD_LINES } from '../roads/road-curves.js';
 import { sideOf } from '../roads/build-roads.js';
 import { bankDistance, groundHeight } from '../world/ground.js';
+import { layPoolsOfLight } from './pools-of-lamp-light.js';
 
 const TOWNS = {
   inkwell: ({ around, along }) => around > 20 && around < 290 && along > 850 && along < 1080,
@@ -37,6 +38,7 @@ export function lightTheTowns(pieces) {
   }
   const iron = landPaint({ vertexColors: true, bend: 'rigid' });
   const lights = {};
+  const pools = {};
   const matrix = new THREE.Matrix4();
   for (const [town, list] of Object.entries(spots)) {
     const glow = landPaint({ vertexColors: true, bend: 'rigid', glow: 0, glowColor: '#ffd27a', clear: 0.6 });
@@ -47,6 +49,7 @@ export function lightTheTowns(pieces) {
       if (!squares.has(square)) squares.set(square, []);
       squares.get(square).push(spot);
     }
+    pools[town] = layPoolsOfLight(pieces, [...squares].map(([square, group]) => ({ lamps: group, middle: square.split(',').map((n) => (Number(n) + 0.5) * 160) })));
     for (const [square, group] of squares) {
       const [i, j] = square.split(',').map(Number);
       for (const [geometry, paint, shadow] of [[post(), iron, true], [bulb(), glow, false]]) {
@@ -58,6 +61,9 @@ export function lightTheTowns(pieces) {
   }
   return {
     count: spots.inkwell.length + spots.margins.length,
-    light(town, share) { lights[town].uniforms.uGlow.value = share * 4.5; },
+    light(town, share) {
+      lights[town].uniforms.uGlow.value = share * 4.5;
+      pools[town].uniforms.uGlow.value = share * 1.5;
+    },
   };
 }

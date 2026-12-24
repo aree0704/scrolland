@@ -86,6 +86,6 @@ export class KeyboardAndMouse {
 
   /** What the camera should add to its own frame. */
   cameraLook() {
-    return { yaw: this.look.yaw, pitch: this.look.pitch + (this.look.up ?? 0), turned: this.look.turned };
+    return { yaw: this.look.yaw, pitch: this.look.pitch + (this.look.up ?? 0), turned: this.look.turned, asked: this.held.has('lookUp') };
   }
 }

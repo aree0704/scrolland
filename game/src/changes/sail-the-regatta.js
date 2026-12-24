@@ -15,9 +15,12 @@ export const puntShape = () => shape((kit) => {
 });
 const sailShape = () => shape((kit) => {
   kit.slab([[-0.9, 0], [0.9, 0], [1.2, 0.6], [-1.2, 0.6]], 4.6, { paint: '#fffaf0', top: '#efe0ba' });
-  kit.pillar(0.09, 0.06, 6, { at: [0, 0.4, 0], paint: '#6d472a', sides: 6 });
-  kit.slab([[0, 0], [2.7, 0.1], [0, 4.8]], 0.08, { at: [0, 1, 0.1], turn: [0, Math.PI / 2, 0], paint: '#ffffff' });
-  kit.slab([[0, 0], [-1.6, 0.1], [0, 4]], 0.08, { at: [0, 1, 0], turn: [0, Math.PI / 2, 0], paint: '#f3dfae' });
+  // the wind lays mast and sails over: from overhead you look on the cloth, not on its edge
+  kit.group({ at: [0, 0.4, 0], turn: [0, 0, 0.62] }, () => {
+    kit.pillar(0.09, 0.06, 6, { paint: '#6d472a', sides: 6 });
+    kit.slab([[0, 0], [2.7, 0.1], [0, 4.8]], 0.08, { at: [0, 0.6, 0.1], turn: [0, Math.PI / 2, 0], paint: '#ffffff' });
+    kit.slab([[0, 0], [-1.6, 0.1], [0, 4]], 0.08, { at: [0, 0.6, 0], turn: [0, Math.PI / 2, 0], paint: '#f3dfae' });
+  });
 });
 
 /** Adds the boats. Returns { sail(time, share, wrapTo) }. */
@@ -48,7 +51,7 @@ export function sailTheRegatta(stage) {
         const a = a0 + (a1 - a0) * (p - i);
         const l = l0 + (l1 - l0) * (p - i) + Math.sin(n * 7) * 2.4;
         turn.setFromAxisAngle(up, -Math.atan2(a1 - a0, l1 - l0));
-        matrix.compose(new THREE.Vector3(wrapTo(a), -0.7 + Math.sin(time * 1.5 + n) * 0.06, -l), turn, scale.setScalar(stage.tooClose(((a % AROUND) + AROUND) % AROUND, 1, l, 7) ? 0.001 : 1));
+        matrix.compose(new THREE.Vector3(wrapTo(a), -0.7 + Math.sin(time * 1.5 + n) * 0.06, -l), turn, scale.setScalar(stage.tooClose(((a % AROUND) + AROUND) % AROUND, 1, l, 9) ? 0.001 : 1.6));
         mesh.setMatrixAt(n, matrix);
       }
       mesh.instanceMatrix.needsUpdate = true;

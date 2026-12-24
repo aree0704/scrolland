@@ -4,7 +4,7 @@ import { RADIUS } from '../rules/the-map-is-the-world-unrolled.js';
 import { landPaint } from '../drawing/land-shader.js';
 import { SoftPuffs } from '../drawing/soft-puffs.js';
 import { shape } from '../models/shape-kit.js';
-import { CHIMNEYS } from '../travel/warm-air-places.js';
+import { CHIMNEYS, KILNS } from '../travel/warm-air-places.js';
 import { groundHeight } from '../world/ground.js';
 import { hashPair } from '../world/seeded-random.js';
 
@@ -22,11 +22,11 @@ const chimneyShape = () => shape((kit) => {
   kit.pillar(1.45, 1.65, 1, { at: [-3.4, 16.6, 0], paint: '#8f5b50', sides: 14 });
 });
 
-/** Adds every chimney. Returns { smoke(time, howLit, wrapTo) } to move the puffs. */
+/** Adds every kiln, and the smoke of every chimney. Returns { smoke(time, howLit, wrapTo) } to move the puffs. */
 export function lightTheChimneys(pieces, scene) {
   const brick = landPaint({ vertexColors: true, bend: 'rigid', printed: true, grainy: true });
   const model = chimneyShape();
-  for (const place of CHIMNEYS) {
+  for (const place of KILNS) {
     const height = groundHeight(place.around, place.along);
     const mesh = new THREE.Mesh(model, brick);
     mesh.position.set(place.around + 3.4, height - 0.3, -place.along);
@@ -37,7 +37,7 @@ export function lightTheChimneys(pieces, scene) {
     smoke(time, howLit, wrapTo) {
       CHIMNEYS.forEach((place, c) => {
         const lit = place.needs ? howLit(place.needs) : 1;
-        const base = groundHeight(place.around, place.along) + TOP;
+        const base = groundHeight(place.around, place.along) + (place.mouth ?? TOP);
         for (let n = 0; n < PUFFS; n++) {
           const slot = c * PUFFS + n;
           const age = (n / PUFFS + time * 0.012 + hashPair(c, 1)) % 1;

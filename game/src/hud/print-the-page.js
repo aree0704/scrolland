@@ -4,6 +4,7 @@ import { LetterInHand } from './letter-in-hand.js';
 import { NamesOfTheLandmarks } from './names-of-the-landmarks.js';
 import { NewsAndPrompts } from './news-and-prompts.js';
 import { PlateOverTheAddress } from './plate-over-the-address.js';
+import { PlateWhereItChanged } from './plate-where-it-changed.js';
 import { part, show } from './printed-parts.js';
 import { ReadingGlass } from './reading-glass.js';
 import { SmallMap } from './small-map.js';
@@ -22,6 +23,7 @@ export class PrintedPage {
     this.glass = new ReadingGlass(this.root);
     this.landmarks = new NamesOfTheLandmarks(this.root);
     this.address = new PlateOverTheAddress(this.root);
+    this.changed = new PlateWhereItChanged(this.root);
     this.letter = new LetterInHand(this.root);
     this.map = new SmallMap(this.root, world.sheet);
     this.feel = new SpeedSpringAndWeight(this.root);
@@ -47,6 +49,7 @@ export class PrintedPage {
     this.ways.plate.classList.toggle('planning', isPlanning);
     if (isPlanning) this.ways.update(game);
     this.address.update(game, camera, isMapOpen);
+    if (this.changed.update(game.changedPlace, game, camera, isMapOpen)) show(this.address.plate, false);
     this.landmarks.update(game, camera, lookUp, isMapOpen);
     this.glass.update(game, camera, lookUp, isMapOpen);
     if (!isMapOpen) {

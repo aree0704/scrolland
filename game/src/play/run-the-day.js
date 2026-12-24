@@ -4,6 +4,7 @@ import { readTheFigures } from '../rules/figures-only-seen-from-overhead.js';
 import { weightAtHeight } from '../rules/weight-fades-with-height.js';
 import { landInARing, newDust, throwDustAndWater } from '../rules/wheels-throw-dust-and-water.js';
 import { isInTheHat } from '../camera/keep-out-of-houses.js';
+import { leadTheLook, lookAtWhatYouChanged, newGlance, somethingChanged } from '../camera/look-at-what-you-changed.js';
 import { RideBehind } from '../camera/ride-behind.js';
 import { FIGURES } from '../discovery/overhead-figures.js';
 import { shared } from '../drawing/land-shader.js';
@@ -53,6 +54,7 @@ export class TheDay {
     this.lineLaid = -1;
     this.dust = newDust();
     this.head = { turn: 0, up: 0 };
+    this.glance = newGlance();
     this.camera.settle(this.game.rider, this.look);
   }
 
@@ -60,14 +62,16 @@ export class TheDay {
   play(controls, seconds) {
     const { game } = this;
     if (this.map.open === 0 && !this.map.wanted) {
+      const share = lookAtWhatYouChanged(this.glance, game.rider, controls, Boolean(this.look.asked), seconds);
+      const look = share ? leadTheLook(this.look, share, game.rider, game.changedPlace ?? this.lastPlace, 0.3) : this.look;
       this.owed = Math.min(0.1, this.owed + seconds);
       let first = true;
       while (this.owed >= STEP) {
         stepTheGame(game, first ? controls : { ...controls, leapNow: false, use: false, mount: false, nextLetter: false, bell: false, choose: undefined }, STEP);
         throwDustAndWater(this.dust, game.rider, STEP);
         this.other.step(STEP);
-        this.camera.step(game.rider, this.look, STEP, game.walls);
-        this.look.turned = 0;
+        this.camera.step(game.rider, look, STEP, game.walls);
+        this.look.turned = look.turned = 0;
         this.owed -= STEP;
         first = false;
       }
@@ -76,6 +80,18 @@ export class TheDay {
     unrollTheWorld(this.map, this.map.wanted, seconds);
     this.notice(seconds);
     for (const event of game.events.splice(0)) this.tell(event);
+    this.markTheChange();
+  }
+
+  /** Keeps the place of the newest change for the plate that hangs there, as long as it is news. */
+  markTheChange() {
+    const { glance, game } = this;
+    if (glance.left <= 0) {
+      game.changedPlace = null;
+      return;
+    }
+    const { title, at: [around, along], high = 2 } = glance.change;
+    this.lastPlace = game.changedPlace = { title, around, along, height: groundHeight(around, along) + high, wasSeen: glance.wasSeen };
   }
 
   /** Looks for figures in the picture that is being shown. */
@@ -98,6 +114,10 @@ export class TheDay {
       landInARing(this.dust, this.game.rider, event.drop);
     }
     if (event.kind === 'bump') this.camera.frame.shake = 0.7;
+    if (event.kind === 'delivered' && this.eyesFollow) {
+      somethingChanged(this.glance, event.change);
+      this.markTheChange();
+    }
     this.page.tell(event, this.game);
     for (const listener of this.listeners) listener(event);
   }

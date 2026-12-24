@@ -264,6 +264,10 @@ void main() {
   #ifdef GLASSY
     gl_FragColor.a = GLASSY;
   #endif
+  #ifdef POOL
+    // the light a street lamp lays on the ground: added to what lies there, and only after dark
+    float inside = max(0., 1. - dot(vUv, vUv)); gl_FragColor = vec4((paint * .6 + .25) * vec3(1., .7, .33) * inside * inside * uGlow * evening * (1. - fog * .5), 1.);
+  #endif
 }`;
 
 export const SHADE_SIZE = { near: 2048, wide: 4096 };

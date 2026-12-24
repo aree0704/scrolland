@@ -5,7 +5,9 @@ import { landmarkById, topHeight } from '../landmarks/landmark-list.js';
 import { DOORS } from '../letters/where-the-doors-face.js';
 import { roadById } from '../roads/road-curves.js';
 import { groundHeight } from '../world/ground.js';
+import { CANAL, canalAlong } from '../world/land-features.js';
 import { asBlock, asPlinth, asSolid } from './houses-have-walls-and-roofs.js';
+import { KILNS } from './warm-air-places.js';
 
 /** Round feet, in metres from the middle of the landmark. */
 const ROUND_FEET = { hill: 5.2, mill: 23.4, quill: 20.6, pear: 15.9, needle: 8.4 };
@@ -56,12 +58,30 @@ function onTheBridge() {
   return solids;
 }
 
+/** The kilns, each a brick house with its chimney beside it, and the walls and posts of the sluice. */
+function kilnsAndSluice() {
+  const solids = KILNS.flatMap(({ around, along }) => {
+    const foot = groundHeight(around, along) - 0.3;
+    return [
+      asBlock({ around: around + 6, along, half: [4.2, 3.2], top: foot + 4.3, roof: { form: 'ridge across', reach: [4.6, 3.8], rise: 3 } }),
+      asBlock({ around, along, half: [2.5, 2.5], top: foot + 2.6, roof: { form: 'flat', reach: [2.5, 2.5], rise: 0 } }),
+      { around, along, reach: 1.7, top: foot + 17.6 },
+    ];
+  });
+  const along = canalAlong(CANAL.sluice) - 13;
+  for (const x of [-24, 24]) solids.push(asBlock({ around: CANAL.sluice + x, along, half: [17, 1.5], top: 3, roof: { form: 'flat', reach: [17, 1.5], rise: 0 } }));
+  for (const x of [-6.4, 6.4]) solids.push(asBlock({ around: CANAL.sluice + x, along, half: [1.1, 2], top: 9 }));
+  return solids;
+}
+
 /** Everything solid, for the walls to sort. */
 export function everythingSolid(houses) {
-  const solids = [...houses.map(asSolid), ...feetOfTheLandmarks(), ...onTheBridge()];
+  const solids = [...houses.map(asSolid), ...feetOfTheLandmarks(), ...onTheBridge(), ...kilnsAndSluice()];
   for (const { lodge } of DOORS) if (lodge) solids.push({ around: lodge.around, along: lodge.along, reach: 1.7, top: groundHeight(lodge.around, lodge.along) + 4 });
   for (const { around, along } of STALLS) solids.push({ around, along, reach: 1.5, top: groundHeight(around, along) + 3 });
   // the post office
-  solids.push({ around: 10, along: 27, reach: 7.5, top: 14 });
+  const floor = groundHeight(10, 27) - 0.2;
+  solids.push(asBlock({ around: 10, along: 27, half: [6.5, 4.3], top: floor + 6.5, roof: { form: 'ridge across', reach: [6.9, 4.9], rise: 3.6 } }));
+  solids.push(asBlock({ around: 14, along: 25.6, half: [1.5, 1.5], from: floor + 7, top: floor + 15 }));
   return solids;
 }
