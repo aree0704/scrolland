@@ -34,7 +34,9 @@ function streetSide(side) {
       const arc = [[-7.6, 0]];
       for (let n = 0; n <= 10; n++) arc.push([Math.cos(Math.PI - (n / 10) * Math.PI) * 7.6, Math.sin((n / 10) * Math.PI) * 7.6]);
       arc.push([7.6, 0], [10, 0], [10, 10.4], [-10, 10.4], [-10, 0]);
-      kit.slab(arc, 20.6, { at: [side * (x + 10), streetHeight(side * (x + 10)) - 12, 0], paint: '#d6c9a5' });
+      // the arch keeps under the street at its lower end too, where the ramp begins
+      const under = Math.min(streetHeight(side * (x + 10)) - 12, streetHeight(side * (x + 20)) - 11.1);
+      kit.slab(arc, 20.6, { at: [side * (x + 10), under, 0], paint: '#d6c9a5' });
     }
     let n = 0;
     for (let x = 28; x < 78; x += 7.2) {
@@ -44,6 +46,8 @@ function streetSide(side) {
         const h = 7 + ((n * 37) % 5);
         const front = z > 0 ? Math.PI : 0;
         kit.group({ at: [side * x, y, z], turn: [0, front, 0] }, () => {
+          // on the ramps the street falls away under one end of a house: a stone footing goes down to it
+          kit.box(6.9, 1.6, 5.8, { at: [0, -1.5, 0], paint: STONE });
           kit.box(6.6, h, 5.6, { paint: tints[(n * 5 + (side > 0 ? 2 : 0)) % tints.length], foot: 0.2 });
           kit.gable(7.2, 3.6 + (n % 3), 6.4, { at: [0, h, 0], paint: TEAL, top: '#5fb0b0' });
           for (const wx of [-1.7, 1.7]) for (const wy of [2.9, 5.4]) for (const wz of [2.85, -2.85]) kit.box(1.1, 1.4, 0.2, { at: [wx, wy, wz], paint: '#41525c', glow: 1 });

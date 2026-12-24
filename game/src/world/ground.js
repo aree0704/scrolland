@@ -29,6 +29,8 @@ function sample(grid, around, along) {
 }
 
 const HUMP = 1.5;
+/** How steeply a bridge may begin: a bicycle rolls on to it, and does not run against a step. */
+const STEEPEST_RAMP = 0.27;
 
 /** Gives every road an even height along its length, then levels the land under it. */
 function levelTheRoads() {
@@ -51,7 +53,10 @@ function levelTheRoads() {
     });
     if (road.spiral) road.heights = road.heights.map((_, n) => raw[0] + (road.spiral.rise + 5 - raw[0]) * smoothClimb(n / last));
     if (road.even) road.heights = raw.map((_, n) => raw[0] + (raw[last] - raw[0]) * smoothClimb(n / last));
-    if (road.lift) road.heights = road.heights.map((height, n) => height + road.lift * Math.pow(Math.sin((n / last) * Math.PI), 0.62));
+    if (road.lift) {
+      const metres = road.length / last;
+      road.heights = road.heights.map((height, n) => height + Math.min(road.lift * Math.pow(Math.sin((n / last) * Math.PI), 0.62), Math.min(n, last - n) * metres * STEEPEST_RAMP));
+    }
   }
   const ends = {};
   for (const road of ROAD_LINES) {
