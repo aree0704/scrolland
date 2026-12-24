@@ -23,7 +23,8 @@ export function frameTheLandOverhead(camera, rider, look, seconds) {
   camera.back += ((frame.back + rush * 1.3) * (1 - (look.near ?? 0)) - camera.back) * ease;
   camera.lift += (frame.lift - camera.lift) * ease;
   // the rider keeps a little to the left, so that the road ahead lies open in the picture
-  camera.aside = (camera.aside ?? 0) + ((look.aside ?? frame.aside ?? 0) - (camera.aside ?? 0)) * ease;
+  const aside = look.aside ?? (frame.aside ?? 0) * (rider.mode === 'climb' ? rider.ladder.seenFrom : 1);
+  camera.aside = (camera.aside ?? 0) + (aside - (camera.aside ?? 0)) * ease;
   camera.fov += (frame.fov + rush * 7 - camera.fov) * ease;
   const falling = rider.mode === 'air' ? Math.max(-0.55, Math.min(0.3, rider.speedUp * 0.022)) : 0;
   const crouching = rider.crouch * 0.16;

@@ -17,7 +17,9 @@ export const LADDERS = LANDMARKS.map((mark) => {
   // where the ladder is at each height: it leans on its landmark
   const way = (mark.climb ?? []).map(([up, before]) => [mark.foot + up, mark.along - before]);
   if (way.length) way[0] = [from, along];
-  return { id: mark.id, name: mark.name, around, along, from, to: topHeight(mark), way, axis: mark.along, wall: mark.wall, faces: mark.faces ?? 0, end: mark.standAt, looksOut: mark.looksOut };
+  // on the bridge a house stands to the right of the ladder: you are watched from the street
+  const seenFrom = mark.id === 'bridge' ? -1 : 1;
+  return { id: mark.id, name: mark.name, around, along, from, to: topHeight(mark), way, axis: mark.along, wall: mark.wall, faces: mark.faces ?? 0, end: mark.standAt, looksOut: mark.looksOut, seenFrom };
 });
 
 const locks = ['lockA', 'lockB', 'lockC', 'lockD'].map((id) => CROSSINGS[id]);

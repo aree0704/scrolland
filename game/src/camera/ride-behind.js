@@ -5,15 +5,15 @@ import { frameTheLandOverhead } from '../rules/camera-frames-the-land-overhead.j
 import { turnUpOver } from '../rules/up-turns-over-in-the-middle.js';
 import { weightAtHeight } from '../rules/weight-fades-with-height.js';
 import { groundHeight } from '../world/ground.js';
-import { roomForTheEye } from './keep-out-of-houses.js';
+import { eyeOverFeet, roomForTheEye } from './keep-out-of-houses.js';
 import { turnTheCamera } from './place-the-camera.js';
 
 const spot = { x: 0, y: 0, z: 0 };
 const point = new THREE.Vector3();
 const flatEye = new THREE.Quaternion();
 const eyeAt = new THREE.Vector3();
-/** How far below the middle of the picture the rider sits, as an angle. */
-const LOW_IN_FRAME = 0.36;
+/** The ways to travel on which a wall can come between the rider and the eye. */
+const WALLS_NEAR = new Set(['bike', 'walk', 'hop', 'air', 'climb']);
 const wrap = (a) => ((a % AROUND) + AROUND) % AROUND;
 
 export class RideBehind {
@@ -41,7 +41,7 @@ export class RideBehind {
     const lag = own - this.sense.turn;
     const heading = Math.atan2(Math.sin(rider.heading) * Math.cos(lag), Math.cos(rider.heading));
     frameTheLandOverhead(this.frame, { ...rider, heading }, look, seconds);
-    if (walls) this.room = ['bike', 'walk', 'hop'].includes(rider.mode) ? roomForTheEye(this.room, this.frame, rider, walls, seconds) : 1;
+    if (walls) this.room = WALLS_NEAR.has(rider.mode) ? roomForTheEye(this.room, this.frame, rider, walls, seconds) : 1;
   }
 
   /** How much the rider's own "up" is ahead of what the picture shows: the figure is turned back by it. */
@@ -65,7 +65,7 @@ export class RideBehind {
     const cy = Math.cos(yaw);
     const sy = Math.sin(yaw);
     const back = frame.back * this.room;
-    const high = 1.25 + frame.lift * (inAir ? 0.6 : 1) - back * Math.tan(Math.min(0.75, pitch - (inAir ? 0.2 : LOW_IN_FRAME)));
+    const high = eyeOverFeet({ lift: frame.lift, pitch }, back, inAir);
     // a step to the side leaves the rider at one edge of the picture and the road at the other
     const aside = (frame.aside ?? 0) * this.room;
     const x = -sy * back + cy * aside;
