@@ -44,9 +44,12 @@ try {
   await browser.evaluate("document.querySelector('.page button').click()");
   await pause(300);
   await key('keyDown', 'KeyW');
+  const pressed = Date.now();
   await pause(4000);
+  // beside other browsers the title picture may still be on its way: what counts is three seconds of riding
+  await until('scrolland.day.game.time > 3', 12000);
   const rode = await state();
-  check('W pedals', rode.speed > 5 && rode.mode === 'bike', `${rode.speed.toFixed(1)} m/s after ${rode.time.toFixed(1)} s`);
+  check('W pedals', rode.speed > 5 && rode.mode === 'bike', `${rode.speed.toFixed(1)} m/s after ${rode.time.toFixed(1)} s of play, ${((Date.now() - pressed) / 1000).toFixed(1)} s on the clock`);
   await picture('ride');
   await key('keyUp', 'KeyW');
   check('the ways are compared', rode.options.length >= 2, rode.options.join(' '));
