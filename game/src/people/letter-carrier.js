@@ -103,6 +103,13 @@ export class LetterCarrier {
     for (const leg of this.legs) this.tilt.add(leg.thigh, leg.shin, leg.joint, leg.foot);
     for (const arm of this.arms) this.tilt.add(arm.upper, arm.lower, arm.joint, arm.hand);
 
+    // the long pole of the punt, held with both hands
+    this.pole = mesh(shape((kit) => {
+      kit.pillar(0.04, 0.032, 4.7, { centred: true, paint: '#d9a462', sides: 8 });
+      kit.pillar(0.06, 0.05, 0.3, { at: [0, -2.4, 0], paint: '#8a6a3a', sides: 8 });
+    }));
+    this.tilt.add(this.pole);
+
     this.wings = [-1, 1].map((side) => new CanvasWing(side, sheet, plain('#8a5a34'), look.panels));
     this.wingRoot = new THREE.Group();
     this.wingRoot.position.set(0, 1.62, 0.5);
@@ -135,7 +142,7 @@ export class LetterCarrier {
    * wave, seconds }. Ears lie back with speed and float when the weight is gone.
    */
   pose(feel) {
-    const { riding = true, speed = 0, weight = 1, steer = 0, lean = 0, crouch = 0, wings = 0, lift = 0, headTurn = 0, headUp = 0, step = 0, time = 0, wave = 0, seconds = 0, tumble = 0 } = feel;
+    const { riding = true, speed = 0, weight = 1, steer = 0, lean = 0, crouch = 0, wings = 0, lift = 0, headTurn = 0, headUp = 0, step = 0, time = 0, wave = 0, seconds = 0, tumble = 0, poling = null } = feel;
     const { ride } = this;
     ride.roll += (speed * seconds) / BIKE.wheel;
     ride.crank += (feel.pedalling ?? 0) * seconds;
@@ -154,9 +161,18 @@ export class LetterCarrier {
     const seatZ = riding ? 0.33 : 0;
     const bow = riding ? -0.3 - crouch * 0.3 - Math.min(0.22, speed * 0.012) + wings * 0.12 : -0.06 - crouch * 0.3 - Math.min(0.2, speed * 0.02);
     this.body.position.set(0, seatY, seatZ);
-    this.body.rotation.set(bow, 0, Math.sin(ride.crank) * 0.03 * (riding ? 1 : 0));
+    // whoever pushes a punt stands turned to the side where the pole goes in; the head still looks ahead
+    const isPoling = poling !== null;
+    const twist = isPoling ? 0.75 : 0;
+    this.body.rotation.set(bow, -twist, Math.sin(ride.crank) * 0.03 * (riding ? 1 : 0));
     this.neck.position.set(0, 1.06 + breath, -0.05);
-    this.neck.rotation.set(-bow + headUp, -headTurn, 0, 'YXZ');
+    this.neck.rotation.set(-bow + headUp, twist - headTurn, 0, 'YXZ');
+    this.pole.visible = isPoling;
+    const push = 0.24 + Math.sin(poling ?? 0) * 0.2;
+    if (isPoling) {
+      this.pole.position.set(0.47, 1.1, -0.2 + Math.tan(push) * 0.3);
+      this.pole.rotation.set(-push, 0, 0);
+    }
     const blown = Math.min(0.62, speed * 0.04);
     this.ears.forEach(({ low, high, side }, n) => {
       const flick = Math.sin(time * 3.1 + n * 1.7) * 0.05 + Math.sin(time * 13 + n) * 0.02 * Math.min(1, speed / 8);
@@ -185,9 +201,11 @@ export class LetterCarrier {
     for (const arm of this.arms) {
       const { side } = arm;
       const lean2 = -bow;
-      const sx = side * 0.27;
-      from.set(sx, seatY + 0.69 * Math.cos(lean2), seatZ - 0.69 * Math.sin(lean2));
-      if (wave > 0 && side > 0) to.set(0.62 + Math.sin(time * 7) * 0.14 * wave, seatY + 1.22, seatZ - 0.25);
+      const sx = side * 0.27 * Math.cos(twist);
+      from.set(sx, seatY + 0.69 * Math.cos(lean2), seatZ - 0.69 * Math.sin(lean2) + side * 0.27 * Math.sin(twist));
+      // the right hand high on the pole, the left one low
+      if (isPoling) to.set(0.47, 1.4 + side * 0.26, -0.2 - Math.tan(push) * side * 0.26);
+      else if (wave > 0 && side > 0) to.set(0.62 + Math.sin(time * 7) * 0.14 * wave, seatY + 1.22, seatZ - 0.25);
       else if (riding) to.set(side * 0.42 * Math.cos(steer) + 0.1 * steer, 1.17 + side * steer * 0.02, -0.3 - side * steer * 0.3);
       else to.set(side * (0.36 + float * 0.3), seatY + 0.2 + float * 0.5, seatZ - 0.05 + Math.sin(step + (side > 0 ? Math.PI : 0)) * Math.min(0.3, speed * 0.06));
       this.bend(from, to, 0.34, 0.34, side * 0.5, 1, arm.upper, arm.lower, arm.joint);

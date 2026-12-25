@@ -12,7 +12,7 @@ const NOON = {
   end: new THREE.Color(1.75, 1.75, 1.7), behind: new THREE.Color(0.86, 0.87, 0.9), lamp: new THREE.Color(5.2, 4.4, 2.9),
 };
 const EVENING = {
-  sun: new THREE.Color(1.0, 0.6, 0.3).multiplyScalar(1.75), sky: new THREE.Color(0.62, 0.55, 0.92).multiplyScalar(0.48), air: new THREE.Color(0.96, 0.58, 0.42),
+  sun: new THREE.Color(1.0, 0.6, 0.3).multiplyScalar(1.5), sky: new THREE.Color(0.7, 0.57, 0.84).multiplyScalar(0.48), air: new THREE.Color(0.9, 0.51, 0.35),
   end: new THREE.Color(2, 1.25, 0.66), behind: new THREE.Color(0.035, 0.05, 0.1), lamp: new THREE.Color(5.6, 3.1, 1.2),
 };
 

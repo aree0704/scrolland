@@ -23,7 +23,7 @@ const STANDS = { heron: '#e9a23a', magpie: '#3a3f4a' };
 const WALKERS = 11;
 const SEEN_FROM = 210;
 const BANKS = [
-  ['magpie', 124, 1], ['magpie', 127.4, 1], ['magpie', 65.6, -0.74], ['magpie', 68.8, -0.78], ['ram', 133, -1], ['magpie', 178, 1], ['pig', 440, 1], ['pig', 452, 1], ['badger', 446, -1],
+  ['magpie', 124, 1], ['magpie', 127.4, 1], ['magpie', 77.4, -0.72], ['magpie', 79.8, -0.76], ['ram', 133, -1], ['magpie', 178, 1], ['pig', 440, 1], ['pig', 452, 1], ['badger', 446, -1],
   ['heron', 772, 1], ['heron', 784, 1], ['hare', 758, -1], ['mole', 1090, 1], ['otter', 1010, -1], ['otter', 1018, -1], ['mole', 1108, 1],
 ];
 
@@ -148,6 +148,7 @@ export function bringThePeople(stage) {
           const ducks = away < 4.2;
           matrix.compose(spot.set(stage.nearCopy(flat, centre), height + 0.12 + bob, -along), turn, size.setScalar(ducks ? 0.001 : one.size));
           body.setMatrixAt(n, matrix);
+          if (away < 60) stage.spots?.under(stage.nearCopy(flat, centre), along, height, { wide: 1.15 * one.size, strength: 0.85 * Math.min(1, (60 - away) / 25) });
           for (const side of [-1, 1]) {
             // on the banks they cheer with both arms, wide of the head, so that it can be seen from the water
             const up = wave && (side > 0 || one.banks);

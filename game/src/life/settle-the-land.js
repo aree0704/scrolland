@@ -20,6 +20,11 @@ import { hangTheWashing } from './washing-on-the-lines.js';
 /** What letters paint on the fields: crops make room for it. */
 const PICTURES = [...CHANGES, OWN_STAMP].filter(({ kind }) => kind === 'paint');
 
+/** In the punt: how far the hare stands from its middle, how far ahead the lantern is, and its size. */
+const EDGE = 0.92;
+const BOW = 0.55;
+const LARGE = 0.52;
+
 /** Adds people, carts, geese, washing, doors, finds and punts. Returns { counts, live(game, time, centre) }. */
 export function settleTheLand(stage, world) {
   const people = bringThePeople(stage);
@@ -42,15 +47,16 @@ export function settleTheLand(stage, world) {
     mesh.rotation.y = Math.PI / 2;
     return stage.pieces.add(mesh, thing.around, thing.along + 5, 5, { height: 0 });
   });
-  const own = new THREE.Mesh(model, wood);
+  // one's own boat is not bent as a whole: what is, gets a window cut in it where it hides the rider
+  const own = new THREE.Mesh(model, landPaint({ vertexColors: true }));
   own.frustumCulled = false;
   own.visible = false;
-  // a lantern at the bow, for the night
-  const glow = landPaint({ vertexColors: true, bend: 'rigid', glow: 0.9, glowColor: '#ffb45c', clear: 0.5 });
-  const bow = [new THREE.Mesh(post(), wood), new THREE.Mesh(paper(), glow)];
-  for (const part of bow) {
-    part.frustumCulled = false;
-    part.visible = false;
+  // a large paper lantern hangs low in the boat: it lights whoever pushes the punt from below
+  const glow = landPaint({ vertexColors: true, glow: 0.9, glowColor: '#ffb45c', clear: 0.5 });
+  const bow = new THREE.Mesh(paper(), glow);
+  const stand = new THREE.Mesh(post(), own.material);
+  for (const part of [bow, stand]) {
+    part.frustumCulled = part.visible = false;
     stage.scene.add(part);
   }
   stage.scene.add(own);
@@ -72,17 +78,25 @@ export function settleTheLand(stage, world) {
       const afloat = game.tools.isOpen('canal');
       for (const piece of moored) piece.on = afloat;
       own.visible = rider.mode === 'punt';
-      if (own.visible) {
-        own.position.set(rider.around, rider.height - 0.95, -rider.along);
-        own.rotation.y = -rider.heading;
-      }
-      for (const part of bow) {
-        part.visible = own.visible;
-        if (!own.visible) continue;
-        part.position.set(rider.around + Math.sin(rider.heading) * 1.9, rider.height - 0.6, -(rider.along + Math.cos(rider.heading) * 1.9));
-        part.rotation.y = -rider.heading;
-        part.scale.setScalar(0.72);
-      }
+      bow.visible = stand.visible = own.visible;
+      stage.lantern = null;
+      if (!own.visible) return;
+      // the hare stands at the right-hand edge, where the pole goes in
+      const [sin, cos] = [Math.sin(rider.heading), Math.cos(rider.heading)];
+      const at = (ahead, right) => [rider.around + sin * ahead + cos * right, rider.along + cos * ahead - sin * right];
+      const [around, along] = at(0, -EDGE);
+      own.position.set(around, rider.height - 0.95, -along);
+      own.rotation.y = bow.rotation.y = -rider.heading;
+      const [a, l] = at(BOW, -EDGE * 1.7);
+      // the lantern hangs beside the middle of its own model: that much further back and lower it is put
+      const foot = at(BOW - 1.1 * LARGE, -EDGE * 1.7);
+      const high = rider.height + 0.8;
+      bow.position.set(foot[0], high - 2.65 * LARGE, -foot[1]);
+      bow.scale.setScalar(LARGE);
+      stand.position.set(foot[0], rider.height - 0.35, -foot[1]);
+      stand.rotation.y = own.rotation.y;
+      stand.scale.set(LARGE, 0.52, LARGE);
+      stage.lantern = { around: a, along: l, height: high };
     },
   };
 }

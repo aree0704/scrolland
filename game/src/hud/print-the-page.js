@@ -16,6 +16,8 @@ import { printTheCounts } from './true-counts.js';
 
 /** Seconds of standing still after which the plates tell everything they know; on the way they keep to a few large words. */
 const AT_REST = 0.8;
+/** Seconds in the weightless middle before the plate of the address comes back. */
+const FRESH = 2;
 
 export class PrintedPage {
   constructor(screen, world) {
@@ -23,6 +25,7 @@ export class PrintedPage {
     this.headline = new Headline(this.root);
     this.hook = this.headline.line;
     this.still = 0;
+    this.adrift = 0;
     this.glass = new ReadingGlass(this.root);
     this.landmarks = new NamesOfTheLandmarks(this.root);
     this.address = new PlateOverTheAddress(this.root);
@@ -45,6 +48,7 @@ export class PrintedPage {
     const isMapOpen = open > 0.02;
     this.hookLeft -= seconds;
     this.headline.update(game, isMapOpen, this.hookLeft > 0, seconds);
+    this.root.classList.toggle('told', this.headline.isTold);
     this.keepItShort(game.rider, isMapOpen, seconds);
     for (const one of [this.letter, this.map, this.feel]) show(one.plate, !isMapOpen);
     // a map that lies flat is there to plan on: the ways come back and answer to their number keys
@@ -74,7 +78,11 @@ export class PrintedPage {
     this.still = isUnderWay ? 0 : this.still + seconds;
     this.root.classList.toggle('short', !isMapOpen && this.still < AT_REST);
     this.root.classList.toggle('aloft', ['air', 'rope', 'climb'].includes(rider.mode) || rider.isOnTop === true);
-    this.root.classList.toggle('adrift', !isMapOpen && rider.mode === 'air' && weightAtHeight(rider.height) < 0.45);
+    const isAdrift = !isMapOpen && rider.mode === 'air' && weightAtHeight(rider.height) < 0.45;
+    this.adrift = isAdrift ? this.adrift + seconds : 0;
+    this.root.classList.toggle('adrift', isAdrift);
+    // for the first moments up there nothing is said but that the weight is gone
+    this.root.classList.toggle('fresh', isAdrift && this.adrift < FRESH);
   }
 
   show(isShown) {

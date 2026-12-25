@@ -35,6 +35,8 @@ export class Headline {
     const { mode } = game.rider;
     this.aboard = mode === this.mode ? this.aboard + seconds : 0;
     this.mode = mode;
+    /** While the line tells which letter opened this water, and the pole is moving, the other plates step back. */
+    this.isTold = !isMapOpen && this.aboard < ABOARD && Math.abs(game.rider.speed) > 1 && mode in OPENED_BY;
     const words = whatIsHappening(game, isMapOpen, isFirstMorning, this.aboard < ABOARD);
     show(this.line, Boolean(words));
     if (!words) return;

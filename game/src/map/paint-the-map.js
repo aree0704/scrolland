@@ -9,9 +9,9 @@ import { canalAlong, ORCHARD, PLAZA, QUARRY } from '../world/land-features.js';
 import { hashPair, seededRandom } from '../world/seeded-random.js';
 import { layeredNoise } from '../world/smooth-noise.js';
 import { wayRound } from '../rules/the-map-is-the-world-unrolled.js';
-import { openMapCanvas } from './map-canvas.js';
+import { newCanvas, openMapCanvas } from './map-canvas.js';
 
-const PIXELS_PER_METRE = 3.2;
+export const PIXELS_PER_METRE = 3.2;
 const rgb = (hex) => [1, 3, 5].map((n) => parseInt(hex.slice(n, n + 2), 16));
 const mix = (a, b, t) => a.map((v, n) => v + (b[n] - v) * t);
 const css = (c, alpha = 1) => `rgba(${c.map((v) => Math.max(0, Math.min(255, Math.round(v)))).join(',')},${alpha})`;
@@ -21,9 +21,7 @@ function paintBareGround(sheet) {
   const step = 2;
   const wide = AROUND / step;
   const high = ALONG / step;
-  const small = document.createElement('canvas');
-  small.width = wide;
-  small.height = high;
+  const small = newCanvas(wide, high);
   const pen = small.getContext('2d');
   const image = pen.createImageData(wide, high);
   const sand = rgb('#dcc48c');

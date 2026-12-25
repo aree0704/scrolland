@@ -15,11 +15,11 @@ to the people who live there.
 - **The map really is the world.** Press M and the whole land unrolls on to a table: the same hills, the same houses, the
   same red line, and you still standing on it.
 
-![Morning, by bicycle: the red line climbs the wall of the world and arrives at the Great Mill, 459 m over your head](screenshots/1-cover-the-road-goes-over-your-head.jpg)
+![Morning, by bicycle, a donkey cart ahead and the goose in the air beside you: the red line climbs the wall of the world and arrives at the Great Mill, 459 m over your head](screenshots/1-cover-the-road-goes-over-your-head.jpg)
 
 | The map | Evening, by wing | Night, by punt |
 | --- | --- | --- |
-| ![The land unrolls on to a table, with you and the red line still on it](screenshots/2-the-world-unrolls-into-its-map.jpg) | ![Wings open in the weightless middle, land on every side, the lamp burning low at the far end](screenshots/3-an-evening-leap-through-the-weightless-middle.jpg) | ![In the punt on the canal that a letter filled, lanterns on both banks all the way round the world](screenshots/4-by-night-on-the-canal-a-letter-filled.jpg) |
+| ![The land unrolls on to a table, with you and the red line still on it](screenshots/2-the-world-unrolls-into-its-map.jpg) | ![The hare seen from ahead, wings open in the weightless middle, land on every side, the low lamp behind](screenshots/3-an-evening-leap-through-the-weightless-middle.jpg) | ![The hare poles a punt by lantern light while two magpies cheer on the bank, and the canal that a letter filled shines all the way up the wall of the world](screenshots/4-by-night-on-the-canal-a-letter-filled.jpg) |
 | M unrolls the world: the same hills, the same red line. | Where nothing weighs anything you fly across to the other side. | The canal was dry. Now it goes all the way round. |
 
 ## Play

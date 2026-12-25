@@ -77,6 +77,10 @@ export function sendOutTheCarts(stage) {
           if (away > 300) continue;
           matrix.compose(new THREE.Vector3(stage.nearCopy(flat, centre), height, -l), turn, new THREE.Vector3().setScalar(away < 5.5 ? 0.001 : 1.15));
           mesh.setMatrixAt(n, matrix);
+          // one spot under the cart and one under the donkey
+          if (away < 90 && away >= 5.5) for (const [ahead, wide, long] of [[-0.6, 3.1, 4.8], [2.9, 1.5, 2.8]]) {
+            stage.spots?.under(stage.nearCopy(flat, centre) + Math.sin(facing) * ahead, l + Math.cos(facing) * ahead, road, { wide, long, facing, strength: 0.92 * Math.min(1, (90 - away) / 40) });
+          }
           n++;
         }
         mesh.count = n;

@@ -12,9 +12,9 @@ export function postalCap(kit, at, size, cloth, band) {
   });
 }
 
-function eye(kit, side, at, r, turn = 0.35) {
+function eye(kit, side, at, r, turn = 0.35, round = 0.55) {
   kit.group({ at: [side * at[0], at[1], at[2]], turn: [0, side * -turn, 0] }, () => {
-    kit.ball(r, { scale: [0.55, 1.12, 1], paint: '#ffffff' });
+    kit.ball(r, { scale: [round, 1.12, 1], paint: '#ffffff' });
     kit.ball(r * 0.68, { at: [side * r * 0.3, 0.02, -r * 0.2], scale: [0.5, 1.12, 1], paint: '#1b1a22' });
     kit.ball(r * 0.24, { at: [side * r * 0.62, r * 0.42, -r * 0.36], paint: '#ffffff', sides: 8, rows: 6 });
   });
@@ -28,7 +28,8 @@ export const hareHead = () => shape((kit) => {
   for (const side of [-1, 1]) {
     kit.ball(0.17, { at: [side * 0.2, -0.1, -0.16], scale: [0.95, 0.95, 1.1], paint: '#fff6e6', sides: 16 });
     kit.ball(0.055, { at: [side * 0.3, -0.1, -0.22], scale: [0.4, 0.8, 1], paint: '#f0a894' });
-    eye(kit, side, [0.272, 0.05, -0.18], 0.138, 0.55);
+    // round and set a little forward: an eye is seen from the front as well as from behind the shoulder
+    eye(kit, side, [0.232, 0.022, -0.25], 0.138, -0.45, 0.72);
     kit.box(0.05, 0.028, 0.15, { at: [side * 0.31, 0.21, -0.18], turn: [0.25, side * -0.4, 0], paint: '#a98b68', centred: true });
     for (const y of [-0.08, -0.12, -0.16]) kit.bar([side * 0.13, y, -0.44], [side * 0.4, y + (y + 0.12) * 1.2, -0.42], 0.006, { paint: '#8a7558', sides: 4 });
   }

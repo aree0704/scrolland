@@ -194,6 +194,7 @@ export class TheDay {
     this.table.show(this.map.open, this.map.roll);
     const redraw = world.changes.update(game, time, nearCopy);
     moveTheLandmarks(world.marks, time, world.changes.bridgeDown());
+    stage.spots.begin();
     world.life.live(game, time, rider.around);
     if (redraw || !this.shaded) stage.shadows.drawWholeLand();
     this.shaded = true;
@@ -203,6 +204,8 @@ export class TheDay {
     poseTheRider(this.hare, rider, { over: camera.lagOf(rider), time, seconds, headTurn: this.head.turn, headUp: this.head.up, wave: this.wave ?? 0 });
     const other = this.other.game.rider;
     poseTheRider(this.goose, other, { around: nearCopy(other.around), time: time + 5, seconds, over: this.gooseOver ?? 0, headTurn: this.gooseHead ?? 0.3 });
+    for (const one of [rider, other]) this.shadeTheGroundUnder(one, nearCopy(one.around));
+    stage.spots.done(!isOpen);
     this.hare.root.visible = isOpen || !isInTheHat(camera.room);
     this.goose.root.visible = !isOpen;
     this.gooseLetter.show(this.other.falling, rider, time, !isOpen);
@@ -220,6 +223,17 @@ export class TheDay {
     stage.draw({ around: rider.around, along: rider.along, height: rider.height });
     this.page.update(game, camera, this.map.open, seconds, this.look.pitch);
     this.weight = weightAtHeight(rider.height);
+  }
+
+  /** The spot below a carrier: dark and small under the wheels, wide and faint as they rise, gone at house height. */
+  shadeTheGroundUnder(one, around) {
+    if (['punt', 'rope', 'climb', 'trolley'].includes(one.mode)) return;
+    const isFlying = one.mode === 'air' || one.mode === 'hop';
+    const above = isFlying ? Math.max(0, one.above ?? one.height - groundHeight(((around % AROUND) + AROUND) % AROUND, one.along)) : 0;
+    const share = Math.max(0, 1 - above / 14);
+    const isRiding = one.mode === 'bike' || one.mode === 'air';
+    const wings = 1 + (one.wings ?? 0) * 2.4;
+    this.stage.spots.under(around, one.along, one.height - above, { wide: (isRiding ? 1.4 : 1.2) * wings * (1 + above * 0.06), long: (isRiding ? 2.7 : 1.1) * (1 + above * 0.06), facing: one.heading, strength: 0.95 * share * share });
   }
 
   distanceTo(place) {

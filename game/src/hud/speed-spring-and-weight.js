@@ -24,6 +24,10 @@ export class SpeedSpringAndWeight {
     this.height.style.top = '6.15rem';
     this.weight = part(this.plate, 'row');
     this.weight.style.top = '7.35rem';
+    // in the weightless middle one figure counts, and it is printed large
+    const alone = part(this.plate, 'alone slab');
+    part(alone, '', 'small', 'WEIGHT');
+    this.share = part(alone, '', 'span');
   }
 
   update(game) {
@@ -38,6 +42,7 @@ export class SpeedSpringAndWeight {
     write(this.note, state);
     write(this.height, `HEIGHT ${Math.max(0, Math.round(rider.height))}\u00a0m`);
     write(this.weight, `WEIGHT ${Math.round(weight * 100)}%`);
+    write(this.share, `${Math.round(weight * 100)}%`);
     this.drawTheSlice(rider, weight, whereYouAreBound(game, LETTERS));
   }
 

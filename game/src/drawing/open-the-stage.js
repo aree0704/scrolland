@@ -4,9 +4,10 @@ import { AROUND, RADIUS, rollTheMapIntoATube, wayRound } from '../rules/the-map-
 import { FinalPicture } from './final-picture.js';
 import { HeightShadows } from './height-shadows.js';
 import { shared } from './land-shader.js';
+import { laySoftSpots } from './soft-spots-under-things.js';
 import { WrappedPieces } from './wrapped-pieces.js';
 
-const AIR = 0.0018;
+const AIR = 0.0022;
 const REACH = 760;
 const spot = { x: 0, y: 0, z: 0 };
 const tableTop = new THREE.Color(0.5, 0.66, 0.7);
@@ -22,7 +23,8 @@ export function openTheStage(canvas, { still = false } = {}) {
   const pieces = new WrappedPieces(scene);
   const shadows = new HeightShadows(renderer, scene, pieces);
   const picture = new FinalPicture(renderer);
-  const stage = { renderer, scene, camera, pieces, shadows, picture, scale: 1, roll: 1, middle: 0 };
+  const spots = laySoftSpots(scene);
+  const stage = { renderer, scene, camera, pieces, shadows, picture, spots, scale: 1, roll: 1, middle: 0 };
 
   stage.resize = () => {
     const ratio = Math.min(still ? 1 : window.devicePixelRatio, 1.5) * stage.scale;
@@ -68,6 +70,10 @@ export function openTheStage(canvas, { still = false } = {}) {
     renderer.info.reset();
     rollTheMapIntoATube(focus.around, focus.height + 1.2, focus.along, stage.roll, stage.middle, spot);
     shared.uRider.value.set(spot.x, spot.y, spot.z, stage.roll > 0.98 ? 1 : 0);
+    // the light that is carried by night: a lantern on the bow, or one that hangs at the handlebars
+    const light = stage.lantern ?? { around: focus.around, along: focus.along, height: focus.height + 1.2 };
+    rollTheMapIntoATube(light.around, light.height, light.along, stage.roll, stage.middle, spot);
+    shared.uLantern.value.set(spot.x, spot.y, spot.z, stage.roll > 0.98 ? (stage.lantern ? 1 : 0.4) : 0);
     pieces.arrange(focus.around, camera, stage.roll, stage.middle);
     shadows.drawNear(focus.around, focus.along, focus.height, focus.half);
     picture.draw(scene, camera);

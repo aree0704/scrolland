@@ -28,7 +28,8 @@ export function fillTheCanal(pieces) {
       for (const [x, depth] of ACROSS) {
         position.push(a + sx * x * 7.4, -0.55, -(l + sy * x * 7.4));
         color.push(depth, 0, 0);
-        uv.push(Math.abs(share), 0);
+        // the second number counts the points of the ring: the lanterns stand at every fourth
+        uv.push(Math.abs(share), n);
       }
     }
     const wide = ACROSS.length;

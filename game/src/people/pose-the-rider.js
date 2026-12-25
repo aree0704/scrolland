@@ -18,6 +18,7 @@ export function poseTheRider(figure, rider, { over = 0, time = 0, seconds = 0, a
   const riding = onWheels && rider.mode !== 'trolley' && rider.mode !== 'punt';
   figure.pose({
     riding, speed: riding || ['walk', 'hop'].includes(rider.mode) ? Math.abs(rider.mode === 'air' ? rider.airSpeed : rider.speed) : 0, weight, steer: rider.steer ?? 0, lean: rider.mode === 'bike' ? rider.lean : 0,
+    poling: rider.mode === 'punt' ? rider.stride * 0.9 : null,
     crouch: rider.crouch, wings: rider.mode === 'air' ? rider.wings : Math.min(rider.wings, 0.99), lift: 0.35 + (1 - weight) * 0.4 + Math.max(-0.2, Math.min(0.4, -rider.speedUp * 0.02)),
     headTurn, headUp: headUp - pitch * 0.6, step: rider.mode === 'climb' ? rider.height * 3 : rider.stride, time, wave, seconds, pedalling: rider.pedalling, tumble: rider.tumble > 0 ? -Math.sin((1.1 - rider.tumble) * 5.7) * 0.35 : 0,
   });

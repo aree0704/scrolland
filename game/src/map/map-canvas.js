@@ -1,11 +1,15 @@
 // A drawing sheet the size of the land: metres in, pixels out, and everything near the seam is drawn on both sides of it.
 import { ALONG, AROUND } from '../rules/the-map-is-the-world-unrolled.js';
 
+/** An empty canvas; a worker has no page to take one from. */
+export function newCanvas(width, height) {
+  if (typeof document === 'undefined') return new OffscreenCanvas(width, height);
+  return Object.assign(document.createElement('canvas'), { width, height });
+}
+
 /** Opens a sheet with so many pixels to the metre. */
 export function openMapCanvas(perMetre) {
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.round(AROUND * perMetre);
-  canvas.height = Math.round(ALONG * perMetre);
+  const canvas = newCanvas(Math.round(AROUND * perMetre), Math.round(ALONG * perMetre));
   const pen = canvas.getContext('2d', { willReadFrequently: false });
   const px = (around) => around * perMetre;
   const py = (along) => (ALONG - along) * perMetre;

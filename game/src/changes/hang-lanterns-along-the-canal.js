@@ -20,8 +20,9 @@ export const post = () => shape((kit) => {
 });
 /** A paper lantern on its arm; the punt carries one like those on the banks. */
 export const paper = () => shape((kit) => {
-  kit.turned([[0.14, -0.42], [0.4, -0.2], [0.44, 0], [0.4, 0.2], [0.14, 0.42]], { at: [0, HIGH, -1.1], paint: '#ffc46a', sides: 12 });
-  for (const y of [-0.46, 0.4]) kit.pillar(0.16, 0.16, 0.08, { at: [0, HIGH + y, -1.1], paint: '#b8402a', sides: 10 });
+  kit.turned([[0.18, -0.56], [0.46, -0.36], [0.58, 0], [0.46, 0.36], [0.18, 0.56]], { at: [0, HIGH - 0.1, -1.1], paint: '#ffc46a', sides: 14 });
+  for (const y of [-0.62, 0.52]) kit.pillar(0.2, 0.2, 0.09, { at: [0, HIGH - 0.1 + y, -1.1], paint: '#b8402a', sides: 10 });
+  for (const y of [-0.3, 0, 0.3]) kit.ring(0.59 - Math.abs(y) * 0.35, 0.014, { at: [0, HIGH - 0.1 + y, -1.1], turn: [Math.PI / 2, 0, 0], paint: '#c8702a', sides: 14, tubeSides: 4 });
 });
 
 /** Where the lanterns stand: { around, along, height, turn }. None in a road or on a bridge. */

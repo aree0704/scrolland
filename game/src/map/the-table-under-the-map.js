@@ -54,7 +54,7 @@ export function setTheTable(scene) {
     scene.add(mesh);
     return mesh;
   };
-  const desk = flat(SPAN, SPAN, -40, new THREE.MeshBasicMaterial({ map: boards(), color: new THREE.Color(0.86, 0.86, 0.86) }));
+  const desk = flat(SPAN, SPAN, -40, new THREE.MeshBasicMaterial({ map: boards(), color: new THREE.Color(0.52, 0.48, 0.47) }));
   const shade = flat((AROUND * 256) / 176, (ALONG * 256) / 176, -38, new THREE.MeshBasicMaterial({ map: shadowOfTheSheet(), transparent: true, depthWrite: false }));
   return {
     /** The shadow grows as the sheet comes down on to the boards. */

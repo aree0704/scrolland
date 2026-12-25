@@ -54,7 +54,7 @@ export const FOLK_HEADS = {
   },
   magpie(kit) {
     kit.ball(0.31, { paint: '#1f2836', top: '#2c3a50', scale: [0.95, 1, 1.05] });
-    kit.turned([[0.12, 0], [0.1, 0.12], [0.05, 0.32], [0.002, 0.42]], { at: [0, -0.02, -0.26], turn: [-Math.PI / 2 - 0.1, 0, 0], paint: '#3a3f4a', top: '#1b1d24', sides: 12 });
+    kit.turned([[0.12, 0], [0.1, 0.12], [0.05, 0.32], [0.002, 0.42]], { at: [0, -0.02, -0.26], turn: [-Math.PI / 2 - 0.1, 0, 0], paint: '#f0a42e', top: '#ffc658', sides: 12 });
     kit.ball(0.2, { at: [0, -0.24, -0.05], scale: [1.2, 0.7, 1.1], paint: '#ffffff', sides: 12 });
     eyes(kit, 0.2, 0.09, -0.21, 0.09, 0.55);
   },

@@ -37,7 +37,7 @@ export function throwDustAndWater(dust, rider, seconds) {
   while (dust.owed >= 1) {
     dust.owed -= 1;
     if (rider.mode === 'punt') {
-      throwUp(dust, 'water', rider, { back: -1.6 + roll(dust) * 3.6, side: (roll(dust) < 0.5 ? -1 : 1) * 0.75, sideways: loose() * 1.6, up: 0.5 + roll(dust) * 0.7, size: 0.1 + roll(dust) * 0.13, life: 0.7 });
+      throwUp(dust, 'water', rider, { back: 0.5 + loose() * 0.5, side: 0.55 + loose() * 0.3, high: -0.6, sideways: 0.4 + loose() * 1.6, up: 2.4 + roll(dust) * 1.6, size: 0.03 + roll(dust) * 0.045, life: 0.7 });
     } else if (rider.wet) throwUp(dust, 'water', rider, { back: 0.5, side: loose() * 0.4, sideways: loose() * 3, up: 2 + roll(dust) * 2, fast: speed * 0.3, size: 0.12, life: 0.7 });
     else if (roll(dust) < 0.24) throwUp(dust, 'pebble', rider, { back: 0.75, side: loose() * 0.2, sideways: loose() * 2.6, up: 1.4 + roll(dust) * 2, fast: -speed * 0.12, size: 0.045 + roll(dust) * 0.03, life: 0.65 });
     else {

@@ -8,9 +8,11 @@ const shorter = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle));
 
 /** Turns head { turn, up } smoothly towards what is worth looking at. */
 export function lookUpTheWay(head, { rider, letter, goose, look }, seconds) {
-  let turn = look.yaw * 0.8;
-  let up = look.pitch * 0.6;
-  if (letter && Math.abs(turn) < 0.2) {
+  // whoever walks the view round to the front is looked at, half way; otherwise the head follows the view as far as a neck can
+  const isFaced = Math.abs(shorter(look.yaw)) > 2;
+  let turn = isFaced ? shorter(look.yaw + Math.PI) * 0.6 : within(-1.35, 1.35, look.yaw * 0.8);
+  let up = isFaced ? 0.12 : look.pitch * 0.6;
+  if (letter && !isFaced && Math.abs(turn) < 0.2) {
     const across = wayRound(rider.around, letter.around) / RADIUS;
     // the eyes follow the road up its side of the world, not the short way through the air
     const way = Math.atan2(across, (letter.along - rider.along) / RADIUS) - rider.heading;

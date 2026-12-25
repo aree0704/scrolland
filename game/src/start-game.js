@@ -38,6 +38,7 @@ import { openTheStage } from './drawing/open-the-stage.js';
 import { PrintedPage } from './hud/print-the-page.js';
 import { countsInShort, countTheLeaps } from './hud/true-counts.js';
 import { readTheLettersOnYourKeys } from './input/letters-on-your-keys.js';
+import { sendForThePainter } from './map/paint-while-the-towns-are-built.js';
 import { playToTheMoment } from './shot-mode/play-to-the-moment.js';
 import { TitlePage } from './title/title-page.js';
 import { openAgainWhenThePictureIsLost, sayWhyItCannotStart } from './title/when-it-cannot-start.js';
@@ -47,6 +48,7 @@ const TITLE = 'SCROLLAND: the world is a rolled-up map, look up and pick your ro
 
 /** Builds the land behind the title page, then lets the player in, or plays to a picture when one is asked for. */
 async function startTheGame() {
+  const painting = sendForThePainter();
   const query = new URLSearchParams(window.location.search);
   const shot = query.get('shot');
   const surface = document.getElementById('land');
@@ -57,7 +59,7 @@ async function startTheGame() {
   const stage = openTheStage(surface, { still: Boolean(shot) });
   stage.resize();
   openAgainWhenThePictureIsLost(surface);
-  const world = await buildTheWorld(stage, (text) => title.tell(text));
+  const world = await buildTheWorld(stage, (text) => title.tell(text), painting);
   const day = new TheDay(stage, world, new PrintedPage(screen, world));
   window.scrolland = { day, restage: (name, wishes) => playToTheMoment(day, name, wishes) };
   if (shot && shot !== 'title') {

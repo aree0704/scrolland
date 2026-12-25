@@ -72,6 +72,8 @@ export const MOMENTS = {
   cover({ day, wish, playOn, rideOn, letter, quiet }) {
     const { game } = day;
     game.post.inHand = 'miller';
+    // a minute and a half later the donkey cart is on its way up the lane too
+    day.time = wish('time', day.time + 99);
     Object.assign(day.look, { yaw: wish('yaw', -0.2), pitch: 0, aside: wish('aside', 1.5) });
     const [from, start] = [wish('a', 15), wish('l', 88)];
     Object.assign(game.rider, { around: from, along: start, height: groundHeight(from, start), heading: wish('face', 0.1), speed: 6 });
@@ -82,10 +84,10 @@ export const MOMENTS = {
     game.time = Math.max(game.time, 20);
     game.lamp.along = wish('lamp', game.lamp.along);
     // a wide view from low down, so that the road, the wall and the mill overhead are one sweep
-    const wide = { fov: 92, back: 5, lift: 1, tilt: day.camera.frame.tilt, pitch: 0.52 };
+    const wide = { fov: 92, back: 4.7, lift: 1, tilt: day.camera.frame.tilt, pitch: 0.52 };
     for (const [name, value] of Object.entries(wide)) day.camera.frame[name] = wish(name, value);
-    gooseBeside(day, { right: wish('gx', -6.4), ahead: wish('gz', 3.1), high: wish('gy', 2.5), heading: wish('gh', 1.15), up: 4, bank: wish('gb', 0.1) });
-    day.gooseHead = wish('ghead', 0.5);
+    gooseBeside(day, { right: wish('gx', -6), ahead: wish('gz', 2.7), high: wish('gy', 2.6), heading: wish('gh', 1), up: 4, bank: wish('gb', -0.2) });
+    day.gooseHead = wish('ghead', 0.2);
     lookUpTheWay(day.head, { rider: game.rider, letter: letter('miller'), goose: day.other.game.rider, look: { yaw: 0, pitch: 0 } }, 9);
     quiet();
   },
@@ -105,18 +107,18 @@ export const MOMENTS = {
     quiet();
   },
 
-  /** Evening, from the top of Helter Hill across the middle to the halt under the mill, wings out; the canal is full by now. */
-  leap({ day, wish, playOn, quiet }) {
+  /** Evening, from the top of the Needle across the middle to the boat-builder at the lock, wings out; the canal is full by now. */
+  leap({ day, wish, wishes, playOn, quiet }) {
     const { game } = day;
-    const mark = landmarkById.hill;
-    game.land.changes['canal-fills'] = 1;
-    game.post.delivered = ['miller'];
-    game.post.satchel = ['station-master', 'rope-maker'];
-    game.post.inHand = 'station-master';
+    const mark = landmarkById[wishes.mark ?? 'needle'];
+    game.land.changes['canal-fills'] = game.land.changes['the-avenue'] = 1;
+    game.post.delivered = ['miller', 'forester'];
+    game.post.satchel = ['boat-builder', 'rope-maker'];
+    game.post.inHand = 'boat-builder';
     game.choice = 'leap';
     // two of the lost balloons were caught on an earlier flight
     game.discovery.found.push('afloat-longspan', 'afloat-tierwick');
-    Object.assign(game.rider, { around: mark.top[0], along: mark.top[1] + 1, height: topHeight(mark), spring: wish('spring', 16.6 / 19), heading: wish('face', 0.3), speed: 0 });
+    Object.assign(game.rider, { around: mark.top[0], along: mark.top[1] + 1, height: topHeight(mark), spring: wish('spring', 16.6 / 19), heading: wish('face', -2.8), speed: 0 });
     day.camera.settle(game.rider, day.look);
     playOn(() => ({ ...idle(), leap: true }), null, 0.6);
     // the wings go out just before the middle, so that they are full where there is no weight
@@ -126,15 +128,16 @@ export const MOMENTS = {
       isTime ||= rider.height > early;
       return isTime && rider.wings > 0.9;
     }, 60);
-    game.lamp.along = wish('lamp', 905);
-    // seen along the tube, a little from the side and from below: the land lies all round, and the lamp goes down beside the wings
+    game.lamp.along = wish('lamp', 940);
+    // seen from ahead and a little from the side: the face, both wings, the land all round, and the bright end of the world behind
     playOn(() => {
-      day.look.yaw = wish('yaw', 0.25) - game.rider.heading;
-      return { ...idle(), turn: wish('turn', 0.3) };
+      day.look.yaw = wish('yaw', -0.2) - game.rider.heading;
+      return { ...idle(), turn: wish('turn', -0.3) };
     }, null, wish('wait', 0.5));
     const { frame } = day.camera;
-    const along = { fov: 88, back: 5, lift: -1.4, pitch: 0.12, aside: -1, yaw: wish('yaw', 0.25), tilt: 0 };
-    for (const [name, value] of Object.entries(along)) frame[name] = wish(name, value);
+    const ahead = { fov: 76, back: 3.7, lift: -0.7, pitch: 0.1, aside: 0.3, yaw: wish('yaw', -0.2), tilt: 0 };
+    for (const [name, value] of Object.entries(ahead)) frame[name] = wish(name, value);
+    lookUpTheWay(day.head, { rider: game.rider, letter: null, goose: day.other.game.rider, look: day.look }, 9);
     quiet();
   },
 
@@ -146,20 +149,22 @@ export const MOMENTS = {
     playOn(rideOn, () => day.distanceTo(door) < 34);
     playOn(({ rider }) => goStraightTo(rider, door, 5), () => game.post.delivered.includes('miller'), 30);
     for (const id of ['canal-fills', 'inkwell-lights']) game.land.changes[id] = 1;
-    game.post.inHand = wishes.hand ?? 'smoker';
+    game.post.inHand = wishes.hand ?? 'cider-maker';
     game.choice = wishes.choice ?? 'canal';
     // the lamp has gone to the far end of its wire and burns low
     game.lamp.along = wish('lamp', 1140);
-    const around = wish('a', 59);
+    const around = wish('a', 78);
     Object.assign(game.rider, { mode: 'punt', around, speed: 2, ride: { at: CANAL_LENGTH * (around / AROUND), length: Infinity, speed: 2 } });
-    day.look.yaw = wish('yaw', 0.42);
+    day.look.yaw = wish('yaw', 2.62);
     playOn(() => ({ ...idle(), push: 1 }), null, 1.2);
     day.glance = newGlance();
     game.changedPlace = null;
     const { frame } = day.camera;
-    const low = { fov: 92, back: 5.2, lift: 0.6, pitch: 0.48, aside: 2.2, tilt: 0 };
+    // seen from ahead of the bow: the face in the light of the lantern, and behind it the water that climbs the wall
+    const low = { fov: 74, back: 3.9, lift: 0.1, pitch: 0.25, aside: 1.2, tilt: 0 };
     for (const [name, value] of Object.entries(low)) frame[name] = wish(name, value);
-    frame.yaw = game.rider.heading + wish('yaw', 0.42);
+    frame.yaw = game.rider.heading + wish('yaw', 2.62);
+    lookUpTheWay(day.head, { rider: game.rider, letter: null, goose: day.other.game.rider, look: day.look }, 9);
     quiet();
   },
 };
