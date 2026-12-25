@@ -22,6 +22,7 @@ import { OtherCarrier } from '../people/goose-on-her-round.js';
 import { LetterCarrier } from '../people/letter-carrier.js';
 import { lookUpTheWay } from '../people/look-up-the-way.js';
 import { poseTheRider } from '../people/pose-the-rider.js';
+import { sizeOfThePiece, standOnTheOpenMap } from '../people/stand-on-the-open-map.js';
 import { roadById } from '../roads/road-curves.js';
 import { BeadsOfTheLeap } from '../routes/bead-the-leap.js';
 import { RedLine } from '../routes/draw-the-red-line.js';
@@ -201,11 +202,20 @@ export class TheDay {
 
     this.printTheNewRoads();
     lookUpTheWay(this.head, { rider, letter: bound, goose: this.other.game.rider, look: this.look }, seconds);
-    poseTheRider(this.hare, rider, { over: camera.lagOf(rider), time, seconds, headTurn: this.head.turn, headUp: this.head.up, wave: this.wave ?? 0 });
+    if (isOpen) standOnTheOpenMap(this.hare, rider, this.map.open, time);
+    else poseTheRider(this.hare, rider, { over: camera.lagOf(rider), time, seconds, headTurn: this.head.turn, headUp: this.head.up, wave: this.wave ?? 0, shows: this.head.shows, way: this.head.way });
     const other = this.other.game.rider;
     poseTheRider(this.goose, other, { around: nearCopy(other.around), time: time + 5, seconds, over: this.gooseOver ?? 0, headTurn: this.gooseHead ?? 0.3 });
     for (const one of [rider, other]) this.shadeTheGroundUnder(one, nearCopy(one.around));
-    stage.spots.done(!isOpen);
+    if (isOpen) {
+      // of all the spots only the one under the playing piece is left, as wide as it is
+      const wide = sizeOfThePiece(this.map.open) * 1.5;
+      stage.spots.begin();
+      stage.spots.under(rider.around, rider.along, rider.height + 5, { wide, strength: 0.8 });
+      // the reader's light throws its shadow up the sheet
+      stage.spots.under(rider.around + wide * 0.12, rider.along + wide * 0.85, rider.height + 12, { wide: wide * 1.5, long: wide * 2.3, strength: 0.6 });
+    }
+    stage.spots.done(true);
     this.hare.root.visible = isOpen || !isInTheHat(camera.room);
     this.goose.root.visible = !isOpen;
     this.gooseLetter.show(this.other.falling, rider, time, !isOpen);
@@ -220,7 +230,8 @@ export class TheDay {
 
     camera.place(rider, this.map.open, time, this.mapLook);
     drawThemLargerThanLife(world.marks, (place) => camera.view(place).metres);
-    stage.draw({ around: rider.around, along: rider.along, height: rider.height });
+    // the sharp shadows reach round the rider, or round the piece on the open map
+    stage.draw({ around: rider.around, along: rider.along, height: rider.height, half: isOpen ? 120 : undefined });
     this.page.update(game, camera, this.map.open, seconds, this.look.pitch);
     this.weight = weightAtHeight(rider.height);
   }

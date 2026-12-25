@@ -13,13 +13,13 @@ to the people who live there.
 - **Down is wherever you stand.** Weight is full on the ground and nothing in the middle of the tube. The far side is a long
   way round by road, or straight across: climb a landmark, leap, drift through the middle and come down on the other side.
 - **The map really is the world.** Press M and the whole land unrolls on to a table: the same hills, the same houses, the
-  same red line, and you still standing on it.
+  same red line, and you still standing on it, as tall as a landmark while the sheet opens.
 
-![Morning, by bicycle, a donkey cart ahead and the goose in the air beside you: the red line climbs the wall of the world and arrives at the Great Mill, 459 m over your head](screenshots/1-cover-the-road-goes-over-your-head.jpg)
+![Morning, by bicycle: the hare glances back over its shoulder and lifts the letter, the goose flies beside it, a donkey cart is ahead, and the red line climbs the wall of the world and arrives at the Great Mill, 459 m over your head](screenshots/1-cover-the-road-goes-over-your-head.jpg)
 
 | The map | Evening, by wing | Night, by punt |
 | --- | --- | --- |
-| ![The land unrolls on to a table, with you and the red line still on it](screenshots/2-the-world-unrolls-into-its-map.jpg) | ![The hare seen from ahead, wings open in the weightless middle, land on every side, the low lamp behind](screenshots/3-an-evening-leap-through-the-weightless-middle.jpg) | ![The hare poles a punt by lantern light while two magpies cheer on the bank, and the canal that a letter filled shines all the way up the wall of the world](screenshots/4-by-night-on-the-canal-a-letter-filled.jpg) |
+| ![The land unrolls on to a table; the hare stands on it like a playing piece, letter in hand, where the red line begins](screenshots/2-the-world-unrolls-into-its-map.jpg) | ![The hare seen from ahead, wings open in the weightless middle, land on every side, the low lamp behind](screenshots/3-an-evening-leap-through-the-weightless-middle.jpg) | ![The hare poles a punt by lantern light while two magpies cheer on the bank, and the canal that a letter filled shines all the way up the wall of the world](screenshots/4-by-night-on-the-canal-a-letter-filled.jpg) |
 | M unrolls the world: the same hills, the same red line. | Where nothing weighs anything you fly across to the other side. | The canal was dry. Now it goes all the way round. |
 
 ## Play
@@ -36,7 +36,7 @@ Then open http://localhost:8080. Everything is in this folder; nothing is loaded
 | A D | steer, bank |
 | Space | hold and let go to leap (the wound spring decides how high); in the air it opens and shuts the wings |
 | M | unroll the world; click a place to plant your own flag there or a door to take its letter in hand, drag to move the map, wheel to come nearer, Q and 1 to 4 to plan the next road on it |
-| V, mouse | look up, look about |
+| V, mouse | look up (the hare looks back at you and holds the letter towards the road overhead), look about |
 | E | climb a ladder, take the punt, the trolley or the rope, collect letters, buy at a market; in the air let the letter fall to its door |
 | F | on or off the bicycle |
 | 1 to 4 | pick your road among the ways on offer |
@@ -45,7 +45,9 @@ Then open http://localhost:8080. Everything is in this folder; nothing is loaded
 You are a letter carrier, a hare with a red bicycle that unfolds canvas wings. Four letters are in the satchel on the first
 morning. For the one in your hand the page shows every honest way with its real cost, worked out from the land, the
 changes so far, your load and your gear: by road, across (and how much height that needs), by canal, by rail, by rope. All of
-them are priced in the same coin, the time to the door, and what beats the road wears the colours of the clock. A fuller
+them are priced in the same coin, the time to the door, and what beats the road wears the colours of the clock. Under each way
+stands what it brings or costs you: extra stamps for being early, three for the first climb of a landmark, or no stamps for
+speed because the clock will have run out. A fuller
 satchel pays better, but you pedal slower and need more height to cross. Across is offered only from a landmark that really
 has the door on its far side, the red line runs right to the foot of its ladder, and climbing winds the spring for the leap.
 

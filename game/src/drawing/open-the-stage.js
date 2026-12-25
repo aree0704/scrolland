@@ -47,6 +47,7 @@ export function openTheStage(canvas, { still = false } = {}) {
     shared.uMid.value = middle;
     shared.uSheetHalf.value = roll > 0.9995 ? 1e6 : AROUND / 2;
     shared.uAirThick.value = AIR * Math.pow(roll, 3);
+    shared.uFarEnd.value = roll;
     shared.uLampReach.value = REACH + open * 9000;
   };
 

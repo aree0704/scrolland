@@ -25,11 +25,14 @@ export const aheadOfTheRoad = (post, letterId = post.inHand) => {
   return clock ? clock.par - clock.spent : null;
 };
 
+/** The extra stamps for so many seconds saved. */
+export const extraFor = (seconds) => (Math.floor(seconds) > 0 ? Math.min(MOST_EXTRA, 1 + Math.floor(Math.floor(seconds) / SECONDS_A_STAMP)) : 0);
+
 /** The extra stamps for a letter that came by a better way than the road. */
 export function payForABetterWay(post, letterId) {
   const saved = Math.floor(aheadOfTheRoad(post, letterId) ?? 0);
   if (saved <= 0) return { saved: 0, extra: 0 };
-  const extra = Math.min(MOST_EXTRA, 1 + Math.floor(saved / SECONDS_A_STAMP));
+  const extra = extraFor(saved);
   post.stamps += extra;
   post.secondsSaved = (post.secondsSaved ?? 0) + saved;
   return { saved, extra };

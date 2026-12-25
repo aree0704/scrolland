@@ -1,5 +1,6 @@
 // The ways to the next address, bottom right: each with its metres and its price; the chosen one is the red line on the land.
 import { aheadOfTheRoad } from '../rules/beat-the-road-and-be-paid-for-it.js';
+import { priceOfTheWay } from '../rules/every-road-has-its-price.js';
 import { metres, part, show, write } from './printed-parts.js';
 
 const MOST = 4;
@@ -11,7 +12,7 @@ export class TheWaysAndTheirCost {
     this.clock = part(this.head, 'clock', 'span');
     this.rows = Array.from({ length: MOST }, () => {
       const row = part(this.plate, 'way');
-      return { row, n: part(row, 'n'), name: part(row, 'name slab'), metres: part(row, 'metres slab'), cost: part(row, 'cost'), time: part(row, 'time') };
+      return { row, n: part(row, 'n'), name: part(row, 'name slab'), metres: part(row, 'metres slab'), cost: part(row, 'cost'), time: part(row, 'time'), price: part(row, 'price') };
     });
   }
 
@@ -25,7 +26,7 @@ export class TheWaysAndTheirCost {
     const left = game.flag ? null : aheadOfTheRoad(game.post);
     show(this.clock, left !== null && left > 0);
     if (left > 0) write(this.clock, `BEAT IT: ${clockTime(left)}`);
-    this.rows.forEach(({ row, n, name, metres: far, cost, time }, i) => {
+    this.rows.forEach(({ row, n, name, metres: far, cost, time, price }, i) => {
       const option = list[i];
       show(row, Boolean(option));
       if (!option) return;
@@ -43,6 +44,11 @@ export class TheWaysAndTheirCost {
       show(time, Boolean(option.open && option.seconds));
       if (option.seconds) write(time, clockTime(option.seconds));
       time.classList.toggle('beats', Boolean(option.beatsTheRoad));
+      // with three or four ways to weigh there is no room for more than their numbers
+      const brings = open.length < 3 ? priceOfTheWay(option, { secondsLeft: left, climbed: game.discovery.climbed }) : null;
+      show(price, Boolean(brings));
+      if (brings) write(price, brings.words);
+      price.classList.toggle('gain', Boolean(brings?.isGain));
     });
   }
 

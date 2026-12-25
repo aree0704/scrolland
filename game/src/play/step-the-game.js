@@ -4,6 +4,7 @@ import { changeTheMap, growTheChanges } from '../rules/a-delivery-changes-the-ma
 import { noteTheClimb } from '../rules/a-landmark-in-every-view.js';
 import { runTheClock } from '../rules/beat-the-road-and-be-paid-for-it.js';
 import { mountOrDismount } from '../rules/change-how-you-travel.js';
+import { FIRST_CLIMB } from '../rules/every-road-has-its-price.js';
 import { everyoneWritesBack } from '../rules/everyone-writes-back.js';
 import { pickUpAFind } from '../rules/figures-only-seen-from-overhead.js';
 import { noticeTrouble, setBackOnTheRoad } from '../rules/never-lost-never-stuck.js';
@@ -95,7 +96,7 @@ function noticeWhatIsThere({ rider, discovery, land, time }, tell) {
   }
   const mark = noteTheClimb(discovery, LANDMARKS, rider, (m) => flat(m, rider));
   if (mark) {
-    stamps += 3;
+    stamps += FIRST_CLIMB;
     tell({ kind: 'climb-noted', mark });
   }
   if (nothingIsLeftToNotice(discovery, { read: FIGURES.length, found: FINDS.length, climbed: LANDMARKS.length }) && changeTheMap(land, OWN_STAMP.id)) tell({ kind: 'printed', change: OWN_STAMP });

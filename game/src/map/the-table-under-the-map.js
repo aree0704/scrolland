@@ -38,7 +38,7 @@ function shadowOfTheSheet() {
   canvas.width = canvas.height = 256;
   const pen = canvas.getContext('2d');
   pen.filter = 'blur(12px)';
-  pen.fillStyle = 'rgba(10,6,4,0.75)';
+  pen.fillStyle = 'rgba(10,6,4,0.94)';
   pen.fillRect(40, 40, 176, 176);
   return new THREE.CanvasTexture(canvas);
 }

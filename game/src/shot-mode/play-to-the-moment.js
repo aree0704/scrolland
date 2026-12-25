@@ -12,7 +12,7 @@ export function playToTheMoment(day, name, wishes = {}) {
   // the seed sets the clock of everything that moves by itself: carts, geese, sails and walkers
   day.time = Number(wishes.time ?? 130 + (Number(wishes.seed ?? 1) - 1) * 37);
   day.page.hookLeft = 1e9;
-  Object.assign(day.look, { yaw: 0, pitch: 0 });
+  Object.assign(day.look, { yaw: 0, pitch: 0, asked: false });
   const tools = {
     day, wishes,
     wish: (key, usual) => (wishes[key] === undefined ? usual : Number(wishes[key])),

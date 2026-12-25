@@ -34,7 +34,9 @@ export const hareHead = () => shape((kit) => {
     for (const y of [-0.08, -0.12, -0.16]) kit.bar([side * 0.13, y, -0.44], [side * 0.4, y + (y + 0.12) * 1.2, -0.42], 0.006, { paint: '#8a7558', sides: 4 });
   }
   kit.ball(0.055, { at: [0, -0.03, -0.505], scale: [1.25, 0.8, 0.7], paint: '#e07a6c' });
-  kit.box(0.1, 0.09, 0.03, { at: [0, -0.215, -0.46], paint: '#ffffff', centred: true });
+  // it smiles: the open mouth lies below the muzzle, behind the two teeth
+  kit.ball(0.1, { at: [0, -0.215, -0.4], scale: [1.35, 0.72, 0.72], paint: '#8e3230', sides: 14 });
+  kit.box(0.1, 0.085, 0.03, { at: [0, -0.212, -0.475], paint: '#ffffff', centred: true });
   kit.ball(0.12, { at: [0, -0.27, -0.2], scale: [1.4, 0.8, 1.2], paint: '#fffaf0' });
   postalCap(kit, [0, 0.2, 0.02], 0.31, '#24406e', '#d9281e');
 });

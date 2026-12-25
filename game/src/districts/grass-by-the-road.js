@@ -13,13 +13,16 @@ const CELL = 1.5;
 const REACH = 46;
 const MOST = { tuft: 1500, flower: 420, stone: 160 };
 
+/** Blades are dark at the root and lit at the tip: fresh, dry and shaded ones in every tuft. */
+const TIPS = ['#ffffff', '#fff2a6', '#b9d3a0'];
+
 const SHAPES = {
   tuft: () => shape((kit) => {
     for (let n = 0; n < 7; n++) {
       const turn = n * 2.4;
       const lean = 0.18 + (n % 3) * 0.12;
       const high = 0.34 + (n % 4) * 0.09;
-      kit.slabFace([[Math.cos(turn) * 0.1 - 0.05, 0, Math.sin(turn) * 0.1], [Math.cos(turn) * 0.1 + 0.05, 0, Math.sin(turn) * 0.1], [Math.cos(turn) * lean, high, Math.sin(turn) * lean]], [0, 0.3, 1], { paint: '#8c9a72', top: '#ffffff' });
+      kit.slabFace([[Math.cos(turn) * 0.1 - 0.05, 0, Math.sin(turn) * 0.1], [Math.cos(turn) * 0.1 + 0.05, 0, Math.sin(turn) * 0.1], [Math.cos(turn) * lean, high, Math.sin(turn) * lean]], [0, 0.3, 1], { paint: '#56683f', top: TIPS[n % TIPS.length] });
     }
   }),
   flower: () => shape((kit) => {

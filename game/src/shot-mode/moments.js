@@ -84,11 +84,13 @@ export const MOMENTS = {
     game.time = Math.max(game.time, 20);
     game.lamp.along = wish('lamp', game.lamp.along);
     // a wide view from low down, so that the road, the wall and the mill overhead are one sweep
-    const wide = { fov: 92, back: 4.7, lift: 1, tilt: day.camera.frame.tilt, pitch: 0.52 };
+    const wide = { fov: 92, back: 4.25, lift: 1, tilt: day.camera.frame.tilt, pitch: 0.52 };
     for (const [name, value] of Object.entries(wide)) day.camera.frame[name] = wish(name, value);
     gooseBeside(day, { right: wish('gx', -6), ahead: wish('gz', 2.7), high: wish('gy', 2.6), heading: wish('gh', 1), up: 4, bank: wish('gb', -0.2) });
-    day.gooseHead = wish('ghead', 0.2);
-    lookUpTheWay(day.head, { rider: game.rider, letter: letter('miller'), goose: day.other.game.rider, look: { yaw: 0, pitch: 0 } }, 9);
+    day.gooseHead = wish('ghead', 0.55);
+    // V has just been pressed: the hare glances back and lifts the letter towards the road overhead
+    day.look.asked = wish('asked', 1) > 0;
+    lookUpTheWay(day.head, { rider: game.rider, letter: letter('miller'), goose: day.other.game.rider, look: day.look }, 9);
     quiet();
   },
 
@@ -161,7 +163,7 @@ export const MOMENTS = {
     game.changedPlace = null;
     const { frame } = day.camera;
     // seen from ahead of the bow: the face in the light of the lantern, and behind it the water that climbs the wall
-    const low = { fov: 74, back: 3.9, lift: 0.1, pitch: 0.25, aside: 1.2, tilt: 0 };
+    const low = { fov: 74, back: 4.5, lift: 0.1, pitch: 0.15, aside: 1.2, tilt: 0 };
     for (const [name, value] of Object.entries(low)) frame[name] = wish(name, value);
     frame.yaw = game.rider.heading + wish('yaw', 2.62);
     lookUpTheWay(day.head, { rider: game.rider, letter: null, goose: day.other.game.rider, look: day.look }, 9);

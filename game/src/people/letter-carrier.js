@@ -15,6 +15,7 @@ const spot = { x: 0, y: 0, z: 0 };
 const from = new THREE.Vector3();
 const to = new THREE.Vector3();
 const knee = new THREE.Vector3();
+const lifted = new THREE.Vector3();
 const upright = new THREE.Vector3(0, 1, 0);
 
 const coat = (look, buttons) => shape((kit) => {
@@ -110,6 +111,17 @@ export class LetterCarrier {
     }));
     this.tilt.add(this.pole);
 
+    // the letter in hand, larger than life like everything that has to be read from afar; sealed on both sides
+    this.letter = mesh(shape((kit) => {
+      kit.box(0.54, 0.36, 0.025, { paint: '#f3c765', centred: true });
+      for (const face of [-1, 1]) {
+        for (const x of [-0.25, 0.25]) kit.bar([x, 0.16, face * 0.016], [0, -0.03, face * 0.016], 0.014, { paint: '#96642c', square: true });
+        kit.ball(0.058, { at: [0, -0.03, face * 0.018], scale: [1, 1, 0.4], paint: '#e0261c', sides: 12 });
+      }
+    }), landPaint({ ...common, glow: 0.4, glowColor: '#fff3dc', defines: { SOFT: 1, RIM: '0.3' } }));
+    this.letter.visible = false;
+    this.tilt.add(this.letter);
+
     this.wings = [-1, 1].map((side) => new CanvasWing(side, sheet, plain('#8a5a34'), look.panels));
     this.wingRoot = new THREE.Group();
     this.wingRoot.position.set(0, 1.62, 0.5);
@@ -142,7 +154,7 @@ export class LetterCarrier {
    * wave, seconds }. Ears lie back with speed and float when the weight is gone.
    */
   pose(feel) {
-    const { riding = true, speed = 0, weight = 1, steer = 0, lean = 0, crouch = 0, wings = 0, lift = 0, headTurn = 0, headUp = 0, step = 0, time = 0, wave = 0, seconds = 0, tumble = 0, poling = null } = feel;
+    const { riding = true, speed = 0, weight = 1, steer = 0, lean = 0, crouch = 0, wings = 0, lift = 0, headTurn = 0, headUp = 0, step = 0, time = 0, wave = 0, seconds = 0, tumble = 0, poling = null, shows = 0, way = 0 } = feel;
     const { ride } = this;
     ride.roll += (speed * seconds) / BIKE.wheel;
     ride.crank += (feel.pedalling ?? 0) * seconds;
@@ -163,10 +175,13 @@ export class LetterCarrier {
     this.body.position.set(0, seatY, seatZ);
     // whoever pushes a punt stands turned to the side where the pole goes in; the head still looks ahead
     const isPoling = poling !== null;
-    const twist = isPoling ? 0.75 : 0;
+    // and whoever glances back turns the shoulders as well as the neck
+    const twist = isPoling ? 0.75 : Math.sign(headTurn) * 0.5 * shows;
     this.body.rotation.set(bow, -twist, Math.sin(ride.crank) * 0.03 * (riding ? 1 : 0));
     this.neck.position.set(0, 1.06 + breath, -0.05);
-    this.neck.rotation.set(-bow + headUp, twist - headTurn, 0, 'YXZ');
+    // the neck makes good for the bowed back, whichever way the face is turned
+    const onNeck = twist - headTurn;
+    this.neck.rotation.set(-bow * Math.cos(onNeck) + headUp, onNeck, -bow * Math.sin(onNeck), 'YXZ');
     this.pole.visible = isPoling;
     const push = 0.24 + Math.sin(poling ?? 0) * 0.2;
     if (isPoling) {
@@ -208,13 +223,27 @@ export class LetterCarrier {
       else if (wave > 0 && side > 0) to.set(0.62 + Math.sin(time * 7) * 0.14 * wave, seatY + 1.22, seatZ - 0.25);
       else if (riding) to.set(side * 0.42 * Math.cos(steer) + 0.1 * steer, 1.17 + side * steer * 0.02, -0.3 - side * steer * 0.3);
       else to.set(side * (0.36 + float * 0.3), seatY + 0.2 + float * 0.5, seatZ - 0.05 + Math.sin(step + (side > 0 ? Math.PI : 0)) * Math.min(0.3, speed * 0.06));
+      if (shows > 0 && side === (headTurn < 0 ? -1 : 1)) this.liftTheLetter(shows, way, time);
       this.bend(from, to, 0.34, 0.34, side * 0.5, 1, arm.upper, arm.lower, arm.joint);
       arm.hand.position.copy(to);
     }
+    this.letter.visible = shows > 0.3;
     const flap = lift;
     this.wings.forEach((wing) => wing.shape(wings, flap, Math.min(1, speed / 16), time));
     this.wingRoot.rotation.x = -0.06;
     this.trail(seatY, seatZ, bow, speed, weight, time);
+  }
+
+  /** Raises the hand from where it was towards the road overhead, with the letter in it. from: the shoulder, to: the hand. */
+  liftTheLetter(shows, way, time) {
+    // held well out to the side: the arm must not hide the face
+    const high = 0.5 + Math.sin(time * 3.4) * 0.05;
+    const reach = 0.67;
+    lifted.set(Math.sin(way) * Math.cos(high), Math.sin(high), -Math.cos(way) * Math.cos(high)).multiplyScalar(reach).add(from);
+    to.lerp(lifted, shows);
+    this.letter.position.copy(to).add(knee.set(Math.sin(way) * 0.1, 0.17, -0.06));
+    this.letter.rotation.set(-0.12, 0.3, -0.24 + Math.sin(time * 3.4) * 0.08, 'YXZ');
+    this.letter.scale.setScalar(Math.min(1, shows * 1.2));
   }
 
   /** Two bones between two points, the joint pushed out sideways and along z. */

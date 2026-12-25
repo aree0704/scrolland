@@ -6,6 +6,7 @@ import { THINGS_TO_TELL } from '../discovery/what-people-know.js';
 import { answersCarried } from '../rules/everyone-writes-back.js';
 import { GEAR } from '../rules/stamps-buy-better-gear.js';
 import { LETTERS } from '../letters/letter-list.js';
+import { sizeOfThePiece } from '../people/stand-on-the-open-map.js';
 import { COUNTERS } from '../travel/things-to-use.js';
 import { part, show, write } from './printed-parts.js';
 
@@ -63,10 +64,16 @@ export class LegendOfTheOpenMap {
     const used = new Set();
     const rem = Math.min(window.innerWidth * 0.0125, window.innerHeight * 0.02);
     const taken = [];
+    // nothing is printed across the piece that stands where you are
+    const feet = camera.view(game.rider);
+    const crown = camera.view(game.rider, sizeOfThePiece(open) * 2.6);
+    const tallPiece = feet.y - crown.y;
+    const isOnThePiece = ({ x, y }) => !isFlat && y < feet.y + 8 && y > crown.y && x > feet.x - tallPiece * 0.55 && x < feet.x + tallPiece * 0.34;
     const put = (element, place, high = 3) => {
       const seen = camera.view(place, high);
-      show(element, seen.shown);
-      if (!seen.shown) return;
+      const isSeen = seen.shown && (element === this.you || !isOnThePiece(seen));
+      show(element, isSeen);
+      if (!isSeen) return;
       if (element.classList.contains('dot')) {
         element.style.cssText = `left:${seen.x.toFixed(1)}px;top:${seen.y.toFixed(1)}px`;
         return;
@@ -87,6 +94,11 @@ export class LegendOfTheOpenMap {
         const other = taken.find((one) => Math.abs(one.x - seen.x) < one.half + half && y - tall < one.y && y > one.y - one.tall);
         if (!other) break;
         stem = seen.y - (other.y - other.tall) + 0.25 * rem;
+      }
+      // the piece stands on its own place: while it is large its plate lies at its feet
+      if (!isFlat && element === this.you) {
+        element.style.cssText = `left:${seen.x.toFixed(1)}px;top:${(seen.y + tall * 1.08).toFixed(1)}px;--stem:0px`;
+        return;
       }
       taken.push({ x: seen.x, y: seen.y - stem, half, tall });
       element.style.cssText = `left:${seen.x.toFixed(1)}px;top:${(seen.y - stem).toFixed(1)}px;--stem:${stem.toFixed(1)}px`;

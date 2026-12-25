@@ -20,6 +20,8 @@ export const shared = {
   uLampReach: { value: 760 },
   // 1 when the lamp burns low at the far end: golden near it, and a true night where it does not reach
   uEvening: { value: 0 },
+  // how much of the bright far end shines on whoever stands before it; on the open map there is none
+  uFarEnd: { value: 1 },
   uShadeWide: { value: blank },
   uShadeNear: { value: blank },
   uNearWindow: { value: new THREE.Vector4(0, 0, 70, 1) },
@@ -120,7 +122,7 @@ void main() {
 const FRAGMENT = /* glsl */ `
 uniform vec3 uSun, uSunColor, uSkyColor, uBounce, uAir, uPaint, uPrintInk, uGlowColor;
 uniform float uMid, uSheetHalf;
-uniform float uTime, uAirThick, uLamp, uLampReach, uEvening, uShadeOn, uPrintStrength, uGloss, uGlow, uTownLights, uClear, uFill;
+uniform float uTime, uAirThick, uLamp, uLampReach, uEvening, uShadeOn, uPrintStrength, uGloss, uGlow, uTownLights, uClear, uFill, uFarEnd;
 uniform sampler2D uShadeWide, uShadeNear, uPrint, uGrain; uniform vec4 uNearWindow, uRider, uLantern; uniform vec2 uTownLit, uPrintBound;
 #ifdef LAND
 uniform sampler2D uLandPaint;
@@ -138,6 +140,12 @@ vec4 bunch(vec3 p, out float own) {
   }
   return vec4(bulge, sqrt(second) - sqrt(first));
 }
+#endif
+#define RIM_SIDES 1.
+#if defined(LEAFY) || defined(TINY)
+#define NEAR_INK .86
+#else
+#define NEAR_INK .62
 #endif
 const vec2 SIZE = vec2(${AROUND.toFixed(1)}, ${ALONG.toFixed(1)});
 float shadeTap(sampler2D map, vec2 uv, float h, float size) {
@@ -186,13 +194,16 @@ void main() {
       // each layer has its own tone, a pale lip above and a dark gap below
       float tone = .84 + .3 * fract(floor(rise) * .618) + .16 * smoothstep(.72, .95, part) - .34 * smoothstep(.14, .02, part);
       vec3 rock = texture2D(uLandPaint, here / SIZE, 4.5).rgb * mix(vec3(.9, .74, .64), vec3(1.), smoothstep(.55, .95, tone)) * tone * (.92 + crumbs.r * .16);
-      land = mix(land, rock, steep * exp(-away * .0025));
+      land = mix(land, rock, steep * exp(-away * .0055));
     }
     paint *= land;
     vec3 g1 = texture2D(uGrain, here * .43).rgb, g2 = texture2D(uGrain, here * .061).rgb;
     float close = exp(-away * .018), middle = exp(-away * .0035);
     paint *= 1. + (g1.r - .5) * .55 * close + (g2.g - .5) * .3 * middle;
     n = normalize(n + vec3(g1.g - .5, 0., g1.b - .5) * .5 * close);
+    // near by a meadow is not one green: cool hollows, fresh middle, dry sunlit tops
+    float patch_ = texture2D(uGrain, here * .027 + .3).r * .6 + g2.b * .4, meadow = close * (1. - steep);
+    paint *= mix(vec3(1.), mix(vec3(.72, .84, .86), vec3(1.22, 1.1, .78), smoothstep(.36, .64, patch_)), meadow * .85);
   #endif
   #ifdef GRAINY
     vec3 g = texture2D(uGrain, vec2(vFlat.x + vFlat.y * .7, vFlat.y - vFlat.z) * .21).rgb;
@@ -250,12 +261,20 @@ void main() {
   float up = n.y * .5 + .5;
   // in the dark a cool light still comes from the far bright end, enough to tell a wall from a roof
   vec3 light = face * shade * mix(vec3(.3, .42, .66) * (1. - .56 * uEvening), uSunColor, day) + mix(uBounce, uSkyColor, up) * mix(vec3(.27, .36, .55) * (1. - .2 * uEvening), vec3(1.), day);
+  #ifdef ACTOR
+    // over the open map there is the light of the reader's own room: it falls on the face of the piece
+    light = mix(light, light * .8 + vec3(.98, .93, .84) * clamp(n.z * .55 + n.x * -.2 + .4, 0., 1.), 1. - uFarEnd);
+  #endif
   float ct = cos(vTurn), st = sin(vTurn);
   // whoever travels by night carries a lantern: a warm round of light goes along with them, strongest on what is turned to it
   vec3 beam = uLantern.xyz - vBent; float carried = length(beam);
   float facing = clamp(dot(n, vec3(ct * beam.x + st * beam.y, -st * beam.x + ct * beam.y, beam.z)) / max(carried, .01) * .62 + .42, 0., 1.);
   light += uRider.w * (1. - day) * uTownLights * (vec3(1., .72, .46) * (.62 / (1. + carried * carried * .011)) + vec3(1., .6, .3) * (.86 * uLantern.w * facing / (1. + carried * carried * .045)));
   vec3 color = paint * light;
+  #ifdef LAND
+    // on the open map the hills are shaded as printers shade them: light from the upper left, whatever the hour
+    color *= mix(1., clamp(1. + n.x * -1.25 - n.z * 1.05, .42, 1.5), 1. - uFarEnd);
+  #endif
   #ifdef WATER
     // by night the water keeps the light of the far bright end: a silver ribbon, broken by ripples, with a warm streak below each lantern
     float dark = 1. - day; vec3 w3 = texture2D(uGrain, vec2(here.x * .16 + t * .03, here.y * .16 - t * .02)).rgb;
@@ -281,6 +300,10 @@ void main() {
   }
   #ifdef RIM
     float edge = pow(turnedAway, 3.); color += (uSkyColor * .5 + paint * .8) * edge * RIM * (.35 + .65 * day);
+    // a figure has a warm side to the lamp and a cool one away from it, is darker towards the ground, and the bright far end draws a line of light round it
+    float toLamp = clamp(dot(n, normalize(vec3(uSun.x, .25, uSun.z))) * .5 + .5, 0., 1.);
+    color *= mix(vec3(1.), mix(vec3(.88, .97, 1.18), vec3(1.12, 1.03, .88), toLamp) * mix(.84, 1.07, up), day * RIM_SIDES * uFarEnd);
+    color += vec3(1., .95, .82) * pow(turnedAway, 2.2) * smoothstep(-.1, .75, -n.z + n.y * .35) * RIM * day * 1.1 * uFarEnd;
   #endif
   // windows are lit after dark; Inkwell and the far margins stay black until their letters arrive
   float inInk = (1. - smoothstep(150., 190., abs(here.x - 150.))) * smoothstep(800., 850., here.y) * (1. - smoothstep(1110., 1160., here.y)); float inMargin = smoothstep(1190., 1225., here.y);
@@ -288,7 +311,7 @@ void main() {
   color += uGlowColor * paint * uGlow + vec3(1., .72, .32) * vGlow * evening * 2.6 * lit;
   #ifndef ACTOR
     // the ground at your feet is printed in the strongest ink
-    float close_ = smoothstep(190., 12., away) * uAirThick * 455.; float grey = dot(color, vec3(.3, .59, .11)); color = mix(color, max(mix(vec3(grey), color, 1.06), 0.) * .62, close_);
+    float close_ = smoothstep(190., 12., away) * uAirThick * 455.; float grey = dot(color, vec3(.3, .59, .11)); color = mix(color, max(mix(vec3(grey), color, 1.06), 0.) * NEAR_INK, close_);
   #endif
   // clear close by, then quickly paler: the road, the walls, the land overhead and the far end are four steps of brightness
   float fog = 1. - exp(-pow(away * uAirThick, 2.2));
