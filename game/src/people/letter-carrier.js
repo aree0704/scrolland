@@ -186,7 +186,8 @@ export class LetterCarrier {
     const push = 0.24 + Math.sin(poling ?? 0) * 0.2;
     if (isPoling) {
       this.pole.position.set(0.47, 1.1, -0.2 + Math.tan(push) * 0.3);
-      this.pole.rotation.set(-push, 0, 0);
+      // held a little outwards, clear of the face and the ears
+      this.pole.rotation.set(-push, 0, -0.4);
     }
     const blown = Math.min(0.62, speed * 0.04);
     this.ears.forEach(({ low, high, side }, n) => {

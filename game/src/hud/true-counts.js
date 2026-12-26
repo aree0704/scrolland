@@ -29,9 +29,9 @@ export const countsInWords = () => trueCounts().map(([n, words]) => `${n} ${word
 /** The same counts in the fewest words, for the name of the page. */
 export const countsInShort = () => [[LETTER_COUNT, 'letters'], [ENDINGS, 'endings'], [LANDMARKS.length, 'landmarks'], [provenLeaps, 'leaps'], [WAYS_TO_TRAVEL.length, 'ways to travel']].map(([n, words]) => `${n} ${words}`).join(', ');
 
-/** The six that matter while you ride, in the words that fit. */
+/** The four that matter while you ride, in the words that fit. */
 const onTheFoot = () => [
-  [LETTER_COUNT, 'LETTERS'], [WAYS, 'WAYS TO OPEN, 1 LOST FOR EACH'], [ENDINGS, 'ENDINGS'], [LANDMARKS.length, 'LANDMARKS'], [provenLeaps, 'PROVEN LEAPS'], [WAYS_TO_TRAVEL.length, 'WAYS TO TRAVEL'],
+  [LETTER_COUNT, 'LETTERS'], [WAYS, 'OPEN ONE WAY AND CLOSE ANOTHER'], [ENDINGS, 'ENDINGS'], [WAYS_TO_TRAVEL.length, 'WAYS TO TRAVEL'],
 ];
 
 export function printTheCounts(page) {

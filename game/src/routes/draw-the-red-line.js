@@ -9,7 +9,7 @@ const GAP = 4.5;
 /** One line on the land that can be laid again whenever the way changes. */
 export class RedLine {
   /** isPrintedOver: like a route on a map it is drawn over whatever stands before it. */
-  constructor(scene, { color = '#e0241b', half = 0.85, widen = 1 / 62, glow = 0.42, isPrintedOver = false } = {}) {
+  constructor(scene, { color = '#e0241b', half = 0.85, widen = 1 / 50, glow = 0.42, isPrintedOver = false } = {}) {
     this.half = half;
     this.paint = landPaint({ color, glow, clear: 0.62, defines: { WIDEN: widen.toFixed(5) }, side: THREE.DoubleSide, lift: 6 });
     if (isPrintedOver) Object.assign(this.paint, { transparent: true, depthTest: false, depthWrite: false });

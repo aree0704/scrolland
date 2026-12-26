@@ -23,7 +23,7 @@ try {
   await browser.evaluate(`document.write(${JSON.stringify(page)}); Promise.all([...document.images].map((i) => i.decode()))`);
   let quality = 72;
   let image = await browser.picture({ quality });
-  while (image.length > 88000 && quality > 30) image = await browser.picture({ quality: (quality -= 6) });
+  while (image.length > 79000 && quality > 30) image = await browser.picture({ quality: (quality -= 6) });
   mkdirSync(join(here, '.work/look'), { recursive: true });
   writeFileSync(join(here, '.work/look', `${name}.jpg`), image);
   console.log(`.work/look/${name}.jpg ${image.length} bytes at quality ${quality}`);

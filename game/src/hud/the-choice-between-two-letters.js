@@ -8,6 +8,8 @@ import { metres, part, show, write } from './printed-parts.js';
 
 /** So many letters of a name fit beside its metres. */
 const AT_FULL_SIZE = 10;
+/** So many seconds before the goose takes one of the two, the page begins to count them. */
+const HURRY = 180;
 const clock = (seconds) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 
 export class TheChoiceBetweenTwoLetters {
@@ -20,7 +22,7 @@ export class TheChoiceBetweenTwoLetters {
       const card = part(this.plate, `card ${kind}`);
       const bar = part(card, 'bar');
       return {
-        mark: part(bar, 'mark', 'kbd'), name: part(bar, 'name slab', 'span'), far: part(bar, 'far slab', 'span'), time: part(bar, 'time', 'span'),
+        mark: part(bar, 'mark', 'kbd'), name: part(bar, 'name slab', 'span'), far: part(bar, 'far slab', 'span'),
         opens: part(part(card, 'opens', 'div', 'OPENS '), '', 'b'), closes: part(part(card, 'closes', 'div', 'CLOSES FOR GOOD '), '', 'b'),
       };
     });
@@ -33,6 +35,8 @@ export class TheChoiceBetweenTwoLetters {
     const isShown = Boolean(choice && game.rival) && !isMapOpen;
     show(this.plate, isShown);
     if (!isShown) return false;
+    // there is no hurry before the last minutes, and until then no clock
+    show(this.goose, choice.left < HURRY);
     write(this.goose, `GOOSE TAKES ONE: ${clock(choice.left)}`);
     const { inHand, satchel } = game.post;
     const taken = game.options.find(({ kind }) => kind === game.route?.kind);
@@ -49,7 +53,6 @@ export class TheChoiceBetweenTwoLetters {
       write(card.name, name);
       card.name.style.setProperty('--fit', Math.min(1, AT_FULL_SIZE / name.length).toFixed(2));
       write(card.far, way?.metres ? metres(way.metres) : '');
-      write(card.time, way?.seconds ? clock(way.seconds) : '');
       write(card.opens, opens);
       write(card.closes, closes);
     });

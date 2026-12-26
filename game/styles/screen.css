@@ -65,7 +65,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #cfe3ea; }
 .ways .way.coming .n { border-color: #fff; }
 
 /* two letters that exclude each other: a card in the colour of each line, what opens in green, what closes for good in red */
-.choice { right: 1rem; bottom: 3rem; width: 25.4rem; padding: .42rem .5rem .5rem; }
+.choice { left: 1rem; bottom: 3rem; width: 25.4rem; padding: .42rem .5rem .5rem; }
 .choice .head { display: flex; justify-content: space-between; align-items: center; margin: 0 0 .34rem .1rem; font-size: 1.36rem; line-height: 1; white-space: nowrap; }
 .choice .goose { background: var(--ink); color: #ffd24a; font-weight: 700; font-size: 1.1rem; padding: .12rem .45rem .2rem; }
 .choice .card { border: .16rem solid var(--teal); padding: 0 0 .26rem; background: #fffdf6; }
@@ -73,19 +73,22 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #cfe3ea; }
 .choice .bar { display: grid; grid-template-columns: auto 1fr auto auto; column-gap: .55rem; align-items: center; background: var(--teal); color: #fff; padding: .2rem .5rem .28rem; }
 .choice .mine .bar { background: var(--red); }
 .choice .mark { font: 400 1.15rem/1 "Alfa Slab One", serif; background: #ffd24a; color: var(--ink); min-width: 1.1rem; text-align: center; padding: .1rem .2rem .16rem; }
-.choice .name, .choice .far { font-size: 1.5rem; line-height: 1; white-space: nowrap; }
-.choice .name { font-size: calc(1.5rem * var(--fit, 1)); }
-.choice .time { font-weight: 700; font-size: 1.3rem; }
-.choice .opens, .choice .closes { font-weight: 700; font-size: 1.12rem; line-height: 1; padding: .3rem .5rem 0; white-space: nowrap; }
-.choice .opens b, .choice .closes b { font-size: 1.62rem; }
+.choice .name, .choice .far { font-size: 1.7rem; line-height: 1; white-space: nowrap; }
+.choice .name { font-size: calc(1.7rem * var(--fit, 1)); }
+.choice .opens, .choice .closes { font-weight: 700; font-size: 1.24rem; line-height: 1; padding: .3rem .5rem 0; white-space: nowrap; }
+.choice .opens b, .choice .closes b { font-size: 1.86rem; }
 .choice .opens { color: #1e7a3c; }
 .choice .closes { color: #c81d14; }
 .choosing .letter { display: none; }
 /* whoever stands still weighs the ways to the letter in hand as well: they lie where that letter lay */
 .choosing .ways:not(.planning) { right: auto; left: 1rem; bottom: auto; top: 4.4rem; }
 .choosing.short .ways { display: none; }
-.choosing .prompt { right: 27.8rem; }
-.address.other { background: var(--teal); }
+.choosing .feel { left: auto; right: 1rem; }
+.choosing .prompt { right: 19.4rem; }
+.choosing.short .prompt { right: 15.8rem; }
+.address.other { background: var(--teal); padding: .28rem .6rem .34rem; }
+.address.other .far { font-size: 1.2rem; }
+.address.other .who { font-size: .96rem; }
 .letter .opens, .letter .closes { font-weight: 700; font-size: 1.06rem; line-height: 1.08; opacity: 1; margin-top: .22rem; }
 .letter .opens { color: #1e7a3c; }
 .letter .closes, .news .cost { color: #c81d14; }
@@ -97,10 +100,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #cfe3ea; }
 .told .lost .ever { font-size: 1.7rem; }
 .lost .what { font-size: 1.5rem; line-height: 1; text-decoration: line-through; text-decoration-color: #ff5a4a; text-decoration-thickness: .16rem; }
 .lost .ever { font-weight: 700; font-size: 1.24rem; line-height: 1; margin-top: .2rem; color: #ff8d7e; }
-.lost.atstake { background: var(--paper); color: var(--ink); border-color: var(--ink); }
-.lost.atstake .what { text-decoration: none; }
-.lost.atstake .ever { color: #c81d14; }
-.lost.atstake::after { background: var(--ink); box-shadow: none; }
 .lost::after { content: ""; position: absolute; left: 50%; top: 100%; width: .22rem; margin-left: -.11rem; height: 1.6rem; background: #fffaf0; box-shadow: 0 0 0 .05rem var(--ink); }
 .adrift .lost { opacity: 0; }
 .adrift .choice, .told .choice { opacity: 0; }

@@ -72,29 +72,29 @@ export const MOMENTS = {
   },
 
   /**
-   * Before the Ink bridge with two letters that exclude each other: the red line goes down into the dry canal, climbs the wall
-   * in it and goes over the top to the mill; the blue one goes over the bridge to the carter. One of them ends the other.
+   * Down the lane from the post office with two letters that exclude each other: the red line runs ahead, climbs the wall and
+   * goes over the top to the mill; the blue one stays on the wall and ends at Bridge Street. One of them ends the other.
    */
   cover({ day, wish, playOn, rideOn, letter, quiet }) {
     const { game } = day;
     // the miller's letter is in the hand and the carter's beside it
     game.post.inHand = 'miller';
     game.post.lying = { 'the-canal': 75 };
-    // at this hour one donkey cart is on the bridge and two are at the fair in the bed
-    day.time = wish('time', day.time + 855);
-    Object.assign(day.look, { yaw: wish('yaw', -0.55), pitch: 0, aside: wish('aside', 1) });
-    const [from, start] = [wish('a', 97), wish('l', 800)];
-    Object.assign(game.rider, { around: from, along: start, height: groundHeight(from, start), heading: wish('face', 3.1), speed: 6 });
-    const stop = wish('stop', 747);
-    playOn(rideOn, ({ rider }) => rider.along < stop, 20);
+    // a little later the donkey cart is on its way up the lane too
+    day.time = wish('time', 82);
+    Object.assign(day.look, { yaw: wish('yaw', -0.11), pitch: 0, aside: wish('aside', 0.55) });
+    const [from, start] = [wish('a', 15), wish('l', 88)];
+    Object.assign(game.rider, { around: from, along: start, height: groundHeight(from, start), heading: wish('face', 0.1), speed: 6 });
+    const stop = wish('stop', 144);
+    playOn(rideOn, ({ rider }) => rider.along > stop, 20);
     game.askAgain = 0;
     playOn(rideOn, null, 0.1);
     game.time = Math.max(game.time, 20);
-    game.lamp.along = wish('lamp', 685);
-    // a wide view from low down, so that the bed of the canal, the wall and the mill overhead are one sweep
-    const wide = { fov: 92, back: 4.3, lift: 1.25, tilt: day.camera.frame.tilt, pitch: 0.36 };
+    game.lamp.along = wish('lamp', game.lamp.along);
+    // a wide view from low down, so that the road, the wall and the mill overhead are one sweep
+    const wide = { fov: 92, back: 4.25, lift: 1, tilt: day.camera.frame.tilt, pitch: 0.52 };
     for (const [name, value] of Object.entries(wide)) day.camera.frame[name] = wish(name, value);
-    gooseBeside(day, { right: wish('gx', -8), ahead: wish('gz', 3), high: wish('gy', 8), heading: wish('gh', 0.6), up: 4, bank: wish('gb', -0.2) });
+    gooseBeside(day, { right: wish('gx', 4.2), ahead: wish('gz', 8), high: wish('gy', 5.4), heading: wish('gh', -0.7), up: 4, bank: wish('gb', -0.2) });
     day.gooseHead = wish('ghead', 0.55);
     // V has just been pressed: the hare glances back and lifts the letter towards the road overhead
     day.look.asked = wish('asked', 1) > 0;
@@ -169,15 +169,15 @@ export const MOMENTS = {
     // under the Ink bridge soon, on the way round to Stone Lock: way 1 goes up the wall behind, way -1 comes down from it
     const [around, way] = [wish('a', 104), wish('way', -1)];
     Object.assign(game.rider, { mode: 'punt', around, speed: 2 * way, ride: { at: CANAL_LENGTH * (1000 + around / AROUND), length: Infinity, speed: 2 * way, way } });
-    day.look.yaw = wish('yaw', -2.8);
+    day.look.yaw = wish('yaw', -2.6);
     playOn(() => ({ ...idle(), push: 1 }), null, 1.2);
     day.glance = newGlance();
     game.changedPlace = null;
     const { frame } = day.camera;
     // seen from ahead of the bow: the face in the light of the lantern, and behind it the water that climbs the wall
-    const low = { fov: 84, back: 3.2, lift: 0.8, pitch: 0.34, aside: -1.15, tilt: 0 };
+    const low = { fov: 84, back: 3.2, lift: 0.8, pitch: 0.34, aside: -1.3, tilt: 0 };
     for (const [name, value] of Object.entries(low)) frame[name] = wish(name, value);
-    frame.yaw = game.rider.heading + wish('yaw', -2.8);
+    frame.yaw = game.rider.heading + wish('yaw', -2.6);
     day.look.asked = wish('asked', 0) > 0;
     lookUpTheWay(day.head, { rider: game.rider, letter: null, goose: day.other.game.rider, look: day.look }, 9);
     quiet();
