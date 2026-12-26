@@ -188,7 +188,7 @@ number that goes from 1 (a closed tube) to 0 (a flat sheet). Light and shadow ar
 | `fast-screens`, `no-hitches`, `what-flickers` | From 30 to 360 frames a second no press is lost, no picture halts for a shader, and nothing far away flickers. |
 | `bare-browser`, `other-keyboards` | It plays inside a frame of another page, without storage or sound, and names the letters printed on your own keys. |
 | `every-headline-fits` | All 187 headlines and every choice between two letters, at four sizes of window: inside the picture, on no other plate, no words cut off. |
-| `read-the-prompts` | Every hint shown in a whole day of 27 letters: none blinks, none stays longer than three quarters of a minute, and whoever has not moved yet is still told how to begin. |
+| `read-the-prompts` | Every hint shown in a whole day of 27 letters: hardly one blinks, none stays longer than three quarters of a minute, and whoever has not moved yet is still told how to begin. |
 | `strict-host` | It plays on a host that allows nothing but the game's own files, and asks for nothing that would be refused. |
 | `worst-views`, `count-triangles`, `where-the-time-goes` | Every road both ways: where something fills or darkens the picture, and what a frame costs. |
 | `planes-of-brightness`, `judge-sheet` | The cover at a glance: the near ground, the walls and the land overhead are steps of brightness, each paler than the one before; the four pictures as small as a stranger first meets them. |
