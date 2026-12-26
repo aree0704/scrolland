@@ -6,6 +6,8 @@ import { shared } from '../drawing/land-shader.js';
 import { LIT_BY, lightsSeenFromAfar } from '../lighting/lights-seen-from-afar.js';
 import { roadById } from '../roads/road-curves.js';
 import { groundHeight } from '../world/ground.js';
+import { isGone, whatIsGone } from '../rules/every-letter-opens-and-closes.js';
+import { letLostRoadsGrowOver } from './a-road-grows-over.js';
 import { clearTheLine } from './clear-the-line.js';
 import { fillTheCanal } from './fill-the-canal.js';
 import { hangLanternsAlongTheCanal } from './hang-lanterns-along-the-canal.js';
@@ -18,6 +20,7 @@ import { printYourStamp } from './print-your-stamp.js';
 import { sailTheRegatta } from './sail-the-regatta.js';
 import { spellWithSheep } from './spell-with-sheep.js';
 import { stringTheRopes } from './string-the-ropes.js';
+import { putUpTheFair } from './the-fair-in-the-dry-canal.js';
 import { runTheHeadOfTheWater } from './the-head-of-the-water.js';
 
 const gone = new THREE.Matrix4().makeScale(0, 0, 0);
@@ -47,10 +50,13 @@ export function showEveryChange(stage, roads, plants, houses) {
   const lanterns = hangLanternsAlongTheCanal(pieces);
   const farLights = lightsSeenFromAfar(scene, everyLight(houses, lamps.spots, lanterns.spots));
   const pictures = { ...paintTheFields(pieces), 'own-stamp': [printYourStamp(pieces)] };
+  putUpTheFair(pieces);
   const regatta = sailTheRegatta(stage);
   const flock = spellWithSheep(pieces);
   const ropes = stringTheRopes(scene);
+  const lost = letLostRoadsGrowOver(pieces);
   const shown = {};
+  const closed = new Set();
   let bridgeDown = 0;
 
   /** Opens a road step by step: trees on it fall as it comes. */
@@ -88,6 +94,9 @@ export function showEveryChange(stage, roads, plants, houses) {
     'orchard-ride': (share) => openRoad('orchard-ride', share),
     'west-bridge': (share) => openRoad('west-bridge', share),
     'rail-open': (share) => track.clear(share),
+    // the stones are laid from the sluice both ways; what is left of the railway goes as the lane comes
+    'dry-road': (share) => { for (const n of [1, 2, 3, 4]) openRoad(`dry-${n}`, share); },
+    'green-lane': (share) => { openRoad('green-lane', share); railway.takeUp(share); track.takeUp(share); },
     'rope-crane-bridge': (share) => ropes.grow('rope-crane-bridge', share),
     'rope-pear-viaduct': (share) => ropes.grow('rope-pear-viaduct', share),
     'rope-quill-needle': (share) => ropes.grow('rope-quill-needle', share),
@@ -110,6 +119,12 @@ export function showEveryChange(stage, roads, plants, houses) {
         redraw ||= share >= 1 && ['the-avenue', 'bridge-street'].includes(id);
         shown[id] = share;
       }
+      // what a letter took: the road is grown over from the moment its stones are carried away
+      for (const thing of whatIsGone(game.land)) {
+        if (closed.has(thing)) continue;
+        closed.add(thing);
+        if (roads[thing] && !thing.startsWith('dry')) lost.close(thing, roads[thing]);
+      }
       const lit = (id) => howFar(game.land, id);
       farLights.shine({ inkwell: lit('inkwell-lights'), margins: lit('far-lights'), canal: lit('canal-fills') }, stage.roll > 0.9995);
       const printed = lit('last-page') > 0.3 ? game.name : null;
@@ -118,9 +133,10 @@ export function showEveryChange(stage, roads, plants, houses) {
         this.name = printed === null ? null : printYourName(pieces, printed);
         this.printed = printed;
       }
-      chimneys.smoke(time, lit, wrapTo);
+      chimneys.smoke(time, lit, wrapTo, (id) => isGone(game.land, id));
       heads.run(lit('canal-fills'), time, wrapTo);
-      regatta.sail(time, Math.min(lit('regatta'), lit('canal-fills') >= 1 ? 1 : 0), wrapTo, game.rider);
+      // on water, or on wheels where the bed was paved instead
+      regatta.sail(time, Math.min(lit('regatta'), Math.max(lit('canal-fills'), lit('dry-road')) >= 1 ? 1 : 0), wrapTo, game.rider, lit('dry-road') > 0);
       flock.walk(lit('sheep-spell'), time);
       const { rider } = game;
       const riding = rider.mode === 'trolley';

@@ -1,5 +1,7 @@
 // Starts Scrolland. The rules of play come first, one mechanic to a file; everything that draws or sounds comes after.
 import './rules/the-map-is-the-world-unrolled.js';
+import './rules/every-letter-opens-and-closes.js';
+import './rules/letters-that-exclude-each-other.js';
 import './rules/weight-fades-with-height.js';
 import './rules/bicycle-has-momentum.js';
 import './rules/freewheeling-winds-the-spring.js';
@@ -45,7 +47,7 @@ import { TitlePage } from './title/title-page.js';
 import { openAgainWhenThePictureIsLost, sayWhyItCannotStart } from './title/when-it-cannot-start.js';
 import { buildTheWorld } from './world/build-the-world.js';
 
-const TITLE = 'SCROLLAND: the world is a rolled-up map, look up and pick your road';
+const TITLE = 'SCROLLAND: the world is a rolled-up map, and every letter opens one road and closes another for good';
 
 /** Builds the land behind the title page, then lets the player in, or plays to a picture when one is asked for. */
 async function startTheGame() {

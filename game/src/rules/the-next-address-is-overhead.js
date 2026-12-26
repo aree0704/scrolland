@@ -1,4 +1,5 @@
 // The task: carry letters to their addresses, most of them over your head, and hand each over in person.
+import { isSettled, rivalOf } from './letters-that-exclude-each-other.js';
 
 /** Puts a letter in the satchel, if there is room. */
 export function takeTheLetter(post, letterId, most) {
@@ -34,10 +35,19 @@ export function handOverTheLetter(post, letters, isAtDoor, isDoorOpen, pay) {
   return null;
 }
 
-/** The letters waiting to be collected now: every one whose earlier letters have all arrived. */
+/** The letters waiting to be collected now: every one whose earlier letters have all had their answer. */
 export function lettersWaiting(post, letters) {
-  return Object.values(letters).filter((letter) => !post.satchel.includes(letter.id) && !post.delivered.includes(letter.id)
-    && (letter.after ?? []).every((id) => post.delivered.includes(id)));
+  return Object.values(letters).filter((letter) => !post.satchel.includes(letter.id) && !isSettled(post, letter.id)
+    && (letter.after ?? []).every((id) => isSettled(post, id)));
+}
+
+/** Takes along whatever waits, as far as there is room; two letters that exclude each other come together or not yet. */
+export function takeWhatWaits(post, letters, most) {
+  return lettersWaiting(post, letters).filter(({ id }) => {
+    const rival = rivalOf(id);
+    const needsRoomForTwo = rival && !post.satchel.includes(rival) && !isSettled(post, rival);
+    return takeTheLetter(post, id, needsRoomForTwo ? most - 1 : most);
+  });
 }
 
 /** How far round the tube an address is: 'OVER YOUR HEAD', 'UP THE WALL', 'ON YOUR SIDE', or 'BELOW YOU' in the air. */

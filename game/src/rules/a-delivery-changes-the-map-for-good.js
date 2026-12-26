@@ -1,8 +1,9 @@
 // Every delivered letter changes the land for good: canals fill, bridges drop, ropes are strung, woods open, towns light up.
+import { isGone } from './every-letter-opens-and-closes.js';
 
 /** Starts a change. It then grows by itself until it is done, and it never goes back. */
 export function changeTheMap(land, changeId) {
-  if (land.changes[changeId] !== undefined) return false;
+  if (land.changes[changeId] !== undefined || isGone(land, changeId)) return false;
   land.changes[changeId] = 0;
   return true;
 }

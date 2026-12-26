@@ -1,6 +1,7 @@
 // Sets out a new day on the land: the rider at the post office, the first letters, the lamp, and nothing changed yet.
 import { AROUND, straightAcross, wayRound } from '../rules/the-map-is-the-world-unrolled.js';
 import { howFar, isOpenNow } from '../rules/a-delivery-changes-the-map-for-good.js';
+import { isGone } from '../rules/every-letter-opens-and-closes.js';
 import { flagAt } from '../rules/plant-your-own-flag.js';
 import { LANDMARKS, topHeight } from '../landmarks/landmark-list.js';
 import { FIRST_LETTERS } from '../letters/letter-list.js';
@@ -39,8 +40,10 @@ export function wayTools(land) {
       const way = tools.findWay(from, climb, ['road']);
       return way && climb.id !== 'bridge' ? onToTheVeryPlace(way, climb) : way;
     },
+    isLost: (name) => isGone(land, name),
+    roads: () => openRoads((id) => isOpenNow(land, id), (id) => isGone(land, id)),
     findWay(from, to, kinds) {
-      const ways = openRoads((id) => isOpenNow(land, id));
+      const ways = tools.roads();
       if (kinds.includes('canal') && isOpen('canal')) ways.push(...CANAL_WAYS);
       if (kinds.includes('rail') && isOpen('rail')) ways.push(RAIL_WAY);
       return findTheWay(from, to, ways, (way) => (way.kind === 'canal' ? 0.8 : way.kind === 'rail' ? 0.6 : 1));
@@ -57,7 +60,7 @@ export function newGame({ houses = [], plants = [], saved = null } = {}) {
     time: 0,
     name: 'HARE',
     rider: newRider({ ...start, height: groundHeight(start.around, start.along), heading: 0.06 }),
-    post: { satchel: [...FIRST_LETTERS], delivered: [], inHand: FIRST_LETTERS[0], stamps: 0, gear: [] },
+    post: { satchel: [...FIRST_LETTERS], delivered: [], refused: [], byGoose: [], lying: {}, inHand: FIRST_LETTERS[0], stamps: 0, gear: [] },
     land,
     lamp: { along: 520, way: 1 },
     discovery: { read: [], found: [], climbed: [], heard: [], told: [], gaze: 0, gazeAt: null },

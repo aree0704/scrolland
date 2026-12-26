@@ -1,6 +1,7 @@
 // Finds the shortest open way between two places along roads, and along canal, rail and rope where those are open.
 import { AROUND, wayRound } from '../rules/the-map-is-the-world-unrolled.js';
 import { ROAD_LINES } from '../roads/road-curves.js';
+import { DRY_ROADS, GREEN_LANE, HALVES } from './roads-that-can-be-lost.js';
 
 const tidy = (around) => ((around % AROUND) + AROUND) % AROUND;
 
@@ -16,8 +17,10 @@ export function nearestWay(place, ways) {
   return best;
 }
 
-/** The ways open now. Each way: { id, from, to, line, heights, length, kind }. */
-export const openRoads = (isDone) => ROAD_LINES.filter((road) => !road.needs || isDone(road.needs));
+const EVERY_ROAD = [...ROAD_LINES.flatMap((road) => HALVES[road.id] ?? [road]), ...DRY_ROADS, GREEN_LANE];
+
+/** The roads open now, without those that a letter has taken away. Each: { id, from, to, line, heights, length, kind }. */
+export const openRoads = (isDone, isLost = () => false) => EVERY_ROAD.filter((road) => (!road.needs || isDone(road.needs)) && !isLost(road.id));
 
 /**
  * The shortest way from place to place. Returns { length, points: [[around, along, height]], ids } with around counted

@@ -25,4 +25,16 @@ export const ANSWERS = {
   'poppy-man': 'One star is plenty. We have wished on it four hundred times.',
   'night-watch': 'All is well at the edge of the world. A red bicycle went by.',
   printer: 'There is a spelling mistake in the sky. Leave it. We like it.',
+  carter: 'Round the world and home for supper, and never a hill. The mule sends her regards.',
+  cowherd: 'She walks to the orchard and back all day. She says it is a different lane each way.',
+};
+
+/** What somebody writes whose letter came too late: the other one of a pair was there first. */
+export const TOO_LATE = {
+  miller: 'So the canal stays dry. I have oiled this sluice every spring for nine years.',
+  carter: 'Our road is under the water. I have sold the mule and bought an oar.',
+  'station-master': 'No trains, then. I shall go on announcing them. It is a good voice.',
+  cowherd: 'The cow has read the timetable. She is not pleased.',
+  'bee-keeper': 'The bees have heard the wheels and moved out. They left no answers.',
+  'fruit-carter': 'Round it is, then. At least the way round smells of blossom.',
 };

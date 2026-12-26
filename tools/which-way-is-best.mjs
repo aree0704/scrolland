@@ -6,6 +6,7 @@ import { newGame } from '../game/src/play/new-game.js';
 import { compareTheWays } from '../game/src/rules/compare-road-canal-rope-and-leap.js';
 import { effectOf, GEAR } from '../game/src/rules/stamps-buy-better-gear.js';
 import { groundHeight } from '../game/src/world/ground.js';
+import { finishTheLand } from './one-land.mjs';
 
 const doors = Object.values(LETTERS);
 /** Less than this is not worth a ladder. */
@@ -13,7 +14,7 @@ const WORTH = 5;
 
 function tally(name, { open, gear, letters }) {
   const game = newGame();
-  for (const { change } of doors) game.land.changes[change] = open ? 1 : 0;
+  if (open) finishTheLand(game, open);
   const best = {};
   const saved = [];
   let journeys = 0;
@@ -36,11 +37,12 @@ function tally(name, { open, gear, letters }) {
 }
 
 const shares = [
-  tally('first morning, four letters', { open: false, gear: [], letters: 4 }),
-  tally('first morning, one letter', { open: false, gear: [], letters: 1 }),
-  tally('every way open, three letters', { open: true, gear: [], letters: 3 }),
-  tally('every way open, all the gear', { open: true, gear: GEAR.map((piece) => piece.id), letters: 1.5 }),
+  tally('first morning, four letters', { open: null, gear: [], letters: 4 }),
+  tally('first morning, one letter', { open: null, gear: [], letters: 1 }),
+  tally('water, rails, bees, three letters', { open: [0, 0, 0], gear: [], letters: 3 }),
+  tally('water, rails, bees, all the gear', { open: [0, 0, 0], gear: GEAR.map((piece) => piece.id), letters: 1.5 }),
+  tally('wheels, grass, carts, all the gear', { open: [1, 1, 1], gear: GEAR.map((piece) => piece.id), letters: 1.5 }),
 ];
-const isGood = shares[0] >= 0.1 && shares[3] >= 0.33;
+const isGood = shares[0] >= 0.1 && shares[3] >= 0.33 && shares[4] >= 0.2;
 console.log(isGood ? 'PASS' : 'FAIL');
 if (!isGood) process.exitCode = 1;

@@ -3,6 +3,7 @@ import { ALONG, AROUND, wayRound } from '../rules/the-map-is-the-world-unrolled.
 import { ROAD_LINES } from '../roads/road-curves.js';
 import { canalAlong, CANAL, ESTUARY, PONDS } from './land-features.js';
 import { raiseTheHills } from './raise-the-hills.js';
+import { rampAt } from './slipways-into-the-bed.js';
 import { layeredNoise, smoothBetween } from './smooth-noise.js';
 
 export const CELL = 2.5;
@@ -89,6 +90,10 @@ function levelTheRoads() {
           const at = j * COLUMNS + column(i);
           sum[at] += road.heights[n] * w;
           weight[at] += w;
+          if (away - road.width / 2 < whose[at]) {
+            whose[at] = away - road.width / 2;
+            roadNumber[at] = ROAD_LINES.indexOf(road) + 1;
+          }
           shelf[at] = Math.min(shelf[at], away - full);
           if (!road.needs) near[at] = Math.min(near[at], away - full);
         }
@@ -103,6 +108,9 @@ function levelTheRoads() {
 }
 const near = new Float32Array(heights.length).fill(1e6);
 const shelf = new Float32Array(heights.length).fill(1e6);
+/** Which road a grid cell belongs to, counted from 1, and how far it is from the edge of that one. */
+const whose = new Float32Array(heights.length).fill(1.6);
+const roadNumber = new Uint8Array(heights.length);
 const smoothClimb = (t) => t * 0.94 + 0.06 * t * t * (3 - 2 * t);
 
 /** How deep into water a place lies: below 0 is dry land, in metres from the bank. */
@@ -131,7 +139,8 @@ function cutTheWater() {
       const at = j * COLUMNS + i;
       const bed = kind === 'canal' ? CANAL.bed : kind === 'estuary' ? ESTUARY.bed : -2.6;
       const slope = kind === 'canal' ? 3.2 : 6;
-      const cut = 1.5 + (bed - 1.5) * smoothBetween(-1.5, slope, best);
+      const ramp = kind === 'canal' ? rampAt(i * CELL, j * CELL) : null;
+      const cut = Math.max(ramp ?? -Infinity, 1.5 + (bed - 1.5) * smoothBetween(-1.5, slope, best));
       if (best > -1.5) heights[at] = Math.min(heights[at], cut);
       else heights[at] += (Math.min(heights[at], 1.5) - heights[at]) * smoothBetween(-9, -1.5, best);
     }
@@ -156,5 +165,8 @@ export const roadDistance = (around, along) => near[Math.max(0, Math.min(ROWS - 
 
 /** The same for every road, also those that a letter has yet to open: nobody builds on them. */
 export const plannedRoadDistance = (around, along) => shelf[Math.max(0, Math.min(ROWS - 1, Math.round(along / CELL))) * COLUMNS + column(Math.round(around / CELL))];
+
+/** The road that runs over a place, whether it is open or not, or undefined. */
+export const roadAt = (around, along) => ROAD_LINES[roadNumber[Math.max(0, Math.min(ROWS - 1, Math.round(along / CELL))) * COLUMNS + column(Math.round(around / CELL))] - 1];
 
 export const heightGrid = heights;

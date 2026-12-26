@@ -11,7 +11,7 @@ export class TitlePage {
     this.sheet = part(this.page, 'plate sheet');
     part(this.sheet, '', 'h1', 'SCROLLAND');
     part(this.sheet, '', 'h2', HOOK.join(''));
-    part(this.sheet, '', 'p', 'The land is a map rolled into a tube, and everyone lives on the inside. Carry the letters. Most of them go to people over your head, and every one you deliver changes the map for good.');
+    part(this.sheet, '', 'p', 'The land is a map rolled into a tube, and everyone lives on the inside. Carry the letters, most of them to people over your head. Every way that a letter opens closes another one for good, and some letters exclude each other: whoever gets theirs first has the land their way.');
     this.tally = part(this.sheet, 'tally');
     this.working = part(this.sheet, 'working', 'div', 'Unpacking the paper');
     const label = part(this.sheet, 'signature', 'label', 'Letters carried by');

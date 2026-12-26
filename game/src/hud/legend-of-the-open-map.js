@@ -3,7 +3,10 @@ import { DISTRICTS } from '../districts/district-list.js';
 import { FIGURES } from '../discovery/overhead-figures.js';
 import { FINDS } from '../discovery/find-list.js';
 import { THINGS_TO_TELL } from '../discovery/what-people-know.js';
-import { answersCarried } from '../rules/everyone-writes-back.js';
+import { answersCarried, roundNow } from '../rules/everyone-writes-back.js';
+import { openedAndClosed } from '../rules/every-letter-opens-and-closes.js';
+import { nameOfTheLand } from '../rules/letters-that-exclude-each-other.js';
+import { changeById } from '../letters/what-each-delivery-changes.js';
 import { GEAR } from '../rules/stamps-buy-better-gear.js';
 import { LETTERS } from '../letters/letter-list.js';
 import { sizeOfThePiece } from '../people/stand-on-the-open-map.js';
@@ -26,8 +29,8 @@ export class LegendOfTheOpenMap {
     part(this.right, '', 'h2', 'AT THE MARKETS');
     this.gear = part(this.right, 'gear', 'ul');
     // while the land still unrolls there is only one large figure on each side of it
-    this.figuresOf = Object.fromEntries([['delivered', this.left, 'LETTERS'], ['found', this.right, 'FINDS']].map(([id, side, words]) => {
-      const row = part(side, 'figure');
+    this.figuresOf = Object.fromEntries([['opened', this.left, 'WAYS OPENED'], ['closed', this.right, 'CLOSED FOR GOOD']].map(([id, side, words]) => {
+      const row = part(side, `figure ${id}`);
       const many = part(row, 'slab', 'b');
       part(row, '', 'span', words);
       return [id, many];
@@ -115,6 +118,14 @@ export class LegendOfTheOpenMap {
       put(this.pin(id, isDone ? 'done' : id === inHand && !game.flag ? 'you' : '', letter.to.replace(/^THE /, '')), letter);
       used.add(id);
     }
+    // every letter has two marks: a green cross where its way opened, a red one where it closed another for good
+    for (const { id, closes, was } of openedAndClosed(game.land)) {
+      const [around, along] = changeById[id].at;
+      put(this.pin(`opened-${id}`, 'dot opened', '+'), { around, along });
+      const name = closes.split(',')[0].replace(/^THE /, '');
+      put(this.pin(`closed-${id}`, isFlat ? 'closed' : 'dot closed', isFlat ? `× ${name}` : '×'), { around: was[0], along: was[1] });
+      used.add(`opened-${id}`).add(`closed-${id}`);
+    }
     for (const find of FINDS) {
       const known = game.discovery.found.includes(find.id) || (find.figure && game.discovery.read.includes(find.figure));
       if (!known) continue;
@@ -137,17 +148,20 @@ export class LegendOfTheOpenMap {
 
   list(game) {
     const { post, discovery } = game;
-    const state = `${post.satchel.join()}|${post.delivered.join()}|${post.inHand}|${discovery.read.join()}|${discovery.found.length}|${discovery.climbed.length}|${post.gear.length}`;
+    const state = `${post.satchel.join()}|${post.delivered.join()}|${post.inHand}|${discovery.read.join()}|${discovery.found.length}|${discovery.climbed.length}|${post.gear.length}|${Object.keys(game.land.changes).length}`;
     if (state === this.state) return;
     this.state = state;
-    const figures = { delivered: post.delivered.length, found: discovery.found.length };
+    const both = openedAndClosed(game.land).length;
+    const figures = { opened: both, closed: both };
     for (const [id, many] of Object.entries(figures)) write(this.figuresOf[id], String(many));
     this.letters.replaceChildren();
     for (const id of post.satchel) part(this.letters, id === post.inHand ? 'hand' : '', 'li', LETTERS[id].place);
     for (const id of post.delivered.slice(-6).reverse()) part(this.letters, 'done', 'li', LETTERS[id].place);
-    const all = Object.keys(LETTERS).length;
-    const answers = answersCarried(post, all);
-    write(this.lettersNote, `${post.delivered.length - answers} of ${all} delivered${answers ? `, ${answers} answer${answers > 1 ? 's' : ''} carried` : ''}. Red is in your hand, blue has arrived.`);
+    const written = Object.keys(LETTERS).length;
+    const answers = answersCarried(post, written);
+    const all = roundNow(post, written);
+    const called = nameOfTheLand(post);
+    write(this.lettersNote, `${post.delivered.length - answers} of ${all} delivered${answers ? `, ${answers} answer${answers > 1 ? 's' : ''} carried` : ''}. ${called ? `This land is ${called}.` : `${both} ways opened, ${both} closed for good.`}`);
     this.gear.replaceChildren();
     for (const { id, name, price, district } of GEAR) {
       const mine = post.gear.includes(id);

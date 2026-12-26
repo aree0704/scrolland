@@ -2,6 +2,8 @@
 import { wayRound } from '../rules/the-map-is-the-world-unrolled.js';
 import { setTheClock } from '../rules/beat-the-road-and-be-paid-for-it.js';
 import { compareTheWays } from '../rules/compare-road-canal-rope-and-leap.js';
+import { secondsForTheWay } from '../rules/every-way-has-its-honest-time.js';
+import { theChoiceInHand } from '../rules/letters-that-exclude-each-other.js';
 import { followTheRedLine } from '../rules/follow-the-red-line-over-the-top.js';
 import { plantYourOwnFlag, takeUpYourFlag, whereYouAreBound } from '../rules/plant-your-own-flag.js';
 import { effectOf, lettersFelt } from '../rules/stamps-buy-better-gear.js';
@@ -38,7 +40,7 @@ export function chooseTheWay(game, controls, seconds) {
   game.askAgain = (game.askAgain ?? 0) - seconds;
   if (!bound) {
     game.options = [];
-    game.route = null;
+    game.route = game.rival = null;
     return;
   }
   if (game.askAgain <= 0) compareThemAgain(game, bound);
@@ -56,6 +58,15 @@ function compareThemAgain(game, bound) {
   const chosen = game.options.find((option) => option.kind === choice && option.points) ?? game.options.find((option) => option.points);
   game.route = chosen ? { kind: chosen.kind, points: chosen.points, letter: bound.id } : null;
   game.routeChanged = true;
+  game.rival = flag ? null : theWayToTheOther(game);
+}
+
+/** While two letters that exclude each other are with you: the way to the one you do not hold, for the second line on the land. */
+function theWayToTheOther(game) {
+  const { rider, post } = game;
+  const other = theChoiceInHand(post)?.letters.find((id) => id !== post.inHand);
+  const way = other && game.tools.findWay(rider, LETTERS[other], ['road']);
+  return way ? { letter: other, points: way.points, metres: way.length, seconds: secondsForTheWay(way.metres) } : null;
 }
 
 /** From the end of the road on to the flag itself: the red line leaves nobody short. */

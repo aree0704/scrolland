@@ -3,7 +3,8 @@ import { ALONG, AROUND } from '../rules/the-map-is-the-world-unrolled.js';
 import { DISTRICTS } from '../districts/district-list.js';
 import { districtAt } from '../districts/which-district.js';
 import { pullIn } from '../districts/lay-out-fields.js';
-import { ROAD_LINES } from '../roads/road-curves.js';
+import { ROAD_LINES, sideOf } from '../roads/road-curves.js';
+import { DRY_ROADS } from '../routes/roads-that-can-be-lost.js';
 import { bankDistance, CELL, COLUMNS, groundHeight, groundSlope, heightGrid, ROWS } from '../world/ground.js';
 import { canalAlong, ORCHARD, PLAZA, QUARRY } from '../world/land-features.js';
 import { hashPair, seededRandom } from '../world/seeded-random.js';
@@ -224,6 +225,32 @@ export function paintRoad(sheet, road) {
   sheet.line(road.line, '#e6d5ad', 0.5, { alpha: 0.7 });
 }
 
+/** A track of wheels in the bed of the canal: hard pale earth and two ruts. */
+function paintTrack(sheet, road) {
+  sheet.line(road.line, '#8d6640', road.width + 1, { alpha: 0.5 });
+  sheet.line(road.line, '#dcbd8b', road.width - 0.4);
+  for (const side of [-1, 1]) {
+    const rut = road.line.map(([a, l], n) => {
+      const [sx, sy] = sideOf(road.line, n);
+      return [a + sx * side * 0.95, l + sy * side * 0.95];
+    });
+    sheet.line(rut, '#a97f52', 0.5, { alpha: 0.8 });
+  }
+}
+
+/** A road that a letter has taken away: a scar in the grass, struck through with crosses. */
+export function strikeOutTheRoad(sheet, road) {
+  sheet.line(road.line, '#a3a860', road.width + 3);
+  sheet.line(road.line, '#8a6f48', road.width - 1.5, { dash: [5, 7] });
+  for (let n = 5; n < road.line.length - 3; n += 10) {
+    const [a, l] = road.line[n];
+    for (const way of [-1, 1]) {
+      sheet.line([[a - 7, l - 7 * way], [a + 7, l + 7 * way]], '#fffaf0', 5.4);
+      sheet.line([[a - 7, l - 7 * way], [a + 7, l + 7 * way]], '#26252e', 3);
+    }
+  }
+}
+
 /** The stone compass of Quarters, the rings of the orchard and the seats of the quarry. */
 function paintLandmarkGrounds(sheet) {
   const { around, along, radius } = PLAZA;
@@ -261,6 +288,7 @@ export function paintTheMap(fields) {
   paintLandmarkGrounds(sheet);
   drawContours(sheet, 6);
   paintShores(sheet);
+  for (const road of DRY_ROADS) if (!road.needs) paintTrack(sheet, road);
   for (const road of ROAD_LINES) if (!road.needs) paintRoad(sheet, road);
   for (let around = 0; around < AROUND; around += 160) sheet.line([[around, 0], [around, ALONG]], '#3b4a5a', 0.55, { alpha: 0.34 });
   for (let along = 0; along <= ALONG; along += 160) sheet.line([[0, along], [AROUND, along]], '#3b4a5a', 0.55, { alpha: 0.34 });

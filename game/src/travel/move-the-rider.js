@@ -11,6 +11,7 @@ import { breathOfTheMiddle, driftThroughTheMiddle, FULL_WEIGHT, pullDown, weight
 import { joinTheWake } from '../rules/geese-carry-you-in-their-wake.js';
 import { glideOnWings, judgeTheLanding } from '../rules/wings-glide-stall-and-flare.js';
 import { isOpenNow } from '../rules/a-delivery-changes-the-map-for-good.js';
+import { isGone } from '../rules/every-letter-opens-and-closes.js';
 import { CANAL_LENGTH, CANAL_RING, RAIL_WAY } from '../routes/canal-rail-and-ropes.js';
 import { slideAlongTheKerb } from './bridges-have-kerbs.js';
 import { brushThroughTheLeaves } from './leaves-brush-past-you.js';
@@ -115,13 +116,13 @@ function moveThroughAir(game, controls, seconds, events) {
   }
   rider.held = 0;
   rider.wings += Math.max(-seconds * 3, Math.min(seconds * 2.2, (rider.wantsWings ? 1 : 0) - rider.wings));
-  rider.warm = warmAirAt(rider, WARM_AIR, wayRound, (id) => isOpenNow(land, id), game.lamp.along);
+  rider.warm = warmAirAt(rider, WARM_AIR, wayRound, (id) => isOpenNow(land, id), game.lamp.along, (id) => isGone(land, id));
   pullDown(rider, seconds);
   breathOfTheMiddle(rider, seconds);
   rider.wake = 0;
   if (rider.wings > 0.35) {
     glideOnWings(rider, controls, rider.warm, seconds, effectOf(game.post, 'wax'));
-    rider.wake = game.time === undefined ? 0 : joinTheWake(rider, controls, game.time, seconds);
+    rider.wake = game.time === undefined ? 0 : joinTheWake(rider, controls, game.time, seconds, (id) => isGone(land, id));
   } else {
     const sin = Math.sin(rider.heading);
     const cos = Math.cos(rider.heading);

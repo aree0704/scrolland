@@ -7,6 +7,8 @@
  */
 export const CHANGES = [
   { id: 'canal-fills', kind: 'canal', title: 'THE CANAL FILLS', was: 'THE CANAL WAS DRY.', now: 'NOW IT GOES ALL THE WAY ROUND.', note: 'Water runs both ways round the world. Where it meets, you can punt.', opens: 'canal', seconds: 26, at: [958, 690] },
+  { id: 'dry-road', kind: 'road', title: 'THE DRY ROAD IS PAVED', was: 'THE CANAL BED WAS MUD.', now: 'NOW A ROAD GOES ALL THE WAY ROUND.', note: 'The sluice is nailed shut. Wheels run round the world where boats might have.', opens: 'road', seconds: 12, at: [958, 690] },
+  { id: 'green-lane', kind: 'road', title: 'THE OLD LINE IS A LANE', was: 'WEEDS GREW ON THE RAILS.', now: 'NOW IT IS A LANE FOR WHEELS.', note: 'The rails are gone. Ride from Windrow to the orchard without a hill.', opens: 'road', seconds: 6, at: [557, 640] },
   { id: 'bridge-street', kind: 'bridge', title: 'THE DRAWBRIDGE COMES DOWN', was: 'THE BRIDGE WAS UP.', now: 'NOW THE RING ROAD MEETS ITSELF.', note: 'Bridge Street carries the ring road again.', opens: 'road', seconds: 6, at: [958, 330] },
   { id: 'the-avenue', kind: 'road', title: 'THE WOOD OPENS', was: 'THE WOOD WAS A WALL.', now: 'NOW AN AVENUE RUNS THROUGH IT.', note: 'An avenue runs straight from Low Meadow to Inkwell.', opens: 'road', seconds: 5, at: [130, 640] },
   { id: 'stone-causeway', kind: 'road', title: 'A CAUSEWAY IS LAID', was: 'IT WAS A LONG WAY ROUND.', now: 'NOW A CAUSEWAY CUTS ACROSS.', note: 'The Needle and the Cutting are neighbours now.', opens: 'road', seconds: 5, at: [960, 955] },
@@ -25,8 +27,8 @@ export const CHANGES = [
   { id: 'flower-star', kind: 'paint', title: 'A FIELD OF FLOWERS', was: 'THE FIELD WAS BARE.', now: 'NOW IT IS A STAR OF POPPIES.', note: 'A star of poppies opens beside Margin East.', opens: null, seconds: 4, at: [720, 1186], reach: 46 },
   { id: 'sun-field', kind: 'paint', title: 'THE SUNFLOWERS ARE OUT', was: 'THE FIELD WAS BARE.', now: 'NOW A SUN GROWS THERE.', note: 'Long Barns grows a sun you can see from the far side.', opens: null, seconds: 4, at: [812, 236], reach: 44 },
   { id: 'sheep-spell', kind: 'sheep', title: 'THE SHEEP SPELL A WORD', was: 'THE SHEEP STOOD ANYHOW.', now: 'NOW THEY SPELL HELLO.', note: 'Look up from the other side: the flock says HELLO.', opens: null, seconds: 9, at: [1226, 150], reach: 15 },
-  { id: 'blossom', kind: 'blossom', title: 'THE ORCHARD BLOSSOMS', was: 'THE ORCHARD WAS GREEN.', now: 'NOW ALL SEVEN RINGS ARE WHITE.', note: 'All seven rings turn white.', opens: null, seconds: 6, at: [480, 1000] },
-  { id: 'regatta', kind: 'boats', title: 'THE REGATTA IS ON', was: 'THE WATER WAS EMPTY.', now: 'NOW FORTY SAILS GO ROUND.', note: 'Forty sails go round the world by water.', opens: null, seconds: 4, at: [240, 700] },
+  { id: 'blossom', kind: 'blossom', title: 'THE ORCHARD BLOSSOMS', was: 'THE ORCHARD WAS GREEN.', now: 'NOW ALL SEVEN RINGS ARE WHITE.', note: 'All seven rings turn white, and warm air hums over them. Circle in it.', opens: 'warm air', seconds: 6, at: [480, 1000] },
+  { id: 'regatta', kind: 'boats', title: 'THE REGATTA IS ON', was: 'THE WATER WAS EMPTY.', now: 'NOW FORTY SAILS GO ROUND.', note: 'Forty sails go round the world by water.', opens: null, seconds: 4, at: [240, 700], dry: { title: 'THE REGATTA ROLLS', was: 'THE DRY ROAD WAS EMPTY.', now: 'NOW FORTY SAILS ROLL ROUND.', note: 'There is no water, so they have wheels. Forty sails go round the world by road.' } },
   { id: 'far-lights', kind: 'lights', title: 'THE MARGINS LIGHT UP', was: 'THE LAST ROAD WAS DARK.', now: 'NOW LAMPS BURN ALONG IT.', note: 'Lamps burn along the last road of the land.', opens: null, seconds: 5, at: [1112, 1270] },
   { id: 'pennants', kind: 'paint', title: 'THE COMPASS IS GILDED', was: 'THE COMPASS WAS DULL.', now: 'NOW ITS FOUR POINTS SHINE.', note: 'The four great points of the stone compass shine.', opens: null, seconds: 4, at: [800, 1000], reach: 68 },
   { id: 'last-page', kind: 'finale', title: 'THE MAP IS FINISHED', was: 'THE MAP HAD NO NAME ON IT.', now: 'NOW IT HAS YOURS.', note: 'Your name is printed on the first page, straight over the post office. Go home and look up.', opens: null, seconds: 6, at: [652, 98], reach: 34 },
@@ -36,4 +38,6 @@ export const CHANGES = [
 export const OWN_STAMP = { id: 'own-stamp', kind: 'paint', title: 'YOU ARE ON THE STAMP', was: 'NOBODY KNEW YOUR FACE.', now: 'NOW IT IS ON THE STAMP.', note: 'Every wood read, everything found, every landmark climbed: the land prints you on its fields.', opens: null, seconds: 4, at: [354, 600], reach: 42 };
 
 export const changeById = Object.fromEntries([...CHANGES, OWN_STAMP].map((change) => [change.id, change]));
-export const secondsToGrow = (id) => changeById[id]?.seconds ?? 5;
+/** A change as it turns out on this land: where there is no water, boats have wheels. */
+export const asItTurnsOut = (change, isDry) => (isDry && change.dry ? { ...change, ...change.dry } : change);
+export const secondsToGrow =(id) => changeById[id]?.seconds ?? 5;

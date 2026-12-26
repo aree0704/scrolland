@@ -16,7 +16,7 @@ import { topHeight } from '../landmarks/landmark-list.js';
 import { foldTheParachute } from '../letters/a-letter-on-its-parachute.js';
 import { LETTERS } from '../letters/letter-list.js';
 import { DustBehindTheWheel } from '../life/dust-behind-the-wheel.js';
-import { paintRoad } from '../map/paint-the-map.js';
+import { paintRoad, strikeOutTheRoad } from '../map/paint-the-map.js';
 import { setTheTable } from '../map/the-table-under-the-map.js';
 import { OtherCarrier } from '../people/goose-on-her-round.js';
 import { LetterCarrier } from '../people/letter-carrier.js';
@@ -26,12 +26,16 @@ import { sizeOfThePiece, standOnTheOpenMap } from '../people/stand-on-the-open-m
 import { roadById } from '../roads/road-curves.js';
 import { BeadsOfTheLeap } from '../routes/bead-the-leap.js';
 import { RedLine } from '../routes/draw-the-red-line.js';
+import { DRY_ROADS, GREEN_LANE } from '../routes/roads-that-can-be-lost.js';
+import { whatIsGone } from '../rules/every-letter-opens-and-closes.js';
 import { groundHeight } from '../world/ground.js';
 import { newGame } from './new-game.js';
 import { planOnTheMap } from './plan-the-way.js';
 import { stepTheGame } from './step-the-game.js';
 
 const LONGEST_STEP = 1 / 120;
+/** Metres from which the line to the other letter of a choice is printed over whatever stands before it. */
+const FAR_ENOUGH = 70;
 const flat = (a, b) => Math.hypot(wayRound(a.around, b.around), a.along - b.along);
 
 export class TheDay {
@@ -44,6 +48,9 @@ export class TheDay {
     this.gooseLetter = foldTheParachute(stage, '#1f7f8c');
     this.line = new RedLine(stage.scene);
     this.lineAgain = new RedLine(stage.scene);
+    // the way to the other letter of a choice, in the colour of its card
+    this.lineOfTheOther = new RedLine(stage.scene, { color: '#0399ab', half: 0.95, widen: 1 / 50 });
+    this.farLineOfTheOther = new RedLine(stage.scene, { color: '#0399ab', half: 1.1, widen: 1 / 40, isPrintedOver: true });
     this.beads = new BeadsOfTheLeap(stage.scene);
     this.dustDrawn = new DustBehindTheWheel(stage.scene);
     this.table = setTheTable(stage.scene);
@@ -126,7 +133,7 @@ export class TheDay {
       landInARing(this.dust, this.game.rider, event.drop);
     }
     if (event.kind === 'bump') this.camera.frame.shake = 0.7;
-    if (['delivered', 'printed'].includes(event.kind) && this.eyesFollow) {
+    if (['delivered', 'printed', 'goose-first'].includes(event.kind) && this.eyesFollow) {
       somethingChanged(this.glance, event.change);
       this.markTheChange();
     }
@@ -136,12 +143,15 @@ export class TheDay {
 
   /** Prints every road that a letter has opened on the small map: one just delivered, or all of a day that was kept. */
   printTheNewRoads() {
-    const fresh = Object.keys(this.game.land.changes).filter((id) => roadById[id] && !this.printed.has(id));
-    if (!fresh.length) return;
-    for (const id of fresh) {
-      paintRoad(this.world.sheet, roadById[id]);
-      this.printed.add(id);
-    }
+    const { land } = this.game;
+    const roadsOf = (id) => (id === 'dry-road' ? DRY_ROADS : id === 'green-lane' ? [GREEN_LANE] : roadById[id] ? [roadById[id]] : []);
+    const fresh = Object.keys(land.changes).filter((id) => roadsOf(id).length && !this.printed.has(id));
+    // and every road that a letter has taken away is struck out
+    const lost = [...whatIsGone(land)].filter((id) => roadById[id] && !this.printed.has(id) && !roadById[id].needs);
+    if (!fresh.length && !lost.length) return;
+    for (const id of fresh) for (const road of roadsOf(id)) paintRoad(this.world.sheet, road);
+    for (const id of lost) strikeOutTheRoad(this.world.sheet, roadById[id]);
+    for (const id of [...fresh, ...lost]) this.printed.add(id);
     this.page.map.draw(this.world.sheet);
   }
 
@@ -153,6 +163,7 @@ export class TheDay {
     if (mark === this.lineLaid) return;
     this.lineLaid = mark;
     game.routeChanged = false;
+    this.layTheLineOfTheOther();
     if (points.length < 2) {
       this.line.hide();
       this.lineAgain.hide();
@@ -164,6 +175,26 @@ export class TheDay {
     this.line.lay(near, 5);
     const far = near.at(-1)[0] - game.rider.around;
     this.lineAgain.lay(near.map(([a, l, h]) => [a - Math.sign(far) * AROUND, l, h]), 5);
+  }
+
+  /** Two letters exclude each other: the second line begins where the ways part, so that the red one stays whole. */
+  layTheLineOfTheOther() {
+    const { game, stage } = this;
+    const points = game.rival?.points ?? [];
+    if (points.length < 2) {
+      this.farLineOfTheOther.hide();
+      return this.lineOfTheOther.hide();
+    }
+    const mine = game.line?.points ?? [];
+    const isShared = ([a, l]) => mine.some(([x, y]) => Math.hypot(wayRound(((a % AROUND) + AROUND) % AROUND, ((x % AROUND) + AROUND) % AROUND), y - l) < 3);
+    const fork = Math.max(0, points.findIndex((point) => !isShared(point)) - 1);
+    const shift = stage.nearCopy(((points[0][0] % AROUND) + AROUND) % AROUND, game.rider.around) - points[0][0];
+    const own = points.slice(fork).map(([a, l, h]) => [a + shift, l, h]);
+    // you know the way you ride; the other one shows through hills and houses, from some way off
+    const { rider } = game;
+    const far = Math.max(0, own.findIndex(([a, l]) => Math.hypot(a - rider.around, l - rider.along) > FAR_ENOUGH));
+    this.farLineOfTheOther.lay(own.slice(far), 0);
+    return this.lineOfTheOther.lay(own.slice(0, far + 1), 0);
   }
 
   /** Names lie faintly on the land; looking up or unrolling the map inks them all, and the next address has its own inked always. */

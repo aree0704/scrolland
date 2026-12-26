@@ -4,6 +4,10 @@ import { AROUND } from '../rules/the-map-is-the-world-unrolled.js';
 import { landPaint } from '../drawing/land-shader.js';
 import { shape } from '../models/shape-kit.js';
 import { roadById } from '../roads/road-curves.js';
+import { DRY_ROADS } from '../routes/roads-that-can-be-lost.js';
+import { isOpenNow } from '../rules/a-delivery-changes-the-map-for-good.js';
+import { isGone } from '../rules/every-letter-opens-and-closes.js';
+import { canalIsWet } from '../travel/what-is-underfoot.js';
 import { FOLK_HEADS } from '../people/folk-heads.js';
 import { makesWay } from './make-way-for-the-rider.js';
 import { upAndDown } from './up-and-down-the-road.js';
@@ -12,6 +16,15 @@ import { upAndDown } from './up-and-down-the-road.js';
 const KEEPS_ASIDE = 1.15;
 
 const ROUNDS = ['ring-a1', 'ring-a3', 'ring-a5', 'ring-a7', 'ring-a9', 'start-lane', 'ring-b1', 'ring-b2', 'ring-b3', 'ring-b4', 'stone-road', 'pear-road', 'ink-road', 'cut-road', 'ring-c1', 'ring-c2', 'ring-c3', 'ring-c4'];
+
+/** How many carts there are on each reach of the dry canal, and where on their round they begin. */
+const IN_THE_BED = [[1, [0.02, 0.13, 0.27, 0.42, 0.55, 0.68, 0.79, 0.9]], [2, [0.12, 0.45, 0.8]], [3, [0.3]], [4, [0.1, 0.6]]];
+/** One reach of the bed from bridge to bridge: down the ramp, along the bed and up again. */
+function bedOf(n) {
+  const [down, bed, up] = DRY_ROADS.filter(({ id }) => id === `dry-${n}`);
+  const all = (name) => [...down[name], ...bed[name].slice(1), ...up[name].slice(1)];
+  return { ...bed, line: all('line'), heights: all('heights') };
+}
 
 const donkey = (kit) => {
   kit.ball(0.42, { at: [0, 1.05, -2.5], scale: [0.85, 0.9, 1.55], paint: '#9b8f84', top: '#b9ada0' });
@@ -47,7 +60,11 @@ const cart = (load) => shape((kit) => {
 /** Adds the carts. Returns { roll(time, centre) }. */
 export function sendOutTheCarts(stage) {
   const paint = landPaint({ vertexColors: true, bend: 'rigid', defines: { RIM: '0.25' } });
-  const carts = ROUNDS.map((id, n) => ({ road: roadById[id], load: n % LOADS.length, at: (n * 0.37) % 1, pace: 0.42 + (n % 3) * 0.05 }));
+  const onRoads = ROUNDS.map((id, n) => ({ road: roadById[id], load: n % LOADS.length, at: (n * 0.37) % 1, pace: 0.42 + (n % 3) * 0.05 }));
+  // the dry canal is the only level road there is: more carts than on any other, until the water comes
+  const beds = Object.fromEntries(IN_THE_BED.map(([n]) => [n, bedOf(n)]));
+  const inTheBed = IN_THE_BED.flatMap(([n, places]) => places.map((at, k) => ({ road: beds[n], load: (n + k) % LOADS.length, at, pace: 0.44 + (k % 2) * 0.02 })));
+  const carts = [...onRoads, ...inTheBed];
   const meshes = LOADS.map((load, k) => {
     const list = carts.filter((one) => one.load === k);
     const mesh = new THREE.InstancedMesh(cart(load), paint, list.length);
@@ -60,10 +77,12 @@ export function sendOutTheCarts(stage) {
   const tip = new THREE.Euler(0, 0, 0, 'YXZ');
   return {
     count: carts.length,
-    roll(time, centre, rider) {
+    roll(time, centre, rider, land) {
       for (const { mesh, list } of meshes) {
         let n = 0;
         for (const one of list) {
+          if (land && !one.road.isDry && isGone(land, one.road.id)) continue;
+          if (land && one.road.needs && !isOpenNow(land, one.road.needs)) continue;
           const run = one.at * (one.road.line.length - 2) * 2 + Math.max(0, time) * one.pace;
           const { middle, height: road, across, side: hand, facing, lean } = upAndDown(one.road, run, KEEPS_ASIDE);
           const over = makesWay({ around: ((middle.around % AROUND) + AROUND) % AROUND, along: middle.along }, rider);
@@ -72,6 +91,8 @@ export function sendOutTheCarts(stage) {
           const l = middle.along + across[1] * side;
           turn.setFromEuler(tip.set(lean, -facing, Math.sin(time * 5 + n) * 0.012));
           const flat = ((a % AROUND) + AROUND) % AROUND;
+          // in the bed they are gone when the head of the water reaches them
+          if (land && one.road.isDry && canalIsWet(land, flat)) continue;
           const height = road + 0.1;
           const away = stage.fromEye(flat, height, l);
           if (away > 300) continue;

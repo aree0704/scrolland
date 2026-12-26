@@ -1,9 +1,10 @@
 // Says what a traveller would stand on at a place: ground, road, bridge deck or the platform of a landmark.
 import { wayRound } from '../rules/the-map-is-the-world-unrolled.js';
 import { howFar, isOpenNow } from '../rules/a-delivery-changes-the-map-for-good.js';
+import { isGone } from '../rules/every-letter-opens-and-closes.js';
 import { LANDMARKS, topHeight } from '../landmarks/landmark-list.js';
 import { deckUnder } from '../roads/bridge-decks.js';
-import { bankDistance, groundHeight, groundSlope, roadDistance } from '../world/ground.js';
+import { bankDistance, groundHeight, groundSlope, roadAt } from '../world/ground.js';
 import { ESTUARY } from '../world/land-features.js';
 import { CANAL } from '../world/land-features.js';
 
@@ -18,6 +19,7 @@ export function canalIsWet(land, around) {
 /** Can the bridge carry someone here yet? The raised drawbridge cannot. */
 function bridgeIsOpen(land) {
   return (road, share) => {
+    if (isGone(land, road.id)) return false;
     if (!road.needs || isOpenNow(land, road.needs)) return true;
     return road.id === 'bridge-street' && Math.abs(share - 0.5) > 0.085;
   };
@@ -30,12 +32,16 @@ function bridgeIsOpen(land) {
 export function whatIsUnderfoot(land, around, along, height, out = {}) {
   const ground = groundHeight(around, along);
   out.height = ground;
-  out.surface = roadDistance(around, along) < 0 ? 'road' : 'grass';
+  // a road that a letter has yet to open, or has taken away, is only grass
+  const road = roadAt(around, along);
+  out.surface = road && (!road.needs || isOpenNow(land, road.needs)) && !isGone(land, road.id) ? 'road' : 'grass';
   out.wet = false;
   if (ground < 0.4) {
     const { best, kind } = bankDistance(around, along);
     out.surface = 'sand';
     if (best > 0.6 && (kind !== 'canal' || canalIsWet(land, around))) out.wet = true;
+    // the dry bed is a road, hard from the wheels of all the carts
+    else if (kind === 'canal' && best > -1.4) out.surface = 'road';
   }
   const deck = deckUnder(around, along, bridgeIsOpen(land));
   if (deck && deck.height > ground && height > deck.height - 1.6) {

@@ -1,10 +1,13 @@
 // Puts all printed parts over the picture and keeps them up to date.
 import { weightAtHeight } from '../rules/weight-fades-with-height.js';
+import { LETTERS } from '../letters/letter-list.js';
+import { TheChoiceBetweenTwoLetters } from './the-choice-between-two-letters.js';
 import { LegendOfTheOpenMap } from './legend-of-the-open-map.js';
 import { LetterInHand } from './letter-in-hand.js';
 import { NamesOfTheLandmarks } from './names-of-the-landmarks.js';
 import { NewsAndPrompts } from './news-and-prompts.js';
 import { PlateOverTheAddress } from './plate-over-the-address.js';
+import { PlateWhereAWayWasLost } from './plate-where-a-way-was-lost.js';
 import { PlateWhereItChanged } from './plate-where-it-changed.js';
 import { part, show } from './printed-parts.js';
 import { ReadingGlass } from './reading-glass.js';
@@ -29,11 +32,14 @@ export class PrintedPage {
     this.glass = new ReadingGlass(this.root);
     this.landmarks = new NamesOfTheLandmarks(this.root);
     this.address = new PlateOverTheAddress(this.root);
+    this.otherAddress = new PlateOverTheAddress(this.root, 'other');
     this.changed = new PlateWhereItChanged(this.root);
+    this.lost = new PlateWhereAWayWasLost(this.root);
     this.letter = new LetterInHand(this.root);
     this.map = new SmallMap(this.root, world.sheet);
     this.feel = new SpeedSpringAndWeight(this.root);
     this.ways = new TheWaysAndTheirCost(this.root);
+    this.choice = new TheChoiceBetweenTwoLetters(this.root);
     this.legend = new LegendOfTheOpenMap(this.root);
     this.news = new NewsAndPrompts(this.root);
     this.counts = printTheCounts(this.root);
@@ -56,9 +62,15 @@ export class PrintedPage {
     if (isMapOpen) show(this.ways.plate, isPlanning);
     this.ways.plate.classList.toggle('planning', isPlanning);
     if (isPlanning) this.ways.update(game);
+    // a choice between two letters takes the room of the letter in hand: its two cards say all that one says
+    const isChoosing = this.choice.update(game, isMapOpen);
+    this.root.classList.toggle('choosing', isChoosing);
     this.address.update(game, camera, isMapOpen, this.letter.plate.offsetWidth);
-    if (this.changed.update(game.changedPlace, game, camera, isMapOpen)) show(this.address.plate, false);
-    this.landmarks.update(game, camera, lookUp, isMapOpen, this.address.plate);
+    const rival = isChoosing ? LETTERS[game.rival.letter] : null;
+    this.otherAddress.update(game, camera, isMapOpen, 0, rival, this.address.plate);
+    if (this.changed.update(game.changedPlace, game, camera, isMapOpen)) for (const { plate } of [this.address, this.otherAddress]) show(plate, false);
+    this.lost.update(game, camera, isMapOpen, [this.address.plate, this.otherAddress.plate, this.changed.plate, this.map.plate, this.ways.plate, this.feel.plate]);
+    this.landmarks.update(game, camera, lookUp, isMapOpen, [this.address.plate, this.otherAddress.plate, this.lost.plate], rival?.place);
     this.glass.update(game, camera, lookUp, isMapOpen);
     if (!isMapOpen) {
       this.letter.update(game);
@@ -69,7 +81,7 @@ export class PrintedPage {
     this.legend.update(game, camera, open);
     this.news.update(game, seconds, isMapOpen, isPlanning);
     // a headline and the address plate never lie on top of each other
-    if (this.news.left > 0 && !isMapOpen && this.address.plate.getBoundingClientRect().top < window.innerHeight * 0.24) show(this.address.plate, false);
+    if (this.news.left > 0 && !isMapOpen) for (const { plate } of [this.address, this.otherAddress]) if (plate.getBoundingClientRect().top < window.innerHeight * 0.24) show(plate, false);
   }
 
   /** On the way the plates are short and large; whoever stops to choose sees every price. High up, height and weight are told. */

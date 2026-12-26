@@ -56,12 +56,17 @@ const look = ({ around, along, high, RADIUS: r, compare, dark }) => {
 };
 
 const server = await serveFolder(join(here, 'game'));
-// the regatta needs the water, so the two stay in one browser; the rest is shared out
+// the regatta needs the water, so the two stay in one browser; of two letters that exclude each other one is looked at in
+// the first browser and the other in the second, since no land has both; the rest is shared out
 const wanted = process.argv.slice(2);
 const asked = wanted.length ? CHANGES.filter(({ id }) => wanted.includes(id)) : CHANGES;
-const isWet = ({ id }) => ['canal-fills', 'regatta'].includes(id);
-const dry = asked.filter((change) => !isWet(change));
-const lanes = [[...asked.filter(isWet), ...dry.filter((_, i) => i % 3 === 0)], dry.filter((_, i) => i % 3 === 1), dry.filter((_, i) => i % 3 === 2)];
+const NOT_IN_ONE_LAND = [['canal-fills', 'dry-road'], ['rail-open', 'green-lane'], ['blossom', 'orchard-ride']];
+const laneOf = (id) => {
+  if (id === 'regatta') return 0;
+  return NOT_IN_ONE_LAND.find((pair) => pair.includes(id))?.indexOf(id) ?? -1;
+};
+const lanes = [0, 1, 2].map((n) => asked.filter(({ id }) => laneOf(id) === n));
+for (const change of asked.filter(({ id }) => laneOf(id) < 0)) lanes.reduce((least, lane) => (lane.length < least.length ? lane : least)).push(change);
 const lines = {};
 let wrong = 0;
 await Promise.all(lanes.map(async (lane) => {

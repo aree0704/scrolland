@@ -1,4 +1,4 @@
-// Two players carry the same 24 letters by the real rules. One rides the road every time; the other takes whatever the card says
+// Two players carry the letters of one round by the real rules. One rides the road every time; the other takes whatever the card says
 // is quickest, climbs, leaps, slides, pumps and punts, and lets letters fall from the air. Does choosing pay, and does anybody get stuck?
 // Then as many days as you like by whim: any letter next, by any way that is open, wise or not.
 // node tools/choose-or-plod.mjs [days]    or tell instead of days: every letter with the way it went
@@ -7,12 +7,13 @@ import { flyTo, goStraightTo, idle, rideTheRoute } from '../game/src/play/autopi
 import { newGame } from '../game/src/play/new-game.js';
 import { stepTheGame } from '../game/src/play/step-the-game.js';
 import { timeToStepOff } from '../game/src/rules/change-how-you-travel.js';
-import { everyoneWritesBack } from '../game/src/rules/everyone-writes-back.js';
+import { answersCarried, everyoneWritesBack, isTheRoundDone } from '../game/src/rules/everyone-writes-back.js';
 import { GEAR } from '../game/src/rules/stamps-buy-better-gear.js';
 import { isDoorOpen } from '../game/src/rules/the-lamp-carries-the-day-along.js';
 import { wayRound } from '../game/src/rules/the-map-is-the-world-unrolled.js';
 import { groundHeight } from '../game/src/world/ground.js';
 import { seededRandom } from '../game/src/world/seeded-random.js';
+import { finishTheLand } from './one-land.mjs';
 import { houses, plants } from './the-whole-land.mjs';
 
 const STEP = 1 / 30;
@@ -96,14 +97,14 @@ function walkAlong(game, rider) {
 const pickAnything = ({ options }, chance) => 1 + Math.floor(chance() * options.filter((option) => option.open).length);
 
 /** chance: with it the player also turns to any letter and takes any way, wise or not. */
-function carryThemAll(chooses, chance = null, isAfter = false) {
+function carryThemAll(chooses, chance = null, isAfter = false, whichLand = [0, 0, 0]) {
   const game = newGame({ houses, plants });
   const { post, rider } = game;
-  const wanted = isAfter ? LETTER_COUNT + ANSWERS : LETTER_COUNT;
+  const everyId = Object.keys(LETTERS);
   if (isAfter) {
-    // the day after the last page: every way is open, all the gear is bought, and everyone writes back
-    Object.assign(post, { delivered: Object.keys(LETTERS), satchel: [], inHand: null, gear: GEAR.map((piece) => piece.id) });
-    for (const { change } of Object.values(LETTERS)) game.land.changes[change] = 1;
+    // the day after the last page: all the gear is bought, and everyone writes back
+    const arrived = finishTheLand(game, whichLand);
+    Object.assign(post, { delivered: arrived, satchel: [], inHand: null, gear: GEAR.map((piece) => piece.id) });
     everyoneWritesBack(post, Object.keys(LETTERS));
     post.inHand = post.satchel[0];
   }
@@ -116,7 +117,8 @@ function carryThemAll(chooses, chance = null, isAfter = false) {
   let byAir = 0;
   let slowest = { seconds: 0 };
   let place = '';
-  while (post.delivered.length < wanted && game.time < LONGEST_DAY) {
+  const isDone = () => (isAfter ? answersCarried(post, LETTER_COUNT) >= ANSWERS : isTheRoundDone(post, everyId));
+  while (!isDone() && game.time < LONGEST_DAY) {
     const wish = hands(game, day);
     if (Math.abs(rider.speed) > 2) place = `${rider.mode} at ${rider.around.toFixed(0)},${rider.along.toFixed(0)} high ${rider.height.toFixed(1)} heading ${rider.heading.toFixed(2)}`;
     const isDown = ['bike', 'walk'].includes(rider.mode) && !rider.isOnTop;
@@ -153,8 +155,8 @@ function carryThemAll(chooses, chance = null, isAfter = false) {
     }
   }
   if (process.argv[2] === 'tell') console.log(told.join('\n'));
-  const stuck = post.delivered.length < wanted ? `; stuck with ${post.inHand}, ${rider.mode} at ${rider.around.toFixed(0)},${rider.along.toFixed(0)} high ${rider.height.toFixed(0)}, way ${game.route?.kind}` : '';
-  return { delivered: post.delivered.length - (isAfter ? LETTER_COUNT : 0), minutes: game.time / 60, stamps: post.stamps, setBacks, byAir, ways, slowest, stuck };
+  const stuck = !isDone() ? `; stuck with ${post.inHand}, ${rider.mode} at ${rider.around.toFixed(0)},${rider.along.toFixed(0)} high ${rider.height.toFixed(0)}, way ${game.route?.kind}` : '';
+  return { delivered: isAfter ? answersCarried(post, LETTER_COUNT) : post.delivered.length, minutes: game.time / 60, stamps: post.stamps, setBacks, byAir, ways, slowest, stuck };
 }
 
 const plodder = carryThemAll(false);
@@ -170,7 +172,7 @@ if (!pays) process.exitCode = 1;
 
 const DAYS = Number(process.argv[2]) || 10;
 // every other day is one after the last page
-const whims = Array.from({ length: DAYS }, (_, n) => carryThemAll(true, seededRandom(n + 1), n % 2 > 0));
+const whims = Array.from({ length: DAYS }, (_, n) => carryThemAll(true, seededRandom(n + 1), n % 2 > 0, [n >> 1, n >> 2, n >> 3].map((bit) => bit & 1)));
 const stuck = whims.filter((one) => one.stuck);
 const sum = (name) => whims.reduce((total, one) => total + one[name], 0);
 const ways = {};

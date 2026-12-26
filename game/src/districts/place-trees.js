@@ -7,6 +7,7 @@ import { stallNear } from './where-the-markets-stand.js';
 import { bankDistance, groundHeight, groundSlope, plannedRoadDistance, roadDistance } from '../world/ground.js';
 import { HELTER_HILL, ORCHARD, PASTURE, PICTURES, PLAZA, QUARRY } from '../world/land-features.js';
 import { seededRandom } from '../world/seeded-random.js';
+import { downIntoTheBed, TURNINGS } from '../world/slipways-into-the-bed.js';
 import { DISTRICTS } from './district-list.js';
 import { KEEP_CLEAR } from './place-houses.js';
 import { districtAt } from './which-district.js';
@@ -29,6 +30,16 @@ export function nearFigure(around, along, margin = 1.12) {
 
 /** Would its crown hang over the railway? */
 const onTheRails = ({ kind, around, along, scale }) => RAIL_WAY.line.some(([a, l]) => Math.abs(l - along) < 7 && Math.hypot(a - around, l - along) < (kind === 'hedge' ? 3.4 : 2.2 + 3 * scale));
+
+/** Or over one of the tracks that go down into the bed of the canal? */
+const TRACKS = TURNINGS.flatMap((turning) => [1, -1].flatMap((way) => downIntoTheBed(turning, way).slice(0, 4)));
+const onATrack = ({ kind, around, along, scale }) => TRACKS.some(([a, l], n) => {
+  if (n % 4 === 3) return false;
+  const [b, m] = TRACKS[n + 1];
+  const x = wayRound(tidy(a), around);
+  const share = Math.max(0, Math.min(1, (x * (b - a) + (along - l) * (m - l)) / ((b - a) ** 2 + (m - l) ** 2)));
+  return Math.hypot(x - (b - a) * share, along - l - (m - l) * share) < (kind === 'hedge' ? 4.2 : 1.8 + 1.6 * scale);
+});
 
 /** Would it stand in the middle of the word that the sheep are to spell? */
 const inTheWord = ({ around, along }) => Math.abs(wayRound(PASTURE.around, around)) < PASTURE.half[0] && Math.abs(along - PASTURE.along) < PASTURE.half[1];
@@ -120,5 +131,5 @@ export function placeTrees(fields, houses) {
     const tall = index === 4 || index === 6 ? 0.6 : 0.15;
     put(random() < tall ? 'tall' : 'round', around, along, 0.75 + random() * 0.5);
   }
-  return plants.filter((plant) => !onTheRails(plant) && !hangsOverACliff(plant) && !growsIntoAHouse(plant, houses) && !inTheWord(plant) && !onAPicture(plant) &&!lodgeNear(plant.around, plant.along, 6) && !stallNear(plant.around, plant.along, 5));
+  return plants.filter((plant) => !onTheRails(plant) && !onATrack(plant) && !hangsOverACliff(plant) && !growsIntoAHouse(plant, houses) && !inTheWord(plant) && !onAPicture(plant) &&!lodgeNear(plant.around, plant.along, 6) && !stallNear(plant.around, plant.along, 5));
 }

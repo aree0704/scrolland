@@ -5,10 +5,12 @@ import { airMailPays, fallToItsSide, letTheLetterGo, letterForTheDoorBelow, metr
 import { deliveryPay, MOST_LETTERS } from '../rules/a-full-satchel-is-heavier.js';
 import { payForABetterWay } from '../rules/beat-the-road-and-be-paid-for-it.js';
 import { everyoneWritesBack } from '../rules/everyone-writes-back.js';
-import { handOverTheLetter, lettersWaiting, takeTheLetter } from '../rules/the-next-address-is-overhead.js';
+import { isGone } from '../rules/every-letter-opens-and-closes.js';
+import { theGooseIsFaster, theOtherIsTooLate } from '../rules/letters-that-exclude-each-other.js';
+import { handOverTheLetter, takeWhatWaits } from '../rules/the-next-address-is-overhead.js';
 import { isDoorOpen } from '../rules/the-lamp-carries-the-day-along.js';
 import { LETTERS } from '../letters/letter-list.js';
-import { changeById } from '../letters/what-each-delivery-changes.js';
+import { asItTurnsOut, changeById } from '../letters/what-each-delivery-changes.js';
 import { groundHeight } from '../world/ground.js';
 
 /** Metres from a door within which you are at it. */
@@ -79,11 +81,25 @@ const nearestDoor = (post, rider) => [...post.satchel].sort((a, b) => flat(LETTE
 /** A letter has arrived: the change begins, a better way is paid for, and whatever the people there want sent on comes along. */
 function theyHaveIt(game, { letter, stamps, byAir, nth, change }, tell) {
   const { post, land } = game;
+  // an answer to somebody whose letter once came too late changes nothing any more
   const isNews = changeTheMap(land, change);
   const better = payForABetterWay(post, letter.id);
   if (isNews) {
-    const fresh = lettersWaiting(post, LETTERS).filter(({ id }) => takeTheLetter(post, id, MOST_LETTERS));
-    tell({ kind: 'delivered', letter, stamps, byAir, nth, better, change: changeById[change], fresh });
+    const tooLate = LETTERS[theOtherIsTooLate(post, letter.id)];
+    const fresh = takeWhatWaits(post, LETTERS, MOST_LETTERS);
+    tell({ kind: 'delivered', letter, stamps, byAir, nth, better, tooLate, change: asItTurnsOut(changeById[change], isGone(land, 'canal')), fresh });
   } else tell({ kind: 'answered', letter, stamps, byAir, nth, better, fresh: everyoneWritesBack(post, Object.keys(LETTERS)) });
+  game.askAgain = 0;
+}
+
+/** The goose is your rival: a pair that you leave lying for a day she settles herself, and the land changes her way. */
+export function letTheGooseBeFirst(game, tell, seconds) {
+  const { post, land, falling } = game;
+  if (falling) return;
+  const first = theGooseIsFaster(post, seconds);
+  if (!first) return;
+  const letter = LETTERS[first.carried];
+  changeTheMap(land, letter.change);
+  tell({ kind: 'goose-first', letter, tooLate: LETTERS[first.refused], change: changeById[letter.change], fresh: takeWhatWaits(post, LETTERS, MOST_LETTERS) });
   game.askAgain = 0;
 }

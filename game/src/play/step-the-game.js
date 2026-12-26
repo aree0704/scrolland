@@ -5,7 +5,8 @@ import { noteTheClimb } from '../rules/a-landmark-in-every-view.js';
 import { runTheClock } from '../rules/beat-the-road-and-be-paid-for-it.js';
 import { mountOrDismount } from '../rules/change-how-you-travel.js';
 import { FIRST_CLIMB } from '../rules/every-road-has-its-price.js';
-import { everyoneWritesBack } from '../rules/everyone-writes-back.js';
+import { everyoneWritesBack, isTheRoundDone } from '../rules/everyone-writes-back.js';
+import { nameOfTheLand } from '../rules/letters-that-exclude-each-other.js';
 import { pickUpAFind } from '../rules/figures-only-seen-from-overhead.js';
 import { noticeTrouble, setBackOnTheRoad } from '../rules/never-lost-never-stuck.js';
 import { nothingIsLeftToNotice } from '../rules/notice-everything-and-be-printed.js';
@@ -22,7 +23,7 @@ import { changeById, OWN_STAMP, secondsToGrow } from '../letters/what-each-deliv
 import { moveTheRider } from '../travel/move-the-rider.js';
 import { turnOfTheRut } from '../travel/the-road-steers-a-little.js';
 import { chooseTheWay, turnToALetter } from './plan-the-way.js';
-import { handOverAtTheDoor, sendItByAir } from './put-letters-into-hands.js';
+import { handOverAtTheDoor, letTheGooseBeFirst, sendItByAir } from './put-letters-into-hands.js';
 import { nearestRoadPlace, useWhatIsHere, whatIsHere } from './use-what-is-here.js';
 
 const flat = (a, b) => Math.hypot(wayRound(a.around, b.around), a.along - b.along);
@@ -41,6 +42,7 @@ export function stepTheGame(game, controls, seconds) {
   if (controls.use) useWhatIsHere(game, tell);
   handOverAtTheDoor(game, tell);
   sendItByAir(game, controls, tell, seconds);
+  letTheGooseBeFirst(game, tell, seconds);
   const reached = reachYourFlag(game);
   if (reached) {
     game.askAgain = 0;
@@ -82,7 +84,8 @@ function letTimePass(game, controls, seconds, tell) {
   for (const id of growTheChanges(land, secondsToGrow, seconds)) {
     tell({ kind: 'change-done', change: changeById[id] });
     game.askAgain = 0;
-    if (changeById[id].kind === 'finale') tell({ kind: 'written-back', fresh: everyoneWritesBack(post, Object.keys(LETTERS)) });
+    // whichever letter was the last one: when its change is done the round is, and the land has its name
+    if (post.answersWritten === undefined && isTheRoundDone(post, Object.keys(LETTERS))) tell({ kind: 'written-back', land: nameOfTheLand(post), fresh: everyoneWritesBack(post, Object.keys(LETTERS)) });
   }
 }
 

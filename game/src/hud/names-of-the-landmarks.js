@@ -8,6 +8,8 @@ import { metres, part, show, write } from './printed-parts.js';
 /** How steeply you must look up before all the names come out, and how many are out before that. */
 const LOOKING_UP = 0.45;
 const WHILE_RIDING = 2;
+/** With two addresses to choose between their own two plates are names enough. */
+const WHILE_CHOOSING = 0;
 /** How far apart those two stand, in heights of the picture, and from what share of the way round a landmark hangs. */
 const APART = 0.34;
 const HANGING = 0.27;
@@ -22,8 +24,8 @@ export class NamesOfTheLandmarks {
     }));
   }
 
-  /** address is the red plate: no flag may lie on it. */
-  update(game, camera, lookUp, isMapOpen, address = null) {
+  /** plates are those of the addresses: no flag may lie on them. alsoBound: the place of the other letter of a choice. */
+  update(game, camera, lookUp, isMapOpen, plates = [], alsoBound = '') {
     const { rider } = game;
     const isLooking = lookUp > LOOKING_UP;
     const seen = isMapOpen ? [] : landmarksInView(LANDMARKS, (mark) => camera.view({ around: mark.around, along: mark.along, height: mark.foot + mark.top[2] }), (mark) => straightAcross(rider, { ...mark, height: mark.foot }));
@@ -34,15 +36,15 @@ export class NamesOfTheLandmarks {
     const you = camera.view({ around: rider.around, along: rider.along, height: rider.height }, 1.6);
     // while you ride: two that stand well apart, the outermost first, so that the middle stays open
     if (!isLooking) seen.sort((a, b) => Math.abs(b.x - w / 2) - Math.abs(a.x - w / 2));
-    const red = address?.getBoundingClientRect();
+    const kept = plates.map((plate) => plate.getBoundingClientRect()).filter(({ width }) => width);
     for (const { mark, metres: away, x, y } of seen) {
       // the red plate already names the one you are bound for
-      if (bound?.startsWith(mark.name)) continue;
-      if (!isLooking && (shown.size >= WHILE_RIDING || taken.some((other) => Math.abs(other.x - x) < h * APART))) continue;
+      if (bound?.startsWith(mark.name) || alsoBound.startsWith(mark.name)) continue;
+      if (!isLooking && (shown.size >= (alsoBound ? WHILE_CHOOSING : WHILE_RIDING) || taken.some((other) => Math.abs(other.x - x) < h * APART))) continue;
       // what hangs overhead points down, and its flag hangs from the tip
       const hangs = Math.abs(wayRound(rider.around, mark.around)) > AROUND * HANGING;
       const [top, bottom] = hangs ? [y + h * 0.02, y + h * 0.08] : [y - h * 0.08, y - h * 0.02];
-      if (red?.width && x + h * 0.15 > red.left && x - h * 0.15 < red.right && bottom > red.top && top < red.bottom) continue;
+      if (kept.some((plate) => x + h * 0.15 > plate.left && x - h * 0.15 < plate.right && bottom > plate.top && top < plate.bottom)) continue;
       if (Math.abs(x - you.x) < h * 0.17 && y > you.y - h * 0.22) continue;
       // nothing over the panels at the edges, and no flag over another
       const isBesideAPlate = (x < w * 0.25 || x > w * 0.74) && (y < h * 0.36 || y > h * 0.72);

@@ -6,7 +6,9 @@ import { idle } from '../game/src/play/autopilot.js';
 import { newGame, whatToSave } from '../game/src/play/new-game.js';
 import { stepTheGame } from '../game/src/play/step-the-game.js';
 import { mendAKeptDay } from '../game/src/saving/mend-a-kept-day.js';
+import { rivalOf } from '../game/src/rules/letters-that-exclude-each-other.js';
 import { seededRandom } from '../game/src/world/seeded-random.js';
+import { oneLand } from './one-land.mjs';
 
 const HOW_MANY = Number(process.argv[2] ?? 1500);
 const STEP = 1 / 20;
@@ -22,9 +24,12 @@ function honestDays() {
     const game = newGame();
     const { post, land } = game;
     if (many) {
-      post.delivered = many === letters.length ? [...letters, letters[3]] : letters.slice(0, many);
-      post.satchel = many === letters.length ? [letters[10], letters[17], letters[0]] : letters.slice(many, many + 3);
-      Object.assign(post, { inHand: post.satchel[1], stamps: 77, gear: ['spring', 'pole'], answersWritten: 4 });
+      const { arrived, tooLate } = oneLand(many === 9 ? [0, 0, 0] : [1, 0, 1]);
+      const isWhole = many === letters.length;
+      post.delivered = isWhole ? [...arrived, arrived[3]] : arrived.slice(0, many);
+      post.satchel = isWhole ? [arrived[10], arrived[17], arrived[0]] : arrived.slice(many, many + 3);
+      post.refused = tooLate.filter((id) => post.delivered.includes(rivalOf(id)));
+      Object.assign(post, { inHand: post.satchel[1], stamps: 77, gear: ['spring', 'pole'], ...(isWhole ? { answersWritten: 4 } : {}) });
       for (const id of post.delivered) land.changes[LETTERS[id].change] = 1;
       Object.assign(game.discovery, { read: ['fox'], found: ['tip-fox'], climbed: ['mill'], heard: ['boat'], told: ['door-miller'] });
     }

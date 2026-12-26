@@ -2,13 +2,13 @@
 import { AROUND, straightAcross, wayRound } from '../rules/the-map-is-the-world-unrolled.js';
 import { MOST_LETTERS } from '../rules/a-full-satchel-is-heavier.js';
 import { nearestThingToUse } from '../rules/change-how-you-travel.js';
-import { lettersWaiting, takeTheLetter } from '../rules/the-next-address-is-overhead.js';
+import { takeWhatWaits } from '../rules/the-next-address-is-overhead.js';
 import { setBackOnTheRoad } from '../rules/never-lost-never-stuck.js';
 import { aheadOnTheLine } from '../rules/punt-trolley-and-rope.js';
 import { buyTheGear } from '../rules/stamps-buy-better-gear.js';
 import { LETTERS } from '../letters/letter-list.js';
 import { CANAL_LENGTH, CANAL_RING, RAIL_WAY } from '../routes/canal-rail-and-ropes.js';
-import { nearestWay, openRoads } from '../routes/find-the-way.js';
+import { nearestWay } from '../routes/find-the-way.js';
 import { placeOnTheRope } from '../travel/move-the-rider.js';
 import { THINGS_TO_USE } from '../travel/things-to-use.js';
 import { groundHeight } from '../world/ground.js';
@@ -30,7 +30,7 @@ export function useWhatIsHere(game, tell) {
   }
   if (!thing) return null;
   if (thing.kind === 'post') {
-    const taken = lettersWaiting(post, LETTERS).filter((letter) => takeTheLetter(post, letter.id, MOST_LETTERS));
+    const taken = takeWhatWaits(post, LETTERS, MOST_LETTERS);
     game.askAgain = 0;
     return tell({ kind: 'collected', taken });
   }
@@ -65,7 +65,7 @@ const TAKE = {
 
 /** The nearest dry place on an open road, facing along it. */
 export function nearestRoadPlace(game) {
-  const { way, at } = nearestWay(game.rider, openRoads((id) => game.tools.isOpen(id)).filter((road) => !road.lift));
+  const { way, at } = nearestWay(game.rider, game.tools.roads().filter((road) => !road.lift));
   const n = Math.min(at, way.line.length - 2);
   const [a, along] = way.line[n];
   const [b, m] = way.line[n + 1];

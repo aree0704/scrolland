@@ -20,17 +20,25 @@ const measure = async () => {
   const { PEOPLE, THINGS_TO_TELL } = await import('./src/discovery/what-people-know.js');
   const { GEAR } = await import('./src/rules/stamps-buy-better-gear.js');
   const { LANDMARKS } = await import('./src/landmarks/landmark-list.js');
+  const { nameOfTheLand, PAIRS, rivalOf } = await import('./src/rules/letters-that-exclude-each-other.js');
   const letters = Object.values(LETTERS);
+  // whose letter it was, and who was too late for it
+  const of = (change) => {
+    const letter = letters.find((one) => one.change === change.id);
+    return { letter, tooLate: LETTERS[rivalOf(letter?.id)] };
+  };
+  const ENDINGS_OF_THE_LAND = [0, 1, 2, 3, 4, 5, 6, 7].map((n) => nameOfTheLand({ delivered: PAIRS.map(({ sides }, k) => sides[(n >> k) & 1][0]), refused: [] }));
   const better = { saved: 148, extra: 24 };
   const longest = PEOPLE.reduce((most, person) => (person.kind.length > most.kind.length ? person : most));
   const events = [
-    ...CHANGES.map((change) => ({ kind: 'delivered', change, better })), { kind: 'written-back' }, { kind: 'printed', change: OWN_STAMP },
+    ...CHANGES.map((change) => ({ kind: 'delivered', change, better, ...of(change) })), ...ENDINGS_OF_THE_LAND.map((land) => ({ kind: 'written-back', land })), { kind: 'printed', change: OWN_STAMP },
+    ...CHANGES.map((change) => ({ kind: 'goose-first', change, ...of(change) })).filter(({ tooLate }) => tooLate),
     ...letters.map((letter) => ({ kind: 'answered', letter, better })), ...letters.filter(({ hours }) => hours).map((letter) => ({ kind: 'door-shut', letter })),
     ...FINDS.map((find) => ({ kind: 'find', find })), ...FIGURES.map((figure) => ({ kind: 'figure', figure })), ...LANDMARKS.map((mark) => ({ kind: 'climb-noted', mark })),
     { kind: 'landed', roof: true }, ...['soft', 'firm', 'tumble'].map((manner) => ({ kind: 'landed', across: true, manner })),
     { kind: 'collected', taken: [1, 2, 3] }, { kind: 'collected', taken: [] }, { kind: 'bell', person: longest }, ...THINGS_TO_TELL.map((thing) => ({ kind: 'bell', person: longest, thing })),
     ...GEAR.flatMap((piece) => [{ kind: 'market', piece, answer: 'bought' }, { kind: 'market', piece, answer: 49 }]), { kind: 'set-back' }, { kind: 'flag-reached' }, { kind: 'letter-came-back' },
-    ...CHANGES.map((change) => ({ kind: 'delivered', change, better, byAir: 12, nth: 3 })),
+    ...CHANGES.map((change) => ({ kind: 'delivered', change, better, byAir: 12, nth: 3, ...of(change) })),
   ];
   const box = (element) => element.getBoundingClientRect();
   const isShown = (element) => getComputedStyle(element).display !== 'none' && getComputedStyle(element).visibility !== 'hidden' && box(element).width > 0;
@@ -67,7 +75,21 @@ const measure = async () => {
   // and every card of the ways, from every landmark to every door: the words may not run into the time, nor out of the plate
   Object.assign(day.map, { open: 0, roll: 1, wanted: false });
   const { compareTheWays } = await import('./src/rules/compare-road-canal-rope-and-leap.js');
-  for (const change of CHANGES) game.land.changes[change.id] = 1;
+  // the choice between two letters: every pair, each side in the hand, with the longest metres and times
+  const { OPENS_AND_CLOSES } = await import('./src/rules/every-letter-opens-and-closes.js');
+  for (const { sides } of PAIRS) {
+    for (const [one, other] of [[0, 1], [1, 0]].map((order) => order.map((n) => sides[n][0]))) {
+      Object.assign(game, { flag: null, rival: { letter: other, metres: 1888, seconds: 208, points: [] }, route: { kind: 'road' }, options: [{ kind: 'road', open: true, metres: 1888, seconds: 208, label: 'BY ROAD', cost: 'by bicycle' }] });
+      Object.assign(game.post, { inHand: one, satchel: [one, other] });
+      page.choice.update(game, false);
+      const plate = box(page.choice.plate);
+      if (plate.left < 0 || plate.bottom > box(page.counts).top + 1) said.push(`the choice ${one} or ${other} is not all in the picture`);
+      for (const line of page.choice.plate.querySelectorAll('.head, .bar, .opens, .closes')) if (line.scrollWidth > line.clientWidth + 1) said.push(`the choice ${one} or ${other} cuts off "${line.textContent}"`);
+    }
+  }
+  game.rival = null;
+  const shut = PAIRS.flatMap(({ sides }) => OPENS_AND_CLOSES[LETTERS[sides[0][0]].change].takes);
+  for (const change of CHANGES) if (!shut.includes(change.id)) game.land.changes[change.id] = 1;
   const widthOf = (element) => { const range = document.createRange(); range.selectNodeContents(element); return range.getBoundingClientRect(); };
   const cards = new Set();
   const ways = page.ways;

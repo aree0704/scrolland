@@ -10,7 +10,7 @@ import { part } from './printed-parts.js';
 const WIDE = 372;
 const SCALE = WIDE / AROUND;
 const HIGH = Math.round(ALONG * SCALE);
-const [RED, PAPER, INK] = ['#e0241b', '#fffaf0', '#26252e'];
+const [RED, TEAL, PAPER, INK] = ['#e0241b', '#0b8594', '#fffaf0', '#26252e'];
 
 export class SmallMap {
   constructor(page, sheet) {
@@ -106,10 +106,10 @@ export class SmallMap {
     pen.fillText('YOU', ...at);
   }
 
-  drawLetter([x, y], inHand) {
+  drawLetter([x, y], inHand, color = RED) {
     const { pen } = this;
     const [w, h] = inHand ? [44, 31] : [18, 13];
-    pen.fillStyle = inHand ? RED : PAPER;
+    pen.fillStyle = inHand ? color : PAPER;
     pen.strokeStyle = inHand ? PAPER : INK;
     pen.lineWidth = inHand ? 5 : 2.5;
     pen.fillRect(x - w / 2, y - h / 2, w, h);
@@ -147,23 +147,25 @@ export class SmallMap {
       for (const [dx, dy] of [[0, -11], [7, 5], [-7, 5]]) pen.lineTo(x + dx, y + dy);
       pen.fill();
     }
-    if (line?.points.length > 1) {
-      this.trace(() => {
-        let before = null;
-        for (const [a, l] of line.points) {
-          const x = px(a);
-          if (before === null || Math.abs(x - before) > WIDE / 2) pen.moveTo(x, py(l));
-          else pen.lineTo(x, py(l));
-          before = x;
-        }
-      }, [PAPER, 17], [RED, 10]);
-    }
+    const along = (points) => () => {
+      let before = null;
+      for (const [a, l] of points) {
+        const x = px(a);
+        if (before === null || Math.abs(x - before) > WIDE / 2) pen.moveTo(x, py(l));
+        else pen.lineTo(x, py(l));
+        before = x;
+      }
+    };
+    const { rival } = game;
+    if (rival) this.trace(along(rival.points), [PAPER, 15], [TEAL, 8]);
+    if (line?.points.length > 1) this.trace(along(line.points), [PAPER, 17], [RED, 10]);
     const where = (id) => {
       // an address at the very edge of the sheet is drawn whole
       const [x, y] = [px(LETTERS[id].around), py(LETTERS[id].along)];
       return [Math.max(24, Math.min(WIDE - 24, x)), y];
     };
-    for (const id of post.satchel) if (id !== post.inHand) this.drawLetter(where(id), false);
+    for (const id of post.satchel) if (id !== post.inHand && id !== rival?.letter) this.drawLetter(where(id), false);
+    if (rival) this.drawLetter(where(rival.letter), true, TEAL);
     if (game.flag) this.drawYourFlag(px(game.flag.around), py(game.flag.along));
     else if (LETTERS[post.inHand]) this.drawLetter(where(post.inHand), true);
     this.drawYou(rider, py(rider.along));

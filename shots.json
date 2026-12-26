@@ -1,6 +1,6 @@
 [
-  { "name": "1-cover-the-road-goes-over-your-head.jpg", "query": "?shot=cover&seed=1" },
+  { "name": "1-cover-one-letter-drowns-this-road-the-other-saves-it.jpg", "query": "?shot=cover&seed=1" },
   { "name": "2-the-world-unrolls-into-its-map.jpg", "query": "?shot=map&seed=1" },
   { "name": "3-an-evening-leap-through-the-weightless-middle.jpg", "query": "?shot=leap&seed=1" },
-  { "name": "4-by-night-on-the-canal-a-letter-filled.jpg", "query": "?shot=change&seed=1" }
+  { "name": "4-the-same-place-by-night-after-the-water-came.jpg", "query": "?shot=change&seed=1" }
 ]

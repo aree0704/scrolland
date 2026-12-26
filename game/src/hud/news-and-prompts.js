@@ -8,7 +8,8 @@ import { whoHears } from '../rules/ring-the-bell-and-ask.js';
 import { wayRound } from '../rules/the-map-is-the-world-unrolled.js';
 import { AFLOAT } from '../discovery/find-list.js';
 import { PEOPLE } from '../discovery/what-people-know.js';
-import { ANSWERS } from '../letters/answers-they-write.js';
+import { OPENS_AND_CLOSES, openedAndClosed } from '../rules/every-letter-opens-and-closes.js';
+import { ANSWERS, TOO_LATE } from '../letters/answers-they-write.js';
 import { onYourKeys } from '../input/letters-on-your-keys.js';
 import { part, show, write } from './printed-parts.js';
 
@@ -21,6 +22,16 @@ const flat = (a, b) => Math.hypot(wayRound(a.around, b.around), a.along - b.alon
 function betterWay({ better, byAir, nth }) {
   const quicker = better?.saved ? `${better.saved}\u00a0s better than the road: ${better.extra}\u00a0stamp${better.extra > 1 ? 's' : ''} more` : '';
   return byAir ? `${nth > 1 ? `Letter ${nth} of one flight` : 'Air mail'}: ${byAir}\u00a0stamps more${quicker ? ` · ${quicker}` : ''}` : quicker;
+}
+
+const lower = (who) => who.toLowerCase();
+/** What a letter has closed for good, and what the one writes who was too late. */
+function whatItCost({ letter, tooLate }) {
+  const closed = OPENS_AND_CLOSES[letter.change];
+  const lost = closed ? `Closed for good: ${lower(closed.closes)}.` : '';
+  if (!tooLate) return lost;
+  const who = lower(tooLate.to);
+  return `${lost} ${who[0].toUpperCase()}${who.slice(1)} writes: \u201c${TOO_LATE[tooLate.id]}\u201d`;
 }
 
 /** The answer to the bell, in the words of whoever stood nearest. */
@@ -36,8 +47,12 @@ function whatTheySay({ person, thing }) {
 /** Turns a happening into a headline and a note, or nothing. */
 function headline(event, game) {
   switch (event.kind) {
-    case 'delivered': return [event.change.title, event.change.note, 6.5, betterWay(event)];
-    case 'written-back': return ['EVERYONE WRITES BACK', 'Three answers are in your satchel. Every way across is yours now: beat the road.', 6];
+    case 'delivered': return [event.change.title, event.change.note, event.tooLate ? 9 : 6.5, betterWay(event), whatItCost(event)];
+    case 'goose-first': return ['THE GOOSE WAS FIRST', `You left both letters lying for a day, so she carried the one to ${lower(event.letter.to)}. ${event.change.note}`, 9, '', whatItCost(event)];
+    case 'written-back': {
+      const { length } = openedAndClosed(game.land);
+      return [event.land ?? 'EVERYONE WRITES BACK', `That is what your land is called now: ${length} ways opened, ${length} closed for good. Everyone writes back; three answers are in your satchel.`, 9];
+    }
     case 'answered': return [`${event.letter.to} READS`, ANSWERS[event.letter.id], 6, betterWay(event)];
     case 'letter-came-back': return ['MISSED THE DOOR', 'Somebody ran after you with the letter. It is back in your satchel.', 4];
     case 'door-shut': {
@@ -67,6 +82,7 @@ export class NewsAndPrompts {
     this.plate = part(page, 'plate news');
     this.title = part(this.plate, 'title slab');
     this.note = part(this.plate, 'note');
+    this.cost = part(this.plate, 'cost');
     this.extra = part(this.plate, 'extra');
     this.prompt = part(page, 'prompt');
     this.button = part(this.prompt, '', 'kbd');
@@ -82,6 +98,8 @@ export class NewsAndPrompts {
     write(this.note, onYourKeys(news[1]));
     write(this.extra, news[3] ?? '');
     show(this.extra, Boolean(news[3]));
+    write(this.cost, news[4] ?? '');
+    show(this.cost, Boolean(news[4]));
     this.left = news[2];
     show(this.plate, true);
   }
@@ -121,7 +139,7 @@ export class NewsAndPrompts {
     if (rider.mode === 'air') {
       if (rider.wings < 0.3 && rider.speedUp < -2 && rider.above > 10) return ['SPACE', 'OPEN THE WINGS'];
       if (rider.wake) return ['A D', 'STEER OUT OF THE WAKE'];
-      if (rider.wings > 0.5 && rider.above > 40 && geeseNearby(rider, game.time, 95)) return ['', 'GET BEHIND THE GEESE: THEIR WAKE CARRIES YOU'];
+      if (rider.wings > 0.5 && rider.above > 40 && geeseNearby(rider, game.time, 95, game.tools.isLost)) return ['', 'GET BEHIND THE GEESE: THEIR WAKE CARRIES YOU'];
       if (rider.height > 90 && isOneAhead(game.discovery, AFLOAT, rider, game.time)) return ['', rider.wings > 0.5 ? 'A LOST BALLOON: FLY THROUGH IT' : 'A LOST BALLOON: OPEN THE WINGS AND CATCH IT'];
       if (rider.stalling) return ['W', 'NOSE DOWN FOR SPEED'];
       if (rider.above < 26 && rider.speedUp < -4 && rider.wings > 0.5) return ['S', 'FLARE TO LAND SOFTLY'];

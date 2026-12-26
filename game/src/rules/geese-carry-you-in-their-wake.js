@@ -1,11 +1,14 @@
 // Wild geese fly the length of the land up where little weighs much; open your wings behind them and their wake takes you along.
 import { ALONG, AROUND, RADIUS, wayRound } from './the-map-is-the-world-unrolled.js';
 
-/** Each skein turns back at the ends of the land. pace: metres a second, faster than any road. */
+/**
+ * Each skein turns back at the ends of the land. pace: metres a second, faster than any road. They fly where the middle is
+ * empty: every rope that is strung through it sends one of them away for good.
+ */
 export const SKEINS = [
-  { around: 226, height: 96, count: 9, pace: 15, start: 420 },
-  { around: 860, height: 108, count: 7, pace: 14, start: 2100 },
-  { around: 1010, height: 90, count: 7, pace: 16, start: 150 },
+  { id: 'geese-of-tierwick', around: 226, height: 96, count: 9, pace: 15, start: 420 },
+  { id: 'geese-of-quarters', around: 860, height: 108, count: 7, pace: 14, start: 2100 },
+  { id: 'geese-of-longspan', around: 1010, height: 90, count: 7, pace: 16, start: 150 },
 ];
 const RUN = ALONG - 60;
 
@@ -23,8 +26,8 @@ function seenFrom(leader, rider) {
 }
 
 /** The nearest skein within so many metres, for pointing it out. */
-export function geeseNearby(rider, time, reach) {
-  return SKEINS.map((skein) => whereTheGeeseAre(skein, time)).find((leader) => {
+export function geeseNearby(rider, time, reach, isLost = () => false) {
+  return SKEINS.filter(({ id }) => !isLost(id)).map((skein) => whereTheGeeseAre(skein, time)).find((leader) => {
     const { behind, aside, above } = seenFrom(leader, rider);
     return Math.hypot(behind, aside, above) < reach;
   }) ?? null;
@@ -34,9 +37,10 @@ export function geeseNearby(rider, time, reach) {
  * Draws a rider on open wings along behind the leader, as long as they do not steer or dive out of it. Returns how firmly
  * the wake holds, 0 to 1.
  */
-export function joinTheWake(rider, controls, time, seconds) {
+export function joinTheWake(rider, controls, time, seconds, isLost = () => false) {
   if (rider.wings < 0.5 || Math.abs(controls.turn) > 0.6 || Math.abs(controls.push) > 0.6) return 0;
   for (const skein of SKEINS) {
+    if (isLost(skein.id)) continue;
     const leader = whereTheGeeseAre(skein, time);
     const { behind, aside, above } = seenFrom(leader, rider);
     if (behind < 0 || behind > 46 || Math.abs(aside) > 20 || Math.abs(above) > 16) continue;

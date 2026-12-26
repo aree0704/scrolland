@@ -3,8 +3,10 @@ import * as THREE from 'three';
 import { AROUND } from '../rules/the-map-is-the-world-unrolled.js';
 import { landPaint } from '../drawing/land-shader.js';
 import { ShapeKit } from '../models/shape-kit.js';
+import { DRY_ROADS, GREEN_LANE } from '../routes/roads-that-can-be-lost.js';
 import { groundHeight } from '../world/ground.js';
 import { canalAlong } from '../world/land-features.js';
+import { TURNINGS } from '../world/slipways-into-the-bed.js';
 import { DECKS } from './bridge-decks.js';
 import { ROAD_LINES, sideOf } from './road-curves.js';
 
@@ -14,7 +16,13 @@ const PROFILE = [
   [0, '#f7eed6', 0.12], [0.34, '#efe0ba', 0.1], [0.5, '#d9c597', 0.07], [0.62, '#f3e6c4', 0.1], [0.93, '#f6ecd2', 0.09], [1.0, '#a8946c', 0.05], [1.13, '#7c6a4a', -0.12],
 ];
 
-function strip(road, from, to) {
+/** What is left of a road that a letter has taken: earth where the stones were, and grass coming in from both sides. */
+export const GROWN_OVER = [
+  [-1.2, '#8d9a52', 0.04], [-0.95, '#a3a860', 0.1], [-0.6, '#b39a68', 0.09], [-0.42, '#8a6f48', 0.07], [-0.25, '#9ba25a', 0.11],
+  [0, '#a9ad62', 0.13], [0.25, '#9ba25a', 0.11], [0.42, '#8a6f48', 0.07], [0.6, '#b39a68', 0.09], [0.95, '#a3a860', 0.1], [1.2, '#8d9a52', 0.04],
+];
+
+export function strip(road, from, to, profile = PROFILE) {
   const position = [];
   const color = [];
   const index = [];
@@ -23,7 +31,7 @@ function strip(road, from, to) {
   for (let n = from; n <= to; n++) {
     const [a, l] = road.line[n];
     const [sx, sy] = sideOf(road.line, n);
-    for (const [share, paint, up] of PROFILE) {
+    for (const [share, paint, up] of profile) {
       const w = (share * road.width) / 2;
       const x = a + sx * w;
       const y = l + sy * w;
@@ -33,7 +41,7 @@ function strip(road, from, to) {
       across.push(share, n);
     }
   }
-  const wide = PROFILE.length;
+  const wide = profile.length;
   for (let n = 0; n < to - from; n++) {
     for (let k = 0; k < wide - 1; k++) {
       const a = n * wide + k;
@@ -64,6 +72,8 @@ function arches(deck) {
     const lean = Math.atan2(road.heights[n + 1] - road.heights[n], long);
     kit.group({ at: [middle[0], high, -middle[1]], turn: [lean, -turn, 0] }, () => {
       kit.box(road.width + 1, 0.7, long, { at: [0, -0.72, 0], paint: stone });
+      // the parapet is open where a track turns off into the bed of the canal
+      if (TURNINGS.some((turning) => turning.road === road.id && n <= turning.at && n >= turning.at - 2)) return;
       for (const side of [-1, 1]) {
         kit.box(0.45, 1.1, long, { at: [(side * (road.width + 0.7)) / 2, -0.1, 0], paint: '#e6dabb', foot: 0.2 });
         kit.box(0.62, 0.16, long, { at: [(side * (road.width + 0.7)) / 2, 1.0, 0], paint: '#b9a67d' });
@@ -87,14 +97,15 @@ export function buildRoads(pieces) {
   const paint = landPaint({ vertexColors: true, printed: true, grainy: true, lift: 2, defines: { ROAD: 1 } });
   const stonePaint = landPaint({ vertexColors: true, grainy: true });
   const built = {};
-  for (const road of ROAD_LINES) {
-    built[road.id] = [];
+  for (const road of [...ROAD_LINES, ...DRY_ROADS, GREEN_LANE]) {
+    built[road.id] ??= [];
     if (road.id === 'bridge-street') continue;
     const add = (mesh, n, reach, shadow) => {
       const [a, l] = road.line[n];
       const piece = pieces.add(mesh, ((a % AROUND) + AROUND) % AROUND, l, reach, { shadow, height: road.heights[n] });
       mesh.userData.baseX = -Math.floor(a / AROUND) * AROUND;
-      piece.on = !road.needs;
+      // the bed of the canal is ridden from the first day, but it has no stones yet
+      piece.on = !road.needs && !road.isDry;
       built[road.id].push(piece);
     };
     const chunk = 26;

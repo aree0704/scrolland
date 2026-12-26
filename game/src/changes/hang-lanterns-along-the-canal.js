@@ -46,7 +46,7 @@ export function hangLanternsAlongTheCanal(pieces) {
   const spots = lanternSpots();
   const wood = landPaint({ vertexColors: true, bend: 'rigid' });
   const glow = landPaint({ vertexColors: true, bend: 'rigid', glow: 0, glowColor: '#ffb45c', clear: 0.5 });
-  const [stand, light] = [post(), paper()];
+  const [stand, lantern] = [post(), paper()];
   const matrix = new THREE.Matrix4();
   const made = [];
   const stretches = new Map();
@@ -55,7 +55,7 @@ export function hangLanternsAlongTheCanal(pieces) {
     stretches.set(stretch, [...(stretches.get(stretch) ?? []), spot]);
   }
   for (const [stretch, group] of stretches) {
-    for (const [geometry, paint] of [[stand, wood], [light, glow]]) {
+    for (const [geometry, paint] of [[stand, wood], [lantern, glow]]) {
       const mesh = new THREE.InstancedMesh(geometry, paint, group.length);
       group.forEach(({ around, along, height, turn }, n) => mesh.setMatrixAt(n, matrix.makeRotationY(turn).setPosition(around, height, -along)));
       made.push(pieces.add(mesh, (stretch + 0.5) * 128, 700, 84, { height: 2, shadow: false, far: 170 }));
@@ -64,13 +64,13 @@ export function hangLanternsAlongTheCanal(pieces) {
   // their light lies on the water, a little in front of each
   const onTheWater = ({ around, along, turn }) => ({ around: around - Math.sin(turn) * 3.4, along: along + Math.cos(turn) * 3.4 });
   const shine = layPoolsOfLight(pieces, [...stretches].map(([stretch, group]) => ({ lamps: group.map(onTheWater), middle: [(stretch + 0.5) * 128, 700] })), { reach: 6.5, level: -0.42 });
-  return {
-    spots,
-    light(share) {
-      for (const piece of made) piece.on = share > 0;
-      // they are lit as the water passes
-      glow.uniforms.uGlow.value = share * 0.9;
-      shine.uniforms.uGlow.value = share * 0.9;
-    },
+  const light = (share) => {
+    for (const piece of made) piece.on = share > 0;
+    // they are lit as the water passes
+    glow.uniforms.uGlow.value = share * 0.9;
+    shine.uniforms.uGlow.value = share * 0.9;
   };
+  // nobody hangs lanterns over a dry ditch
+  light(0);
+  return { spots, light };
 }

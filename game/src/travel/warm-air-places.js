@@ -8,9 +8,10 @@ export const WARM_AIR = [
   { id: 'smokehouse', around: 1076, along: 372, reach: 17, strength: 9.5, needs: 'quay-chimney' },
   { id: 'baker', around: 128, along: 120, reach: 16, strength: 8.5 },
   { id: 'potter', around: 256, along: 214, reach: 16, strength: 8.5 },
+  { id: 'bees', around: 446, along: 1048, reach: 24, strength: 8.5, needs: 'blossom', hums: true },
   { id: 'wheat', around: 690, along: 300, reach: 26, strength: 7, sunny: true },
   { id: 'rape', around: 392, along: 760, reach: 26, strength: 7, sunny: true },
   { id: 'flats', around: 740, along: 790, reach: 26, strength: 7, sunny: true },
 ];
-export const CHIMNEYS = WARM_AIR.filter((column) => !column.sunny);
+export const CHIMNEYS = WARM_AIR.filter((column) => !column.sunny && !column.hums);
 export const KILNS = CHIMNEYS.filter((column) => !column.mouth);

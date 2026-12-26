@@ -11,6 +11,7 @@ import { ALONG, AROUND, RADIUS, wayRound } from '../game/src/rules/the-map-is-th
 import { COUNTERS, THINGS_TO_USE } from '../game/src/travel/things-to-use.js';
 import { groundHeight } from '../game/src/world/ground.js';
 import { seededRandom } from '../game/src/world/seeded-random.js';
+import { oneLand } from './one-land.mjs';
 import { houses, plants } from './the-whole-land.mjs';
 
 const days = Number(process.argv[2] ?? 40);
@@ -27,7 +28,7 @@ function oneDay(seed) {
   const random = seededRandom(seed);
   let game = newGame({ houses, plants });
   // some days begin with half the map already changed
-  if (seed % 2) for (const letter of Object.values(LETTERS)) if (random() < 0.6) game.land.changes[letter.change] = 1;
+  if (seed % 2) for (const id of oneLand([random(), random(), random()].map(Math.round)).arrived) if (random() < 0.6) game.land.changes[LETTERS[id].change] = 1;
   game.post.stamps = 200;
   let held = idle();
   let until = 0;

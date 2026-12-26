@@ -1,4 +1,4 @@
-// After each of the 24 deliveries the view must go to the change by itself, show its plate, and come back to the road.
+// After each of the deliveries the view must go to the change by itself, show its plate, and come back to the road.
 // node tools/eyes-follow-the-change.mjs
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';

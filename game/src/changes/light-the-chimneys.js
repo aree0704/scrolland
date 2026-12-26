@@ -37,9 +37,9 @@ export function lightTheChimneys(pieces, scene) {
   }
   const puffs = new SoftPuffs(scene, CHIMNEYS.length * PUFFS);
   return {
-    smoke(time, howLit, wrapTo) {
+    smoke(time, howLit, wrapTo, isLost = () => false) {
       CHIMNEYS.forEach((place, c) => {
-        const lit = place.needs ? howLit(place.needs) : 1;
+        const lit = isLost(place.id) ? 0 : place.needs ? howLit(place.needs) : 1;
         const base = groundHeight(place.around, place.along) + (place.mouth ?? TOP);
         for (let n = 0; n < PUFFS; n++) {
           const slot = c * PUFFS + n;

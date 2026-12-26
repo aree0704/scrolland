@@ -40,7 +40,7 @@ try {
   await browser.evaluate('scrolland.draw = scrolland.day.stage.draw; scrolland.day.stage.draw = () => {}');
   await pause(500);
   await picture('title');
-  check('the title has counts', /\d+ districts.*\d+ ways to travel/.test((await state()).title), `${(await state()).title.length} characters`);
+  check('the title has counts', /\d+ letters, \d+ endings.*\d+ ways to travel/.test((await state()).title), `${(await state()).title.length} characters`);
   await browser.evaluate("document.querySelector('.page button').click()");
   await pause(300);
   await key('keyDown', 'KeyW');

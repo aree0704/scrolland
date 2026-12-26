@@ -22,6 +22,7 @@ export function layTheRailway(pieces) {
   const paint = landPaint({ vertexColors: true, grainy: true });
   const { line, heights } = RAIL_WAY;
   const chunk = 28;
+  const laid = [];
   for (let from = 0; from < line.length - 1; from += chunk) {
     const to = Math.min(line.length - 1, from + chunk);
     const kit = new ShapeKit();
@@ -42,7 +43,7 @@ export function layTheRailway(pieces) {
       if (drop > 1.2 && n % 2 === 0 && Math.abs(-at[2] - canalAlong(at[0])) > 4) kit.group({ at: [at[0], at[1] - drop, at[2]], turn: [0, turn, 0] }, () => { for (const x of [-1.1, 1.1]) kit.bar([x * 1.6, 0, 0], [x, drop - 0.3, 0], 0.2, { paint: '#8a5a34', square: true }); });
     }
     const middle = line[Math.round((from + to) / 2)];
-    pieces.add(new THREE.Mesh(kit.build(), paint), middle[0], middle[1], 66, { height: heights[from] });
+    laid.push(pieces.add(new THREE.Mesh(kit.build(), paint), middle[0], middle[1], 66, { height: heights[from] }));
   }
   const body = landPaint({ vertexColors: true, bend: 'rigid' });
   const trolley = new THREE.Mesh(trolleyShape(), body);
@@ -57,7 +58,7 @@ export function layTheRailway(pieces) {
   for (const [n, away] of [[0, -2.1], [line.length - 1, 2.1]]) {
     const stop = new THREE.Mesh(buffers, body);
     stop.position.set(line[n][0], heights[n], -(line[n][1] + away));
-    pieces.add(stop, line[n][0], line[n][1] + away, 5);
+    laid.push(pieces.add(stop, line[n][0], line[n][1] + away, 5));
   }
   const at = { around: line[0][0], along: line[0][1], height: heights[0] };
   const piece = pieces.add(trolley, at.around, at.along, 5, { height: at.height });
@@ -74,5 +75,9 @@ export function layTheRailway(pieces) {
       handle.rotation.x = Math.sin(stroke * 1.6) * 0.32;
     },
     rest: at,
+    /** The cowherd was first: rails, sleepers and buffers go, from the valley to the orchard. */
+    takeUp(share) {
+      laid.forEach((one, n) => { one.on = share <= (n + 0.5) / laid.length; });
+    },
   };
 }

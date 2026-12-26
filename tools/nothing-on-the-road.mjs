@@ -1,18 +1,28 @@
 // Takes every triangle that is drawn on the land and asks whether it sticks into the room a rider needs on a road: two metres
 // wide about the middle of the road, from the knee to the top of the ears. Prints what does, thing by thing.
-// node tools/nothing-on-the-road.mjs [how many to print]
+// No land has every way, so it looks at one of three: the first morning, the land of the first letters of each pair, or that
+// of the second ones. Hurdles and young trees may stand on a road that this land has lost.
+// node tools/nothing-on-the-road.mjs [morning|water|wheels] [how many to print]
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openBrowser } from './headless-browser.mjs';
 import { serveFolder } from './serve-folder.mjs';
 
-const most = Number(process.argv[2] ?? 30);
+const which = process.argv[2] ?? 'morning';
+const most = Number(process.argv[3] ?? 12);
 const server = await serveFolder(join(fileURLToPath(new URL('..', import.meta.url)), 'game'));
 const browser = await openBrowser({ width: 320, height: 200 });
 
-const search = async () => {
+const search = async (which) => {
   const { day } = window.scrolland;
-  const { ROAD_LINES } = await import('./src/roads/road-curves.js');
+  const { CHANGES } = await import('./src/letters/what-each-delivery-changes.js');
+  const { isGone } = await import('./src/rules/every-letter-opens-and-closes.js');
+  const { DRY_ROADS, GREEN_LANE } = await import('./src/routes/roads-that-can-be-lost.js');
+  const theOthers = { morning: CHANGES.map(({ id }) => id), water: ['dry-road', 'green-lane', 'orchard-ride'], wheels: ['canal-fills', 'rail-open', 'blossom'] }[which];
+  const changes = CHANGES.map(({ id }) => id).filter((id) => !theOthers.includes(id));
+  const land = { changes: Object.fromEntries(changes.map((id) => [id, 1])) };
+  const { ROAD_LINES: everyLine } = await import('./src/roads/road-curves.js');
+  const ROAD_LINES = [...everyLine, ...DRY_ROADS, GREEN_LANE].filter((road) => !isGone(land, road.id) && !(road.isDry && land.changes['canal-fills']) && (!road.needs || land.changes[road.needs]));
   const THREE = await import('three');
   const AROUND = 1280;
   const HALF = 1;
@@ -20,7 +30,9 @@ const search = async () => {
   const squares = new Map();
   const { CANAL_RING, RAIL_WAY } = await import('./src/routes/canal-rail-and-ropes.js');
   const ring = CANAL_RING.map(([a, l]) => [a, l]);
-  for (const road of [...ROAD_LINES, RAIL_WAY, { id: 'the canal', line: ring, heights: ring.map(() => 0.2) }]) {
+  const onRails = land.changes['rail-open'] ? [RAIL_WAY] : [];
+  const onWater = land.changes['canal-fills'] ? [{ id: 'the canal', line: ring, heights: ring.map(() => 0.2) }] : [];
+  for (const road of [...ROAD_LINES, ...onRails, ...onWater]) {
     for (let i = 0; i < road.line.length - 1; i++) {
       const [a, l] = road.line[i];
       const [b, m] = road.line[i + 1];
@@ -80,10 +92,8 @@ const search = async () => {
       }
     }
   };
-  // the land as it is when every letter has arrived
-  const { CHANGES } = await import('./src/letters/what-each-delivery-changes.js');
   day.stage.draw = () => {};
-  window.scrolland.restage('anywhere', { a: 640, l: 60, changed: CHANGES.map((one) => one.id).join(',') });
+  window.scrolland.restage('anywhere', { a: 640, l: 60, changed: changes.join(',') });
   for (let n = 0; n < 30; n++) day.show(0.3);
   // from afar the landmarks are drawn a little larger than they are
   for (const { object } of day.stage.pieces.pieces) object.scale.setScalar(1);
@@ -121,8 +131,8 @@ const search = async () => {
 try {
   await browser.goto(`${server.url}/index.html?shot=anywhere`);
   await browser.waitFor("document.documentElement.dataset.ready === 'yes'", 60000);
-  const { triangles, all, kinds } = await browser.evaluate(`(${search})()`);
-  console.log(`${(triangles / 1e6).toFixed(2)} M triangles near roads looked at; ${kinds.map(([name, n]) => `${name || 'plain'} ${n}`).join(', ')}`);
+  const { triangles, all, kinds } = await browser.evaluate(`(${search})('${which}')`);
+  console.log(`${which}: ${(triangles / 1e6).toFixed(2)} M triangles near roads looked at; ${kinds.map(([name, n]) => `${name || 'plain'} ${n}`).join(', ')}`);
   console.log(`${all.length} things stick into the way`);
   // a ramp that begins on a crossing touches the road beside it with a few points; anything larger is a fault
   if (all.some((one) => one.points > 100)) process.exitCode = 1;

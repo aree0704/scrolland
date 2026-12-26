@@ -1,6 +1,8 @@
 // The four moments shown in the screenshots, each reached by playing: the road overhead, the map, the leap, the canal.
 import { goStraightTo, idle } from '../play/autopilot.js';
 import { AROUND, RADIUS, straightAcross, wayRound } from '../rules/the-map-is-the-world-unrolled.js';
+import { LETTERS } from '../letters/letter-list.js';
+import { isTheRoundDone } from '../rules/everyone-writes-back.js';
 import { isDoorOpen } from '../rules/the-lamp-carries-the-day-along.js';
 import { landmarkById, topHeight } from '../landmarks/landmark-list.js';
 import { CANAL_LENGTH, RAIL_WAY, ROPES } from '../routes/canal-rail-and-ropes.js';
@@ -56,7 +58,8 @@ export const MOMENTS = {
   /** The whole round: rides on from letter to letter until so many are delivered. The play-test runs it to the last page. */
   round({ day, wish, playOn, rideOn, letter }) {
     const { game } = day;
-    const wanted = wish('letters', 24);
+    const wanted = wish('letters', Infinity);
+    const everyId = Object.keys(LETTERS);
     playOn(() => {
       const next = letter(game.post.inHand);
       if (!next) return idle();
@@ -64,29 +67,34 @@ export const MOMENTS = {
       if (away > 34) return rideOn(game);
       const waits = away < 6 && !isDoorOpen(next.hours, game.lamp.along, next.along);
       return waits ? { ...idle(), push: game.rider.speed > 0.5 ? -1 : 0 } : goStraightTo(game.rider, next, 5);
-    }, () => game.post.delivered.length >= wanted, wish('limit', 3600));
+    }, () => game.post.delivered.length >= wanted || isTheRoundDone(game.post, everyId), wish('limit', 3600));
     playOn(() => idle(), null, 7);
   },
 
-  /** Down the lane from the post office: the red line runs ahead, climbs the wall and goes over the top to the mill. */
+  /**
+   * Before the Ink bridge with two letters that exclude each other: the red line goes down into the dry canal, climbs the wall
+   * in it and goes over the top to the mill; the blue one goes over the bridge to the carter. One of them ends the other.
+   */
   cover({ day, wish, playOn, rideOn, letter, quiet }) {
     const { game } = day;
+    // the miller's letter is in the hand and the carter's beside it
     game.post.inHand = 'miller';
-    // a minute and a half later the donkey cart is on its way up the lane too
-    day.time = wish('time', day.time + 99);
-    Object.assign(day.look, { yaw: wish('yaw', -0.2), pitch: 0, aside: wish('aside', 1.5) });
-    const [from, start] = [wish('a', 15), wish('l', 88)];
-    Object.assign(game.rider, { around: from, along: start, height: groundHeight(from, start), heading: wish('face', 0.1), speed: 6 });
-    const stop = wish('stop', 144);
-    playOn(rideOn, ({ rider }) => rider.along > stop, 20);
+    game.post.lying = { 'the-canal': 75 };
+    // at this hour one donkey cart is on the bridge and two are at the fair in the bed
+    day.time = wish('time', day.time + 855);
+    Object.assign(day.look, { yaw: wish('yaw', -0.55), pitch: 0, aside: wish('aside', 1) });
+    const [from, start] = [wish('a', 97), wish('l', 800)];
+    Object.assign(game.rider, { around: from, along: start, height: groundHeight(from, start), heading: wish('face', 3.1), speed: 6 });
+    const stop = wish('stop', 747);
+    playOn(rideOn, ({ rider }) => rider.along < stop, 20);
     game.askAgain = 0;
     playOn(rideOn, null, 0.1);
     game.time = Math.max(game.time, 20);
-    game.lamp.along = wish('lamp', game.lamp.along);
-    // a wide view from low down, so that the road, the wall and the mill overhead are one sweep
-    const wide = { fov: 92, back: 4.25, lift: 1, tilt: day.camera.frame.tilt, pitch: 0.52 };
+    game.lamp.along = wish('lamp', 760);
+    // a wide view from low down, so that the bed of the canal, the wall and the mill overhead are one sweep
+    const wide = { fov: 92, back: 4.3, lift: 1.25, tilt: day.camera.frame.tilt, pitch: 0.36 };
     for (const [name, value] of Object.entries(wide)) day.camera.frame[name] = wish(name, value);
-    gooseBeside(day, { right: wish('gx', -6), ahead: wish('gz', 2.7), high: wish('gy', 2.6), heading: wish('gh', 1), up: 4, bank: wish('gb', -0.2) });
+    gooseBeside(day, { right: wish('gx', -8), ahead: wish('gz', 3), high: wish('gy', 8), heading: wish('gh', 0.6), up: 4, bank: wish('gb', -0.2) });
     day.gooseHead = wish('ghead', 0.55);
     // V has just been pressed: the hare glances back and lifts the letter towards the road overhead
     day.look.asked = wish('asked', 1) > 0;
@@ -143,7 +151,10 @@ export const MOMENTS = {
     quiet();
   },
 
-  /** The night after the miller had his letter: by punt on the canal that it filled, lanterns all the way round the world. */
+  /**
+   * The place of the choice, the night after the miller had his letter: the canal is full all the way round the world, and
+   * where the red line went down to the fair only the roofs of the tents look out of the water.
+   */
   change({ day, wish, wishes, playOn, rideOn, letter, quiet }) {
     const { game } = day;
     const door = letter('miller');
@@ -151,21 +162,23 @@ export const MOMENTS = {
     playOn(rideOn, () => day.distanceTo(door) < 34);
     playOn(({ rider }) => goStraightTo(rider, door, 5), () => game.post.delivered.includes('miller'), 30);
     for (const id of ['canal-fills', 'inkwell-lights']) game.land.changes[id] = 1;
-    game.post.inHand = wishes.hand ?? 'cider-maker';
+    game.post.inHand = wishes.hand ?? 'kiln-hand';
     game.choice = wishes.choice ?? 'canal';
     // the lamp has gone to the far end of its wire and burns low
     game.lamp.along = wish('lamp', 1140);
-    const around = wish('a', 78);
-    Object.assign(game.rider, { mode: 'punt', around, speed: 2, ride: { at: CANAL_LENGTH * (around / AROUND), length: Infinity, speed: 2 } });
-    day.look.yaw = wish('yaw', 2.62);
+    // under the Ink bridge soon, on the way round to Stone Lock: way 1 goes up the wall behind, way -1 comes down from it
+    const [around, way] = [wish('a', 104), wish('way', -1)];
+    Object.assign(game.rider, { mode: 'punt', around, speed: 2 * way, ride: { at: CANAL_LENGTH * (1000 + around / AROUND), length: Infinity, speed: 2 * way, way } });
+    day.look.yaw = wish('yaw', -2.8);
     playOn(() => ({ ...idle(), push: 1 }), null, 1.2);
     day.glance = newGlance();
     game.changedPlace = null;
     const { frame } = day.camera;
     // seen from ahead of the bow: the face in the light of the lantern, and behind it the water that climbs the wall
-    const low = { fov: 74, back: 4.5, lift: 0.1, pitch: 0.15, aside: 1.2, tilt: 0 };
+    const low = { fov: 84, back: 3.2, lift: 0.8, pitch: 0.34, aside: -1.15, tilt: 0 };
     for (const [name, value] of Object.entries(low)) frame[name] = wish(name, value);
-    frame.yaw = game.rider.heading + wish('yaw', 2.62);
+    frame.yaw = game.rider.heading + wish('yaw', -2.8);
+    day.look.asked = wish('asked', 0) > 0;
     lookUpTheWay(day.head, { rider: game.rider, letter: null, goose: day.other.game.rider, look: day.look }, 9);
     quiet();
   },
@@ -174,7 +187,9 @@ export const MOMENTS = {
 /** What a player has done by about ten o'clock: six letters delivered, two woods read, three things found. */
 function morning(game) {
   game.post.delivered = ['forester', 'miller', 'rope-maker', 'bridge-keeper', 'station-master', 'cider-maker'];
-  game.post.satchel = ['compass-warden', 'chalk-cutter', 'smoker', 'barn-aunt'];
+  // the carter and the cowherd were too late; bees or carts is still to be decided
+  game.post.refused = ['carter', 'cowherd'];
+  game.post.satchel = ['compass-warden', 'chalk-cutter', 'bee-keeper', 'fruit-carter'];
   game.post.stamps = 41;
   game.post.gear = ['spring', 'pole'];
   for (const id of ['the-avenue', 'canal-fills', 'rope-crane-bridge', 'bridge-street', 'rail-open', 'pear-chimney']) game.land.changes[id] = 1;

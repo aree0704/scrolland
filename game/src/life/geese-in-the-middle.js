@@ -35,8 +35,13 @@ export function letTheGeeseFly(stage) {
   const part = new THREE.Matrix4();
   const flip = new THREE.Matrix4();
   return {
-    fly(time, centre) {
-      birds.forEach((bird, n) => {
+    /** isLost: a skein whose way through the middle was crossed by a rope is not seen again. */
+    fly(time, centre, isLost = () => false) {
+      const flying = birds.filter(({ skein }) => !isLost(skein.id));
+      bodies.count = flying.length;
+      wings.count = flying.length * 2;
+      bodies.visible = wings.visible = flying.length > 0;
+      flying.forEach((bird, n) => {
         const { skein } = bird;
         const leader = whereTheGeeseAre(skein, time);
         const along = leader.along - bird.behind * leader.way;

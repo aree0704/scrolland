@@ -1,5 +1,6 @@
 // Finds where a road runs above the ground, and says how high its deck is there, so that bridges can be walked on.
 import { AROUND, wayRound } from '../rules/the-map-is-the-world-unrolled.js';
+import { GREEN_LANE } from '../routes/roads-that-can-be-lost.js';
 import { groundHeight } from '../world/ground.js';
 import { ROAD_LINES } from './road-curves.js';
 
@@ -9,7 +10,7 @@ const squares = new Map();
 /** Every stretch of raised road: { road, from, to } as point numbers on its line. */
 export const DECKS = [];
 
-for (const road of ROAD_LINES) {
+for (const road of [...ROAD_LINES, GREEN_LANE]) {
   const raised = road.line.map(([a, l], n) => road.heights[n] - groundHeight(a, l) > 0.55);
   let start = -1;
   for (let n = 0; n <= raised.length; n++) {

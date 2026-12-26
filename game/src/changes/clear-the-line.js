@@ -45,6 +45,7 @@ export function clearTheLine(pieces) {
   const paint = landPaint({ vertexColors: true, bend: 'rigid' });
   const growth = [];
   const signals = [];
+  const posts = [];
   for (let from = 0; from < line.length - 1; from += CHUNK) {
     const to = Math.min(line.length - 1, from + CHUNK);
     const [around, along] = line[Math.round((from + to) / 2)];
@@ -58,10 +59,14 @@ export function clearTheLine(pieces) {
     const flag = new THREE.Mesh(arm(), paint);
     flag.position.y = 6.4;
     post.add(flag);
-    pieces.add(post, a, l, 8);
+    posts.push(pieces.add(post, a, l, 8));
     signals.push(flag);
   }
   return {
+    /** Weeds and signals go together with the rails. */
+    takeUp(share) {
+      for (const list of [growth, posts]) list.forEach((piece, n) => { piece.on = share <= (n + 0.5) / list.length; });
+    },
     clear(share) {
       growth.forEach((piece, n) => { piece.on = share <= (n + 1) / (growth.length + 1); });
       signals.forEach((flag, n) => {

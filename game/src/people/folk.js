@@ -1,6 +1,7 @@
 // The people of the land: one kind to each district, standing at their doors, walking the roads and waving at you.
 import * as THREE from 'three';
 import { AROUND, wayRound } from '../rules/the-map-is-the-world-unrolled.js';
+import { isGone } from '../rules/every-letter-opens-and-closes.js';
 import { HEARING, WAVING } from '../rules/ring-the-bell-and-ask.js';
 import { DISTRICTS } from '../districts/district-list.js';
 import { STALLS } from '../districts/where-the-markets-stand.js';
@@ -109,6 +110,8 @@ export function bringThePeople(stage) {
           let aside = 0;
           let deck = -Infinity;
           if (one.road) {
+            // nobody walks where a road used to be
+            if (game && isGone(game.land, one.road.id)) continue;
             const { middle, height: road, across, side: hand, facing: ahead } = upAndDown(one.road, one.at + time * one.pace, one.side);
             const isRinging = time - (this.rang ?? -9) < WAVING;
             aside = makesWay({ around: tidy(middle.around), along: middle.along }, game?.rider, isRinging);

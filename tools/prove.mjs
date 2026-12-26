@@ -5,7 +5,8 @@ import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { LANDMARKS, topHeight } from '../game/src/landmarks/landmark-list.js';
 import { LETTER_COUNT, LETTERS } from '../game/src/letters/letter-list.js';
-import { answersCarried } from '../game/src/rules/everyone-writes-back.js';
+import { answersCarried, isTheRoundDone, lettersOfTheRound } from '../game/src/rules/everyone-writes-back.js';
+import { nameOfTheLand } from '../game/src/rules/letters-that-exclude-each-other.js';
 import { PEOPLE, THINGS_TO_TELL } from '../game/src/discovery/what-people-know.js';
 import { newGame } from '../game/src/play/new-game.js';
 import { stepTheGame } from '../game/src/play/step-the-game.js';
@@ -39,8 +40,9 @@ function proveRoads() {
   let setBacks = 0;
   const notes = [];
   let first = null;
-  while (game.post.delivered.length < LETTER_COUNT + ANSWERS_TRIED && seconds < 9000) {
-    if (!first && game.post.delivered.length === LETTER_COUNT) {
+  const all = Object.keys(LETTERS);
+  while (!(first && answersCarried(game.post, LETTER_COUNT) >= ANSWERS_TRIED) && seconds < 9000) {
+    if (!first && isTheRoundDone(game.post, all)) {
       first = summary(game, setBacks);
       // the last change has to grow before anybody writes back
       for (let t = 0; t < 8; t += STEP) stepTheGame(game, idle(), STEP);
@@ -79,7 +81,7 @@ function proveRoads() {
   return { ...(first ?? summary(game, setBacks)), notes, answers: answersCarried(game.post, LETTER_COUNT) };
 }
 
-const summary = (game, setBacks) => ({ delivered: game.post.delivered.length, minutes: Math.round(game.time / 60), setBacks, metres: Math.round(game.counts.metres), stamps: game.post.stamps });
+const summary = (game, setBacks) => ({ delivered: game.post.delivered.length, round: lettersOfTheRound(game.post, LETTER_COUNT), land: nameOfTheLand(game.post), minutes: Math.round(game.time / 60), setBacks, metres: Math.round(game.counts.metres), stamps: game.post.stamps });
 
 /** Leaps from every top that is high enough towards every address on the far side, with every load. */
 function proveLeaps() {
@@ -228,10 +230,10 @@ function leapFrom(mark, letter, load) {
 const started = Date.now();
 if (what === 'roads' || what === 'all') {
   const roads = proveRoads();
-  console.log(`roads: ${roads.delivered} of ${LETTER_COUNT} letters delivered in ${roads.minutes} min of play, ${roads.metres} m, ${roads.setBacks} set-backs, ${roads.stamps} stamps`);
+  console.log(`roads: ${roads.delivered} of the ${roads.round} letters of this round delivered (${roads.land}, ${LETTER_COUNT} letters in all) in ${roads.minutes} min of play, ${roads.metres} m, ${roads.setBacks} set-backs, ${roads.stamps} stamps`);
   for (const note of roads.notes.slice(0, 12)) console.log(`  ${note}`);
   console.log(`  then everyone writes back: ${roads.answers} of ${ANSWERS_TRIED} answers carried`);
-  if (roads.delivered < LETTER_COUNT || roads.answers < ANSWERS_TRIED) process.exitCode = 1;
+  if (roads.delivered < roads.round || !roads.land || roads.answers < ANSWERS_TRIED) process.exitCode = 1;
 }
 if (what === 'markets' || what === 'all') {
   const wrong = proveMarkets();

@@ -1,7 +1,8 @@
 // SCROLLAND, an open world game about one rule: the world is a map rolled into a tube, and you live
 // on the inside. You are a letter carrier with a bicycle that unfolds canvas wings; most addresses
-// hang over your head, and every letter you deliver changes the map for good. Choose the road round,
-// the canal, the rail, a rope through the middle, or climb a landmark and leap across.
+// hang over your head. Every letter you deliver opens one way and closes another for good, and three
+// pairs of letters exclude each other: water in the canal or a road in its dry bed, rails or a green
+// lane, bees or carts in the orchard. Eight lands can come of it.
 //
 // The game is this directory's game/ folder: plain static files that a desktop browser loads offline
 // (game/index.html, its own ES modules under game/src/, and three.js and two typefaces under
@@ -9,7 +10,8 @@
 // screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
 // judge reads, with the vendored make.fun library. The four pictures in screenshots/ are drawn by the
 // game itself: tools/shoot.mjs opens the addresses in shots.json, where a scripted player plays to a
-// fixed step. tools/prove.mjs plays every letter and every leap without drawing.
+// fixed step. tools/prove.mjs plays every letter and every leap without drawing, and
+// tools/every-land.mjs asks for the way to every door in every state the land can be in.
 //
 // Play it with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:

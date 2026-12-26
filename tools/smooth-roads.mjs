@@ -1,29 +1,34 @@
 // Do the wheels feel a road and not a staircase? Goes along every road, bridge and ramp in steps of a hand's breadth, then rides
 // each both ways at full speed and counts how often the bicycle leaves the ground without a leap.
 // node tools/smooth-roads.mjs
-import { LETTERS } from '../game/src/letters/letter-list.js';
 import { rideTheRoute } from '../game/src/play/autopilot.js';
 import { newGame } from '../game/src/play/new-game.js';
 import { stepTheGame } from '../game/src/play/step-the-game.js';
-import { ROAD_LINES } from '../game/src/roads/road-curves.js';
+import { ROAD_LINES as EVERY_LINE } from '../game/src/roads/road-curves.js';
+import { DRY_ROADS, GREEN_LANE } from '../game/src/routes/roads-that-can-be-lost.js';
+import { isGone } from '../game/src/rules/every-letter-opens-and-closes.js';
 import { AROUND } from '../game/src/rules/the-map-is-the-world-unrolled.js';
 import { whatIsUnderfoot } from '../game/src/travel/what-is-underfoot.js';
+import { finishTheLand } from './one-land.mjs';
 import { houses, plants } from './the-whole-land.mjs';
 
 const STEP = 1 / 60;
 const HAND = 0.2;
 /** A kerb this high is felt; the hump over the canal may lift the wheels now and then. */
 const FELT = 0.16;
+const A_PLANK = 0.26;
 const MOST_HOPS = 10;
 const tidy = (around) => ((around % AROUND) + AROUND) % AROUND;
 
 function everythingOpen() {
   const game = newGame({ houses, plants });
-  for (const { change } of Object.values(LETTERS)) game.land.changes[change] = 1;
+  // wheels, grass and carts: the land with the most roads
+  finishTheLand(game, [1, 1, 1]);
   return game;
 }
 
 const { land } = everythingOpen();
+const ROAD_LINES = [...EVERY_LINE.filter(({ id }) => !isGone(land, id)), ...DRY_ROADS.filter(({ line }) => line.length > 8), GREEN_LANE];
 const under = {};
 const kerbs = [];
 let metres = 0;
@@ -40,7 +45,9 @@ for (const road of ROAD_LINES) {
       const place = `${tidy(a + (b - a) * t).toFixed(0)},${(l + (m - l) * t).toFixed(0)}`;
       // a slope goes on as it began, a step does not
       const next = last === null ? 0 : under.height - last;
-      if (last !== null && Math.abs(next - rise) > FELT) kerbs.push(`${road.id} at ${place}: ${(next - rise).toFixed(2)} m`);
+      // a ramp into the canal leaves the bridge over its edge, which is one plank high
+      const allowed = road.isDry && (n < 5 || n > road.line.length - 5) ? A_PLANK : FELT;
+      if (last !== null && Math.abs(next - rise) > allowed) kerbs.push(`${road.id} at ${place}: ${(next - rise).toFixed(2)} m`);
       if (Math.abs(next) / HAND > steepest.grade) steepest = { grade: Math.abs(next) / HAND, place };
       last = under.height;
       rise = next;

@@ -11,6 +11,7 @@ import { timeToStepOff } from '../game/src/rules/change-how-you-travel.js';
 import { wayRound } from '../game/src/rules/the-map-is-the-world-unrolled.js';
 import { groundHeight } from '../game/src/world/ground.js';
 import { seededRandom } from '../game/src/world/seeded-random.js';
+import { finishTheLand } from './one-land.mjs';
 import { houses, plants } from './the-whole-land.mjs';
 
 const leaps = JSON.parse(readFileSync(new URL('../game/src/routes/proven-leaps.json', import.meta.url), 'utf8'));
@@ -136,8 +137,8 @@ const WAYS = { canal: 'punt', rail: 'trolley', rope: 'rope' };
 /** By canal, rail or rope from a place to a door, doing no more than the red line, the prompts and W ask for. */
 function goBy(kind, letterId, [around, along]) {
   const game = newGame({ houses, plants });
-  const { rider, post, land } = game;
-  for (const letter of Object.values(LETTERS)) land.changes[letter.change] = 1;
+  const { rider, post } = game;
+  finishTheLand(game);
   Object.assign(rider, { around, along, height: groundHeight(around, along) });
   Object.assign(post, { inHand: letterId, satchel: [letterId], gear: ['lantern'] });
   game.choice = kind;
