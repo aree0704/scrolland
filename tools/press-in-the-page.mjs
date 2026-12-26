@@ -30,6 +30,24 @@ const begin = async () => {
   await browser.waitFor("document.documentElement.dataset.ready === 'yes' && !!document.querySelector('.page button')", 60000);
   await browser.evaluate("scrolland.day.stage.draw = () => {}; document.querySelector('.page button').click()");
 };
+/** If the page does not answer for half a minute, halts its script and says where it was. */
+let answered = Date.now();
+let doing = 'opening the page';
+await browser.call('Debugger.enable');
+browser.on('Debugger.paused', ({ callFrames }) => {
+  console.log(callFrames.slice(0, 9).map((one) => `    ${one.functionName || '(nameless)'} ${one.url.split('/').at(-1)}:${one.location.lineNumber + 1}`).join('\n'));
+});
+const guard = setInterval(async () => {
+  if (Date.now() - answered < 30000) return;
+  clearInterval(guard);
+  console.log(`FAIL no answer for half a minute while ${doing}; ${JSON.stringify(count)}`);
+  await Promise.race([browser.call('Debugger.pause'), pause(5000)]);
+  await pause(3000);
+  process.exitCode = 1;
+  await browser.close();
+  server.close();
+  process.exit();
+}, 1000);
 try {
   await browser.goto(`${server.url}/index.html`);
   await begin();
@@ -37,6 +55,8 @@ try {
   const until = Date.now() + seconds * 1000;
   while (Date.now() < until) {
     const what = random();
+    answered = Date.now();
+    doing = what < 0.8 ? 'a key was pressed' : what < 0.9 ? 'the mouse was drawn' : what < 0.93 ? 'the window changed its size' : 'a button of the page was pressed';
     if (what < 0.8) {
       const code = pick(BUTTONS);
       if (held.has(code)) { await key('keyUp', code); held.delete(code); } else { await key('keyDown', code); held.add(code); }
@@ -78,6 +98,8 @@ try {
       if (!state) { check(false, 'a number that is none'); break; }
     }
   }
+  answered = Date.now();
+  doing = 'the buttons were let go';
   for (const code of held) await key('keyUp', code);
   // afterwards: every page shut, the map rolled up, and W still pedals or walks
   await browser.evaluate("(() => { const page = [...document.querySelectorAll('.page button')].find((one) => one.offsetParent && /CARRY ON/.test(one.textContent)); page?.click(); scrolland.day.map.wanted = false; })()");
@@ -92,6 +114,7 @@ try {
   check(after[1] > before[1] || !['bike', 'walk'].includes(after[2]), `W still moves you, by ${after[2]}`);
   check(!browser.problems.length, `no error in the console ${browser.problems.slice(0, 3).join(' | ').slice(0, 600)}`);
 } finally {
+  clearInterval(guard);
   await browser.close();
   server.close();
 }

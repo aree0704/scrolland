@@ -72,9 +72,12 @@ export class LegendOfTheOpenMap {
     const crown = camera.view(game.rider, sizeOfThePiece(open) * 2.6);
     const tallPiece = feet.y - crown.y;
     const isOnThePiece = ({ x, y }) => !isFlat && y < feet.y + 8 && y > crown.y && x > feet.x - tallPiece * 0.55 && x < feet.x + tallPiece * 0.34;
+    // nor across the large figures at the edges
+    const plates = isFlat ? [] : [this.left, this.right].map((one) => one.getBoundingClientRect());
+    const isOnAPlate = ({ x, y }) => plates.some((box) => x > box.left - rem && x < box.right + rem && y > box.top - rem && y < box.bottom + rem);
     const put = (element, place, high = 3) => {
       const seen = camera.view(place, high);
-      const isSeen = seen.shown && (element === this.you || !isOnThePiece(seen));
+      const isSeen = seen.shown && (element === this.you || !(isOnThePiece(seen) || (!element.classList.contains('you') && isOnAPlate(seen))));
       show(element, isSeen);
       if (!isSeen) return;
       if (element.classList.contains('dot')) {

@@ -45,6 +45,7 @@ export async function openBrowser({ width = 1280, height = 800 } = {}) {
   const waiting = new Map();
   const problems = [];
   const notes = [];
+  const listeners = new Map();
   socket.onmessage = (message) => {
     const data = JSON.parse(message.data);
     if (data.id) {
@@ -54,6 +55,7 @@ export async function openBrowser({ width = 1280, height = 800 } = {}) {
       else call.done(data.result);
       return;
     }
+    listeners.get(data.method)?.(data.params);
     if (data.method === 'Runtime.exceptionThrown') {
       const detail = data.params.exceptionDetails;
       problems.push((detail.exception?.description ?? detail.text).slice(0, 900));
@@ -91,6 +93,8 @@ export async function openBrowser({ width = 1280, height = 800 } = {}) {
     evaluate,
     problems,
     notes,
+    /** Calls back whenever the browser tells of such an event. */
+    on: (method, listener) => listeners.set(method, listener),
     goto: (url) => call('Page.navigate', { url }),
     /** Polls an expression in the page until it is true. */
     async waitFor(expression, limitMs = 240000) {

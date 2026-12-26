@@ -30,6 +30,15 @@ export function letLostRoadsGrowOver(pieces) {
   const color = new THREE.Color();
   let sapling = null;
   let bar = null;
+  // one unseen sod and leaf from the start, so that their paints are ground with all the others and not in the middle of a ride
+  const speck = new THREE.PlaneGeometry(0.01, 0.01);
+  speck.setAttribute('color', new THREE.Float32BufferAttribute(new Array(16).fill(1), 4));
+  const leaf = new THREE.InstancedMesh(speck, leaves, 1);
+  leaf.setColorAt(0, color.set('#8fae52'));
+  for (const unseen of [new THREE.Mesh(speck, earth), leaf, new THREE.Mesh(speck, wood)]) {
+    unseen.visible = false;
+    pieces.scene.add(unseen);
+  }
   return {
     close(id, laid) {
       for (const piece of laid) piece.on = false;

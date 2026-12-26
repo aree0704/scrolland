@@ -90,7 +90,7 @@ export const MOMENTS = {
     game.askAgain = 0;
     playOn(rideOn, null, 0.1);
     game.time = Math.max(game.time, 20);
-    game.lamp.along = wish('lamp', 760);
+    game.lamp.along = wish('lamp', 685);
     // a wide view from low down, so that the bed of the canal, the wall and the mill overhead are one sweep
     const wide = { fov: 92, back: 4.3, lift: 1.25, tilt: day.camera.frame.tilt, pitch: 0.36 };
     for (const [name, value] of Object.entries(wide)) day.camera.frame[name] = wish(name, value);

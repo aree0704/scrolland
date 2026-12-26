@@ -165,7 +165,7 @@ number that goes from 1 (a closed tube) to 0 (a flat sheet). Light and shadow ar
 | --- | --- |
 | `every-land` | All 432 states the land can be in: from everywhere to every door there is a way (48,384 asked for). 2,000 rounds in any order, with the goose settling pairs: each one ends, and all eight lands come up. Then a rider plays each of the eight to its last letter. |
 | `prove` | Every letter of a round arrives by road, all 8 balloons can be caught, and every leap on offer lands with one, three and six letters. The proven leaps are the count on the page. |
-| `clumsy-player` | Slow hands and whole buttons only: the first letter arrives within a minute, and every journey on offer reaches its door, in the time that the page gave for it. |
+| `clumsy-player` | Slow hands and whole buttons only: the first letter arrives after about a minute, and every journey on offer reaches its door, in the time that the page gave for it. |
 | `which-way-is-best` | Choosing pays: from every door to every other, how often another way beats the road (24% on the first morning; with all the gear 44% in the land of water, rails and bees and 31% in that of wheels, grass and carts). |
 | `choose-or-plod` | Two players carry one round: the one who takes the quickest way on the card is done two minutes sooner than the one who only rides, with 115 stamps more. Then days by whim, any letter by any way, in several of the eight lands: every round is finished. |
 | `air-mail` | On all 49 leaps the letter is let go when the page says so, at once and with slow fingers, and arrives at its door; 52 pairs of doors can be served in one flight. |
@@ -191,7 +191,7 @@ number that goes from 1 (a closed tube) to 0 (a flat sheet). Light and shadow ar
 | `read-the-prompts` | Every hint shown in a whole day of 27 letters: none blinks, none stays longer than three quarters of a minute, and whoever has not moved yet is still told how to begin. |
 | `strict-host` | It plays on a host that allows nothing but the game's own files, and asks for nothing that would be refused. |
 | `worst-views`, `count-triangles`, `where-the-time-goes` | Every road both ways: where something fills or darkens the picture, and what a frame costs. |
-| `planes-of-brightness`, `judge-sheet` | The cover at a glance: the near ground, the walls, the land overhead and the far end are four steps of brightness; the four pictures as small as a stranger first meets them. |
+| `planes-of-brightness`, `judge-sheet` | The cover at a glance: the near ground, the walls and the land overhead are steps of brightness, each paler than the one before; the four pictures as small as a stranger first meets them. |
 | `any-graphics-card` | Every shader stays within the least that WebGL2 promises on any card. |
 | `how-soon-it-opens` | How long each part of building the land takes before the first ride. |
 | `hear-the-sounds` | Every sound is there, and none is too loud. |

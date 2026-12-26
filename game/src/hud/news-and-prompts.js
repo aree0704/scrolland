@@ -147,7 +147,9 @@ export class NewsAndPrompts {
     }
     if (rider.crouch > 0.9) return ['SPACE', 'LET GO TO LEAP'];
     if (rider.mode === 'bike' && rider.wedged > 0.5 && rider.grade > 0.5) return ['F', 'TOO STEEP FOR WHEELS: GO ON FOOT'];
-    if (rider.mode === 'bike' && rider.grade > 0.14 && rider.speed < 6 && rider.pedalling > 0 && !rider.isStanding) return ['SHIFT', 'STAND ON THE PEDALS'];
+    // on a bank that is steep only here and there the line stays for a moment, and does not take turns with others
+    if (rider.grade > 0.14 && rider.speed < 6 && rider.pedalling > 0 && !rider.isStanding) this.steepUntil = game.time + 1.5;
+    if (rider.mode === 'bike' && this.steepUntil > game.time && this.steepUntil < game.time + 2) return ['SHIFT', 'STAND ON THE PEDALS'];
     // which way to take is decided now; what has changed can still be looked at later
     const better = this.left <= 0 && aBetterWay(game);
     if (better) return [better.button, `${better.label} BEATS THE ROAD BY ${better.saves}\u00a0s`];
